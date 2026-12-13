@@ -5,80 +5,106 @@ struct ProfileView: View {
     @EnvironmentObject var store: Store
     @State private var editing = false
     @State private var addingWeight = false
+    @State private var addingMeasure = false
     @State private var confirmReset = false
     @State private var confirmPlan = false
     @State private var confirmWorkouts = false
 
     var body: some View {
         NavigationStack {
-            List {
-                if let p = store.d.profile, let t = store.targets {
-                    Section {
-                        ProfileHeader(profile: p)
-                        Button { editing = true } label: { Label("تعديل بياناتي", systemImage: "pencil") }
-                    }
-                    Section {
-                        TargetsView(targets: t, profile: p)
-                    } header: {
-                        Text("احتياجك اليومي")
-                    } footer: {
-                        Text("محسوب بمعادلة Mifflin-St Jeor حسب وزنك وطولك وعمرك ونشاطك. أي سعرات تحددها المدربة تتقدم على الحساب.")
-                    }
-                    Section("تقدم الوزن") {
-                        WeightChart(entries: store.d.weights, goal: p.goalWeight)
-                            .padding(.vertical, 8)
-                        Button { addingWeight = true } label: { Label("تسجيل الوزن", systemImage: "scalemass.fill") }
-                        ForEach(Array(store.d.weights.suffix(6).reversed())) { w in
-                            HStack {
-                                Text(Fmt.date(w.day).map(Fmt.longDate) ?? w.day)
-                                Spacer()
-                                Text(Fmt.n(w.kg, digits: 1) + " كغ").monospacedDigit().foregroundStyle(.secondary)
-                            }
-                            .swipeActions {
-                                Button(role: .destructive) { store.d.weights.removeAll { $0.id == w.id } } label: {
-                                    Label("حذف", systemImage: "trash")
+            ScrollViewReader { proxy in
+                List {
+                    if let p = store.d.profile, let t = store.targets {
+                        Section {
+                            ProfileHeader(profile: p)
+                            Button { editing = true } label: { Label("تعديل بياناتي", systemImage: "pencil") }
+                        }
+                        Section {
+                            TargetsView(targets: t, profile: p)
+                        } header: {
+                            Text("احتياجك اليومي")
+                        } footer: {
+                            Text("محسوب بمعادلة Mifflin-St Jeor حسب وزنك وطولك وعمرك ونشاطك. أي سعرات تحددها المدربة تتقدم على الحساب.")
+                        }
+                        Section("تقدم الوزن") {
+                            WeightChart(entries: store.d.weights, goal: p.goalWeight)
+                                .padding(.vertical, 8)
+                            Button { addingWeight = true } label: { Label("تسجيل الوزن", systemImage: "scalemass.fill") }
+                            ForEach(Array(store.d.weights.suffix(6).reversed())) { w in
+                                HStack {
+                                    Text(Fmt.date(w.day).map(Fmt.longDate) ?? w.day)
+                                    Spacer()
+                                    Text(Fmt.n(w.kg, digits: 1) + " كغ").monospacedDigit().foregroundStyle(.secondary)
+                                }
+                                .swipeActions {
+                                    Button(role: .destructive) { store.d.weights.removeAll { $0.id == w.id } } label: {
+                                        Label("حذف", systemImage: "trash")
+                                    }
                                 }
                             }
                         }
+                        Section {
+                            BodyMeasurementsCard(gaining: p.goal == .gain)
+                                .id("body")
+                            Button { addingMeasure = true } label: { Label("تسجيل القياسات", systemImage: "ruler.fill") }
+                            ForEach(Array(store.d.measurements.suffix(4).reversed())) { m in
+                                MeasurementRow(m: m)
+                                    .swipeActions {
+                                        Button(role: .destructive) { store.d.measurements.removeAll { $0.id == m.id } } label: {
+                                            Label("حذف", systemImage: "trash")
+                                        }
+                                    }
+                            }
+                        } header: {
+                            Text("قياسات الجسم")
+                        } footer: {
+                            Text("الوزن لحاله ما يبيّن شكل الجسم. قيسي كل أسبوعين الصبح قبل الأكل: الخصر من أضيق نقطة، والأرداف والفخذ والذراع من أعرض نقطة.")
+                        }
+                        Section {
+                            RemindersSection()
+                        } header: {
+                            Text("التذكيرات")
+                        }
+                        Section("الجدول والتمارين") {
+                            Button { store.scalePlan(to: t.kcal) } label: {
+                                Label("ضبط كميات الجدول الغذائي على " + Fmt.n(t.kcal) + " سعرة", systemImage: "scalemass")
+                            }
+                            Button { confirmPlan = true } label: {
+                                Label("استرجاع الجدول الغذائي الأصلي", systemImage: "arrow.counterclockwise")
+                            }
+                            Button { confirmWorkouts = true } label: {
+                                Label("استرجاع برامج التمرين الأصلية", systemImage: "arrow.counterclockwise")
+                            }
+                        }
+                        Section {
+                            VStack(alignment: .leading, spacing: 6) {
+                                Text("رشاقة").font(.headline)
+                                Text("النسخة " + (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0"))
+                                    .font(.caption).foregroundStyle(.secondary)
+                                Text("الأرقام إرشادية ولا تغني عن استشارة الطبيب أو أخصائي التغذية، خصوصاً مع الحمل أو الرضاعة أو أي حالة صحية.")
+                                    .font(.caption).foregroundStyle(.secondary)
+                                Text("بيانات منتجات السوبرماركت من Open Food Facts، برخصة Open Database License (ODbL).")
+                                    .font(.caption).foregroundStyle(.secondary)
+                            }
+                            .padding(.vertical, 4)
+                        }
+                        Section {
+                            Button(role: .destructive) { confirmReset = true } label: {
+                                Label("مسح كل البيانات والبدء من جديد", systemImage: "trash")
+                            }
+                        }
                     }
-                    Section {
-                        RemindersSection()
-                    } header: {
-                        Text("التذكيرات")
-                    }
-                    Section("الجدول والتمارين") {
-                        Button { store.scalePlan(to: t.kcal) } label: {
-                            Label("ضبط كميات الجدول الغذائي على " + Fmt.n(t.kcal) + " سعرة", systemImage: "scalemass")
-                        }
-                        Button { confirmPlan = true } label: {
-                            Label("استرجاع الجدول الغذائي الأصلي", systemImage: "arrow.counterclockwise")
-                        }
-                        Button { confirmWorkouts = true } label: {
-                            Label("استرجاع برامج التمرين الأصلية", systemImage: "arrow.counterclockwise")
-                        }
-                    }
-                    Section {
-                        VStack(alignment: .leading, spacing: 6) {
-                            Text("رشاقة").font(.headline)
-                            Text("النسخة " + (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0"))
-                                .font(.caption).foregroundStyle(.secondary)
-                            Text("الأرقام إرشادية ولا تغني عن استشارة الطبيب أو أخصائي التغذية، خصوصاً مع الحمل أو الرضاعة أو أي حالة صحية.")
-                                .font(.caption).foregroundStyle(.secondary)
-                            Text("بيانات منتجات السوبرماركت من Open Food Facts، برخصة Open Database License (ODbL).")
-                                .font(.caption).foregroundStyle(.secondary)
-                        }
-                        .padding(.vertical, 4)
-                    }
-                    Section {
-                        Button(role: .destructive) { confirmReset = true } label: {
-                            Label("مسح كل البيانات والبدء من جديد", systemImage: "trash")
-                        }
+                }
+                .onAppear {
+                    if Screens.take("body") {
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { proxy.scrollTo("body", anchor: .top) }
                     }
                 }
             }
             .navigationTitle("حسابي")
             .sheet(isPresented: $editing) { ProfileEditor() }
             .sheet(isPresented: $addingWeight) { WeightSheet() }
+            .sheet(isPresented: $addingMeasure) { MeasurementSheet() }
             .confirmationDialog("مسح كل البيانات؟", isPresented: $confirmReset, titleVisibility: .visible) {
                 Button("مسح كل شيء", role: .destructive) { store.resetAll() }
             } message: {
@@ -329,6 +355,158 @@ private struct WeightSheet: View {
             .onAppear { if kg == 0 { kg = store.d.weights.last?.kg ?? store.d.profile?.weight ?? 60 } }
         }
         .presentationDetents([.medium])
+    }
+}
+
+// MARK: - Body measurements
+
+private struct BodyMeasurementsCard: View {
+    @EnvironmentObject var store: Store
+    /// When gaining, hips, thighs and arms going up is the good direction.
+    let gaining: Bool
+
+    var body: some View {
+        if store.d.measurements.isEmpty {
+            Text("ما سجلتي قياسات للحين. سجّلي أول قياس عشان تشوفين التغيير مع الوقت.")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .padding(.vertical, 4)
+        } else {
+            VStack(spacing: 12) {
+                LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
+                    tile("الخصر", \.waist, upIsGood: false)
+                    tile("الأرداف", \.hips, upIsGood: gaining)
+                    tile("الفخذ", \.thigh, upIsGood: gaining)
+                    tile("الذراع", \.arm, upIsGood: gaining)
+                }
+                if let now = store.latestMeasurement({ $0.waistToHip }) {
+                    let first = store.firstMeasurement({ $0.waistToHip }) ?? now
+                    HStack {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("نسبة الخصر للأرداف").font(.subheadline.weight(.semibold))
+                            Text("كل ما صغرت، بان الخصر أنحف والأرداف أبرز.")
+                                .font(.caption).foregroundStyle(.secondary)
+                        }
+                        Spacer()
+                        VStack(alignment: .trailing, spacing: 2) {
+                            Text(Fmt.n(now, digits: 2)).font(.title3.bold()).monospacedDigit()
+                            if abs(now - first) >= 0.005 {
+                                Text((now < first ? "أقل بـ " : "أعلى بـ ") + Fmt.n(abs(now - first), digits: 2))
+                                    .font(.caption.weight(.semibold))
+                                    .foregroundStyle(now < first ? Theme.good : Theme.carbs)
+                            }
+                        }
+                    }
+                }
+            }
+            .padding(.vertical, 6)
+        }
+    }
+
+    private func tile(_ title: String, _ key: KeyPath<BodyMeasurement, Double?>, upIsGood: Bool) -> some View {
+        let now = store.latestMeasurement({ $0[keyPath: key] })
+        let first = store.firstMeasurement({ $0[keyPath: key] })
+        let change = (now ?? 0) - (first ?? 0)
+        return VStack(alignment: .leading, spacing: 4) {
+            Text(title).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+            Text(now.map { Fmt.n($0, digits: 1) + " سم" } ?? "—")
+                .font(.headline)
+                .monospacedDigit()
+            if now != nil, abs(change) >= 0.1 {
+                Text((change > 0 ? "زاد " : "نقص ") + Fmt.n(abs(change), digits: 1) + " سم")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle((change > 0) == upIsGood ? Theme.good : Theme.carbs)
+            } else {
+                Text(now == nil ? "ما انسجل" : "من أول قياس")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(10)
+        .background(Theme.field, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+    }
+}
+
+private struct MeasurementRow: View {
+    let m: BodyMeasurement
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text(Fmt.date(m.day).map(Fmt.longDate) ?? m.day).font(.subheadline)
+            Text(parts.joined(separator: " · "))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .monospacedDigit()
+        }
+    }
+
+    private var parts: [String] {
+        var out: [String] = []
+        if let v = m.waist { out.append("خصر " + Fmt.n(v, digits: 1)) }
+        if let v = m.hips { out.append("أرداف " + Fmt.n(v, digits: 1)) }
+        if let v = m.thigh { out.append("فخذ " + Fmt.n(v, digits: 1)) }
+        if let v = m.arm { out.append("ذراع " + Fmt.n(v, digits: 1)) }
+        return out
+    }
+}
+
+private struct MeasurementSheet: View {
+    @EnvironmentObject var store: Store
+    @Environment(\.dismiss) private var dismiss
+    @State private var waist = 0.0
+    @State private var hips = 0.0
+    @State private var thigh = 0.0
+    @State private var arm = 0.0
+    @State private var date = Date()
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    row("الخصر", "أضيق نقطة، فوق السرة", $waist, last: store.latestMeasurement({ $0.waist }))
+                    row("الأرداف", "أعرض نقطة", $hips, last: store.latestMeasurement({ $0.hips }))
+                    row("الفخذ", "أعرض نقطة، رجل وحدة", $thigh, last: store.latestMeasurement({ $0.thigh }))
+                    row("الذراع", "منتصف الذراع، يد وحدة", $arm, last: store.latestMeasurement({ $0.arm }))
+                } footer: {
+                    Text("بالسنتيمتر. المتر خلّيه ملاصق للجلد بدون ما تشدّينه، والقياس دايماً بنفس المكان.")
+                }
+                Section {
+                    DatePicker("التاريخ", selection: $date, in: ...Date(), displayedComponents: .date)
+                }
+            }
+            .navigationTitle("تسجيل القياسات")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("إلغاء") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("حفظ") {
+                        store.addMeasurement(BodyMeasurement(day: Fmt.dayKey(date), waist: value(waist),
+                                                             hips: value(hips), thigh: value(thigh), arm: value(arm)))
+                        dismiss()
+                    }
+                    .disabled([waist, hips, thigh, arm].allSatisfy { value($0) == nil })
+                }
+            }
+        }
+    }
+
+    /// Anything outside a body's range counts as not measured.
+    private func value(_ v: Double) -> Double? { v >= 10 && v <= 250 ? v : nil }
+
+    private func row(_ title: String, _ hint: String, _ value: Binding<Double>, last: Double?) -> some View {
+        HStack {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                Text(hint).font(.caption).foregroundStyle(.secondary)
+            }
+            Spacer()
+            NumberField(placeholder: last.map { Fmt.n($0, digits: 1) } ?? "سم", value: value)
+                .multilineTextAlignment(.center)
+                .frame(width: 80)
+                .padding(.vertical, 6)
+                .background(Theme.field, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+        }
     }
 }
 

@@ -3,7 +3,12 @@ import Foundation
 /// The data that ships with the app (Resources/*.json, made by tools/gen_data.py).
 enum Defaults {
     static let workouts: WorkoutBundle = load("workouts") ?? WorkoutBundle(workouts: [], schedule: [:], library: [])
-    static let plan: [PlanDay] = (load("plan") as PlanBundle?)?.days ?? []
+    private static let planBundle: PlanBundle? = load("plan")
+    static let plan: [PlanDay] = planBundle?.days ?? []
+    static let gainPlan: [PlanDay] = planBundle?.gain ?? plan
+
+    /// "gain" gives the lean-gain week, anything else the weight-loss week.
+    static func plan(_ kind: String) -> [PlanDay] { kind == "gain" ? gainPlan : plan }
 
     static func load<T: Decodable>(_ name: String) -> T? {
         guard let url = Bundle.main.url(forResource: name, withExtension: "json"),

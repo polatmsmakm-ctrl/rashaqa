@@ -27,9 +27,9 @@ enum Screens {
     static var initialTab: RootTab {
         switch name {
         case "food", "search", "market", "kdd": return .food
-        case "plan": return .plan
+        case "plan", "gain": return .plan
         case "workouts", "workout", "home", "homeworkout": return .workouts
-        case "profile": return .profile
+        case "profile", "body": return .profile
         default: return .today
         }
     }

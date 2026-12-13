@@ -16,8 +16,9 @@ struct Targets {
 
 enum Nutrition {
     /// Mifflin-St Jeor for the resting rate, times the activity factor, then
-    /// the goal. Protein 1.6-1.8 g per kg (of a healthy reference weight when
-    /// BMI is over 30), fat 28 % of calories, carbs the rest.
+    /// the goal. Protein per kg (of a healthy reference weight when BMI is over
+    /// 30): 1.8 g when losing, 2 g when building muscle, 1.6 g otherwise.
+    /// Fat 28 % of calories, carbs the rest.
     static func targets(_ p: Profile) -> Targets {
         let s = p.sex == .female ? -161.0 : 5.0
         let bmr = 10 * p.weight + 6.25 * p.height - 5 * Double(p.age) + s
@@ -31,7 +32,12 @@ enum Nutrition {
         let m = p.height / 100
         let bmi = m > 0 ? p.weight / (m * m) : 0
         let refWeight = bmi > 30 ? 27 * m * m : p.weight
-        let perKg = (p.goal == .lose || p.goal == .loseSlow) ? 1.8 : 1.6
+        let perKg: Double
+        switch p.goal {
+        case .lose, .loseSlow: perKg = 1.8
+        case .gain: perKg = 2.0
+        case .maintain: perKg = 1.6
+        }
         var protein = (refWeight * perKg).rounded()
         let fat = (kcal * 0.28 / 9).rounded()
         var carbs = ((kcal - protein * 4 - fat * 9) / 4).rounded()

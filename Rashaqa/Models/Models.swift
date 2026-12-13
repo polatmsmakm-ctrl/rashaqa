@@ -313,7 +313,26 @@ struct PlanDay: Codable, Identifiable, Hashable {
 }
 
 struct PlanBundle: Codable {
+    /// The weight-loss week.
     var days: [PlanDay]
+    /// The lean-gain week, for the "gain weight and muscle" goal.
+    var gain: [PlanDay]? = nil
+}
+
+/// Body measurements in cm; any of them can be left out.
+struct BodyMeasurement: Codable, Identifiable, Hashable {
+    var id = UUID()
+    var day: String
+    var waist: Double? = nil
+    var hips: Double? = nil
+    var thigh: Double? = nil
+    var arm: Double? = nil
+
+    /// Waist divided by hips; smaller means a more defined waist.
+    var waistToHip: Double? {
+        guard let w = waist, let h = hips, w > 0, h > 0 else { return nil }
+        return w / h
+    }
 }
 
 struct Reminders: Codable, Equatable {

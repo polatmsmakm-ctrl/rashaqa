@@ -548,11 +548,65 @@ PLAN = [
     },
 ]
 
+# The lean-gain week (about 2,300 kcal, 130 g protein or more), used when her goal is to gain
+# weight and muscle. Same foods as the PDF plan; the app rescales portions to her target.
+GAIN_PLAN = [
+    {  # الأحد
+        "breakfast": [("boiled-egg", 100), ("whole-wheat-toast", 90), ("low-fat-labneh", 40), ("cucumber", 100), ("tomato", 120), ("olive-oil", 5)],
+        "snack1": [("low-fat-yogurt", 170), ("blueberries", 75), ("honey", 10), ("almonds", 15)],
+        "lunch": [("grilled-chicken-breast", 120), ("basmati-rice-cooked", 320), ("green-salad-no-dressing", 150), ("olive-oil", 10)],
+        "snack2": [("banana", 118), ("peanut-butter", 16), ("whole-wheat-toast", 30), ("sukkari-dates", 30)],
+        "dinner": [("canned-tuna-in-water", 120), ("whole-wheat-pita", 64), ("avocado", 75), ("green-salad-no-dressing", 150)],
+    },
+    {  # الاثنين
+        "breakfast": [("shakshuka", 250), ("whole-wheat-pita", 64), ("feta-cheese", 30)],
+        "snack1": [("apple", 180), ("almonds", 28)],
+        "lunch": [("chicken-kabsa", 400), ("green-salad-no-dressing", 150), ("low-fat-laban", 240)],
+        "snack2": [("low-fat-cottage-cheese", 110), ("pineapple", 165), ("banana", 118)],
+        "dinner": [("canned-sardines", 90), ("whole-wheat-pita", 96), ("cucumber", 100), ("tomato", 120), ("black-olives", 20)],
+    },
+    {  # الثلاثاء
+        "breakfast": [("foul-medames", 250), ("whole-wheat-pita", 64), ("boiled-egg", 50), ("cucumber", 100)],
+        "snack1": [("low-fat-yogurt", 170), ("granola", 30), ("strawberries", 100)],
+        "lunch": [("grilled-salmon", 150), ("baked-sweet-potato", 200), ("broccoli", 90), ("basmati-rice-cooked", 160)],
+        "snack2": [("sukkari-dates", 30), ("low-fat-milk", 244)],
+        "dinner": [("shish-tawook", 150), ("fattoush", 200), ("hummus", 30), ("whole-wheat-pita", 32)],
+    },
+    {  # الأربعاء
+        "breakfast": [("omelette", 120), ("halloumi", 30), ("whole-wheat-pita", 96), ("tomato", 120), ("cucumber", 100)],
+        "snack1": [("low-fat-yogurt", 170), ("strawberries", 150), ("mixed-nuts", 20)],
+        "lunch": [("grilled-hamour-grouper", 150), ("basmati-rice-cooked", 320), ("green-salad-no-dressing", 150), ("tahini-sauce", 30), ("olive-oil", 5)],
+        "snack2": [("kiwi", 150), ("low-fat-laban", 240), ("khalas-dates", 27)],
+        "dinner": [("lentil-soup", 300), ("whole-wheat-toast", 60), ("low-fat-cottage-cheese", 110)],
+    },
+    {  # الخميس
+        "breakfast": [("greek-yogurt-nonfat", 170), ("granola", 40), ("banana", 118), ("chia-seeds", 10), ("honey", 10)],
+        "snack1": [("boiled-egg", 100), ("whole-wheat-toast", 30), ("cucumber", 100)],
+        "lunch": [("grilled-kofta", 150), ("bulgur-cooked", 300), ("tabbouleh", 150), ("hummus", 30)],
+        "snack2": [("apple", 180), ("peanut-butter", 16)],
+        "dinner": [("grilled-chicken-breast", 120), ("baked-potato", 250), ("green-salad-no-dressing", 150), ("olive-oil", 5)],
+    },
+    {  # الجمعة
+        "breakfast": [("balaleet", 150), ("boiled-egg", 100)],
+        "snack1": [("orange", 130), ("almonds", 28)],
+        "lunch": [("chicken-machboos", 400), ("green-salad-no-dressing", 150), ("low-fat-laban", 240)],
+        "snack2": [("low-fat-cottage-cheese", 110), ("pineapple", 165)],
+        "dinner": [("mixed-grill", 150), ("whole-wheat-pita", 96), ("green-salad-no-dressing", 150)],
+    },
+    {  # السبت
+        "breakfast": [("za-atar-manakish", 110), ("boiled-egg", 100), ("cucumber", 100), ("tomato", 120)],
+        "snack1": [("greek-yogurt-nonfat", 170), ("blueberries", 75), ("honey", 10), ("granola", 30)],
+        "lunch": [("harees", 350), ("grilled-chicken-breast", 100), ("green-salad-no-dressing", 150)],
+        "snack2": [("sukkari-dates", 30), ("low-fat-milk", 244), ("mixed-nuts", 20)],
+        "dinner": [("omelette", 120), ("whole-wheat-toast", 60), ("green-salad-no-dressing", 150), ("whole-wheat-pita", 32)],
+    },
+]
 
-def build_plan(foods):
+
+def build_plan(foods, plan=PLAN, prefix="d"):
     by_id = {f["id"]: f for f in foods}
     days, problems, totals = [], [], []
-    for i, day in enumerate(PLAN):
+    for i, day in enumerate(plan):
         meals, total = [], 0
         for slot, items in day.items():
             title, kind = SLOTS[slot]
@@ -563,7 +617,7 @@ def build_plan(foods):
                     continue
                 total += by_id[fid]["k"] * grams / 100
                 out_items.append({"food": fid, "grams": grams})
-            meals.append({"id": f"d{i}-{slot}", "title": title, "kind": kind, "items": out_items})
+            meals.append({"id": f"{prefix}{i}-{slot}", "title": title, "kind": kind, "items": out_items})
         days.append({"day": i, "meals": meals})
         totals.append(round(total))
     return days, problems, totals
@@ -717,6 +771,8 @@ def main():
     foods, problems = build_foods()
     plan, plan_problems, totals = build_plan(foods)
     problems += plan_problems
+    gain, gain_problems, gain_totals = build_plan(foods, GAIN_PLAN, "g")
+    problems += gain_problems
     workouts = build_workouts()
     if problems:
         print("\n".join(problems))
@@ -726,10 +782,12 @@ def main():
     (OUT / "foods.json").write_text(
         '{"categories":' + dump(cats) + ',"foods":[\n' + ",\n".join(dump(f) for f in foods) + "\n]}\n",
         encoding="utf-8")
-    (OUT / "plan.json").write_text(json.dumps({"days": plan}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    (OUT / "plan.json").write_text(json.dumps({"days": plan, "gain": gain}, ensure_ascii=False, indent=1) + "\n",
+                                   encoding="utf-8")
     (OUT / "workouts.json").write_text(json.dumps(workouts, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(f"{len(foods)} foods in {len(cats)} categories")
     print("plan kcal per day:", totals)
+    print("gain plan kcal per day:", gain_totals)
     print(f"{len(workouts['workouts'])} workouts, {len(workouts['library'])} exercises in the library")
 
 

@@ -21,9 +21,22 @@ enum DemoData {
         p.goalWeight = 60
         p.activity = .light
         p.goal = .lose
+        if Screens.name == "gain" || Screens.name == "body" {
+            p.age = 28
+            p.height = 162
+            p.weight = 55
+            p.goalWeight = 62
+            p.activity = .moderate
+            p.goal = .gain
+        }
         d.profile = p
-        let kcal = Nutrition.targets(p).kcal
-        d.plan = Defaults.plan.map { day in Store.scaled(day, to: kcal, lookup: { FoodDB.shared.byId[$0] }) }
+        d.planKind = Store.planKind(for: p.goal)
+        d.plan = Store.defaultPlan(Store.planKind(for: p.goal), for: p)
+        let sizes: [(Double, Double, Double, Double)] = [(66, 90, 52, 25), (66, 91.5, 53, 25.5), (65.5, 93, 54, 26)]
+        for (i, s) in sizes.enumerated() {
+            let day = Fmt.dayKey(Fmt.addDays(Date(), -14 * (sizes.count - 1 - i)))
+            d.measurements.append(BodyMeasurement(day: day, waist: s.0, hips: s.1, thigh: s.2, arm: s.3))
+        }
 
         let today = Fmt.dayKey(Date())
         func add(_ id: String, _ grams: Double, _ meal: Meal) {
@@ -50,7 +63,7 @@ enum DemoData {
 
         let lastWeek = Fmt.dayKey(Fmt.addDays(Date(), -7))
         d.setLogs[lastWeek] = [
-            "hip-thrust": [SetLog(weight: "40", reps: "12", done: true), SetLog(weight: "45", reps: "10", done: true)],
+            "hip-thrust": Array(repeating: SetLog(weight: "40", reps: "12", done: true), count: 4),
             "goblet-squat": [SetLog(weight: "12", reps: "12", done: true)],
         ]
         d.setLogs[today] = [

@@ -15,6 +15,9 @@ struct AppData: Codable {
     /// Where she trains: "gym" or "home". Picks which program the schedule uses.
     var place = "gym"
     var plan: [PlanDay] = []
+    /// Which bundled week the plan started from: "lose" or "gain". nil in data from older versions.
+    var planKind: String? = nil
+    var measurements: [BodyMeasurement] = []
     var customFoods: [Food] = []
     var favorites: [String] = []
     var recents: [String] = []
@@ -24,7 +27,7 @@ struct AppData: Codable {
 
     enum CodingKeys: String, CodingKey {
         case profile, log, water, weights, workouts, schedule, setLogs, sessions, place
-        case plan, customFoods, favorites, recents, reminders
+        case plan, planKind, measurements, customFoods, favorites, recents, reminders
     }
 
     // Every field is optional on reading, so files from older versions still open.
@@ -40,6 +43,8 @@ struct AppData: Codable {
         sessions = (try? c.decodeIfPresent([WorkoutSession].self, forKey: .sessions)) ?? []
         place = (try? c.decodeIfPresent(String.self, forKey: .place)) ?? "gym"
         plan = (try? c.decodeIfPresent([PlanDay].self, forKey: .plan)) ?? []
+        planKind = try? c.decodeIfPresent(String.self, forKey: .planKind)
+        measurements = (try? c.decodeIfPresent([BodyMeasurement].self, forKey: .measurements)) ?? []
         customFoods = (try? c.decodeIfPresent([Food].self, forKey: .customFoods)) ?? []
         favorites = (try? c.decodeIfPresent([String].self, forKey: .favorites)) ?? []
         recents = (try? c.decodeIfPresent([String].self, forKey: .recents)) ?? []
@@ -69,7 +74,13 @@ final class Store: ObservableObject {
         for w in Defaults.workouts.workouts where !data.workouts.contains(where: { $0.id == w.id }) {
             data.workouts.append(w)
         }
-        if data.plan.isEmpty { data.plan = Defaults.plan }
+        // The plan follows her goal. Data from before the lean-gain week existed, with a gain
+        // goal, moves to that week once; after that her own choice and edits stay.
+        let wanted = Store.planKind(for: data.profile?.goal)
+        if data.plan.isEmpty || (data.planKind == nil && wanted == "gain") {
+            data.plan = Store.defaultPlan(wanted, for: data.profile)
+        }
+        if data.planKind == nil { data.planKind = wanted }
         d = data
         reminderKey = Store.reminderSignature(data)
     }
@@ -133,16 +144,29 @@ final class Store: ObservableObject {
     var targets: Targets? { d.profile.map(Nutrition.targets) }
 
     func complete(_ p: Profile) {
-        d.profile = p
-        if d.weights.isEmpty {
-            d.weights = [WeightEntry(day: Fmt.dayKey(Date()), kg: p.weight)]
+        var data = d
+        data.profile = p
+        if data.weights.isEmpty {
+            data.weights = [WeightEntry(day: Fmt.dayKey(Date()), kg: p.weight)]
         }
+        let kind = Store.planKind(for: p.goal)
+        if kind != data.planKind {
+            data.plan = Defaults.plan(kind)
+            data.planKind = kind
+        }
+        d = data
         scalePlan(to: Nutrition.targets(p).kcal)
     }
 
     func updateProfile(_ p: Profile) {
         let old = targets?.kcal
+        let oldKind = Store.planKind(for: d.profile?.goal)
         d.profile = p
+        let kind = Store.planKind(for: p.goal)
+        if kind != oldKind {
+            usePlan(kind)  // a new goal brings the week made for it
+            return
+        }
         let new = Nutrition.targets(p).kcal
         if old != new { scalePlan(to: new) }
     }
@@ -152,7 +176,27 @@ final class Store: ObservableObject {
         fresh.workouts = Defaults.workouts.workouts
         fresh.schedule = Defaults.workouts.schedule
         fresh.plan = Defaults.plan
+        fresh.planKind = "lose"
         d = fresh
+    }
+
+    // MARK: body measurements
+
+    func addMeasurement(_ m: BodyMeasurement) {
+        var data = d
+        data.measurements.removeAll { $0.day == m.day }
+        data.measurements.append(m)
+        data.measurements.sort { $0.day < $1.day }
+        d = data
+    }
+
+    /// The first value of a measurement she ever wrote down, to show the change since.
+    func firstMeasurement(_ value: (BodyMeasurement) -> Double?) -> Double? {
+        d.measurements.compactMap(value).first
+    }
+
+    func latestMeasurement(_ value: (BodyMeasurement) -> Double?) -> Double? {
+        d.measurements.reversed().compactMap(value).first
     }
 
     // MARK: foods and the log
@@ -326,6 +370,27 @@ final class Store: ObservableObject {
         return nil
     }
 
+    /// True when, the last time she did this exercise with a weight, every set was done
+    /// at the top of its rep range: time to add a little weight.
+    func readyToAddWeight(_ ex: Exercise, before day: String) -> Bool {
+        guard ex.sets > 0, !ex.reps.contains("ثانية"), let top = Store.topReps(ex.reps) else { return false }
+        for k in d.setLogs.keys.filter({ $0 < day }).sorted(by: >) {
+            guard let sets = d.setLogs[k]?[ex.id], sets.contains(where: { $0.done }) else { continue }
+            let done = sets.prefix(ex.sets).filter { $0.done }
+            guard done.count >= ex.sets else { return false }
+            return done.allSatisfy { s in
+                (Fmt.parse(s.weight) ?? 0) > 0 && (Fmt.parse(s.reps) ?? 0) >= top
+            }
+        }
+        return false
+    }
+
+    /// The top of a rep range such as "8-12" or "10 لكل رجل"; nil when there is no number.
+    static func topReps(_ reps: String) -> Double? {
+        let numbers = reps.split(whereSeparator: { !$0.isNumber }).compactMap { Fmt.parse(String($0)) }
+        return numbers.max()
+    }
+
     func lastWeight(_ exerciseId: String, before day: String) -> String? {
         for k in d.setLogs.keys.filter({ $0 < day }).sorted(by: >) {
             if let w = d.setLogs[k]?[exerciseId]?.last(where: { $0.done && !$0.weight.isEmpty })?.weight { return w }
@@ -379,8 +444,28 @@ final class Store: ObservableObject {
         d.plan = d.plan.map { day in Store.scaled(day, to: kcal, lookup: { id in self.food(id) }) }
     }
 
+    static func planKind(for goal: Goal?) -> String { goal == .gain ? "gain" : "lose" }
+
+    /// The bundled week of this kind, with portions fitted to the profile's calories.
+    static func defaultPlan(_ kind: String, for profile: Profile?) -> [PlanDay] {
+        let days = Defaults.plan(kind)
+        guard let p = profile else { return days }
+        let kcal = Nutrition.targets(p).kcal
+        return days.map { scaled($0, to: kcal, lookup: { FoodDB.shared.byId[$0] }) }
+    }
+
+    /// Replaces the plan with the bundled week of this kind ("lose" or "gain").
+    func usePlan(_ kind: String) {
+        var data = d
+        data.plan = Store.defaultPlan(kind, for: d.profile)
+        data.planKind = kind
+        d = data
+    }
+
+    var plansForGain: Bool { (d.planKind ?? "lose") == "gain" }
+
     func resetPlan() {
-        d.plan = Defaults.plan
+        d.plan = Defaults.plan(d.planKind ?? "lose")
         if let t = targets { scalePlan(to: t.kcal) }
     }
 

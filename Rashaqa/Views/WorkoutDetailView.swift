@@ -197,6 +197,16 @@ struct ExerciseCard: View {
                     Text(exercise.tip).font(.subheadline).foregroundStyle(.secondary)
                 }
             }
+            if store.readyToAddWeight(exercise, before: day) {
+                HStack(alignment: .top, spacing: 8) {
+                    Image(systemName: "arrow.up.circle.fill").foregroundStyle(Theme.good)
+                    Text("آخر مرة كملتي كل الجولات بأعلى عدد. زيدي الوزن شوي هالمرة.")
+                        .font(.subheadline.weight(.semibold))
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(10)
+                .background(Theme.good.opacity(0.12), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            }
             VStack(spacing: 8) {
                 HStack(spacing: 10) {
                     Text("الجولة").frame(width: 44)

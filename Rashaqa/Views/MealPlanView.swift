@@ -5,6 +5,7 @@ struct MealPlanView: View {
     @State private var dayIndex = Fmt.weekday(Date()) - 1
     @State private var editing: PlanTarget?
     @State private var confirmReset = false
+    @State private var switchTo: String?
 
     private var todayIndex: Int { Fmt.weekday(Date()) - 1 }
 
@@ -22,7 +23,7 @@ struct MealPlanView: View {
                             }
                         }
                     }
-                    PlanTips()
+                    PlanTips(gain: store.plansForGain)
                 }
                 .padding(.horizontal, 16)
                 .padding(.bottom, 24)
@@ -39,6 +40,14 @@ struct MealPlanView: View {
                                 Label("ضبط الكميات على هدفي (" + Fmt.n(t.kcal) + " سعرة)", systemImage: "scalemass")
                             }
                         }
+                        Section("نوع الجدول") {
+                            Button { if !store.plansForGain { switchTo = "gain" } } label: {
+                                Label("زيادة وزن وعضل", systemImage: store.plansForGain ? "checkmark" : "arrow.up.circle")
+                            }
+                            Button { if store.plansForGain { switchTo = "lose" } } label: {
+                                Label("نزول وزن", systemImage: store.plansForGain ? "arrow.down.circle" : "checkmark")
+                            }
+                        }
                         Button(role: .destructive) { confirmReset = true } label: {
                             Label("استرجاع الجدول الأصلي", systemImage: "arrow.counterclockwise")
                         }
@@ -48,6 +57,16 @@ struct MealPlanView: View {
                 }
             }
             .sheet(item: $editing) { t in PlanMealEditor(target: t) }
+            .confirmationDialog(switchTo == "gain" ? "التبديل لجدول زيادة الوزن والعضل؟" : "التبديل لجدول نزول الوزن؟",
+                                isPresented: Binding(get: { switchTo != nil }, set: { if !$0 { switchTo = nil } }),
+                                titleVisibility: .visible) {
+                Button("تبديل") {
+                    if let k = switchTo { store.usePlan(k) }
+                    switchTo = nil
+                }
+            } message: {
+                Text("ينحط جدول الأسبوع الجديد بكميات تناسب هدفك، وتنمسح تعديلاتك على الجدول الحالي.")
+            }
             .confirmationDialog("استرجاع الجدول الأصلي؟", isPresented: $confirmReset, titleVisibility: .visible) {
                 Button("استرجاع", role: .destructive) { store.resetPlan() }
             } message: {
@@ -234,15 +253,25 @@ struct PlanItemRow: View {
 }
 
 private struct PlanTips: View {
+    let gain: Bool
+
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Label("نصائح الجدول", systemImage: "lightbulb.fill")
                 .font(.headline)
                 .foregroundStyle(Theme.carbs)
-            tip("الخضار الورقية والخيار والطماط مفتوحة، كلي منها براحتك.")
-            tip("تقدرين تبدلين أي صنف بصنف من نفس النوع: دجاج بسمك، رز ببرغل، تفاح ببرتقال.")
-            tip("الكميات للأكل المطبوخ. استخدمي ميزان مطبخ أول أسبوعين لين تتعودين على الحصص.")
-            tip("كوب ماء قبل كل وجبة يساعد على الشبع.")
+            if gain {
+                tip("لا تفوّتين ولا وجبة: الزيادة تجي من مجموع اليوم كله، مو من وجبة كبيرة.")
+                tip("سناك العصر خليه قبل التمرين بساعة أو بعده، فيه كارب وبروتين.")
+                tip("وزني نفسك كل أسبوع. إذا ما زاد شي بعد أسبوعين، زيدي الرز أو الخبز شوي.")
+                tip("تقدرين تبدلين أي صنف بصنف من نفس النوع: دجاج بسمك، رز ببرغل، تفاح ببرتقال.")
+                tip("الكميات للأكل المطبوخ. استخدمي ميزان مطبخ أول أسبوعين لين تتعودين على الحصص.")
+            } else {
+                tip("الخضار الورقية والخيار والطماط مفتوحة، كلي منها براحتك.")
+                tip("تقدرين تبدلين أي صنف بصنف من نفس النوع: دجاج بسمك، رز ببرغل، تفاح ببرتقال.")
+                tip("الكميات للأكل المطبوخ. استخدمي ميزان مطبخ أول أسبوعين لين تتعودين على الحصص.")
+                tip("كوب ماء قبل كل وجبة يساعد على الشبع.")
+            }
         }
         .card()
     }
