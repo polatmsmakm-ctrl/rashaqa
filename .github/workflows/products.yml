@@ -28,16 +28,16 @@ jobs:
       - name: Download ${{ matrix.part }}
         env:
           FETCH_BUDGET_MIN: "100"
-        run: python3 tools/fetch_products.py fetch ${{ matrix.part }} raw-${{ matrix.part }}.json
+        run: python3 tools/fetch_products.py fetch ${{ matrix.part }} raw-${{ matrix.part }}-${{ github.run_id }}.json
 
       - name: Keep the raw list
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gzip -9 raw-${{ matrix.part }}.json
+          gzip -9 raw-${{ matrix.part }}-${{ github.run_id }}.json
           gh release view data >/dev/null 2>&1 || gh release create data --prerelease \
             --title "Product data" --notes "Latest supermarket product list and its report." || true
-          gh release upload data raw-${{ matrix.part }}.json.gz --clobber
+          gh release upload data raw-${{ matrix.part }}-${{ github.run_id }}.json.gz --clobber
 
   build:
     needs: fetch
@@ -46,6 +46,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # every run's lists are kept and merged, so a product missed once is still found
       - name: Collect the raw lists
         env:
           GH_TOKEN: ${{ github.token }}

@@ -89,6 +89,17 @@ BRAND_AR = {
     "mai dubai": "مي دبي", "evian": "ايفيان", "perrier": "بيرييه", "halwani": "حلواني",
     "al kasih": "الكسيح", "alokozay": "الكوزاي", "abu auf": "ابو عوف", "lindt": "ليندت",
     "hershey": "هيرشي", "hersheys": "هيرشي", "nature valley": "نيتشر فالي",
+    "mazoon": "مزون", "nada": "ندى", "california garden": "حدائق كاليفورنيا", "amul": "امول",
+    "bavaria": "بافاريا", "mahmood": "محمود", "abu kass": "ابو كاس", "al walimah": "الوليمة",
+    "alwalimah": "الوليمة", "tilda": "تيلدا", "sunquick": "سن كويك", "rauch": "راوخ",
+    "goody": "قودي", "luna": "لونا", "al shifa": "الشفاء", "dandy": "داندي", "teama": "تيما",
+    "kitco": "كيتكو", "lulu": "لولو", "carrefour": "كارفور", "awafi": "عوافي",
+    "sadafco": "سدافكو", "saudia": "السعودية", "al rawdah": "الروضة", "safio": "سافيو",
+    "hayat": "حياة", "al jazira": "الجزيرة", "mazola": "مازولا", "noor": "نور",
+    "president": "بريزيدون", "kraft": "كرافت", "almudhish": "المضيش", "al fares": "الفارس",
+    "zad": "زاد", "al jameel": "الجميل", "maestro": "مايسترو", "ritter sport": "ريتر سبورت",
+    "kinder bueno": "كندر بوينو", "bueno": "بوينو", "lacnor": "لاكنور", "al ain": "العين",
+    "dairy milk": "ديري ملك", "barni": "بارني", "tuc": "توك", "ritz": "ريتز",
 }
 
 # English product words → Arabic search words.
@@ -154,12 +165,13 @@ def search(filters, label):
         if time.time() > DEADLINE:
             print(f"  {label}: time budget used up at page {page}, keeping what was downloaded", flush=True)
             break
-        q = dict(filters, fields=FIELDS, page_size=PAGE_SIZE, page=page, sort_by="unique_scans_n")
+        # created_t keeps pages stable; sorting by scans repeats and skips products between pages
+        q = dict(filters, fields=FIELDS, page_size=PAGE_SIZE, page=page, sort_by="created_t")
         data = get("https://world.openfoodfacts.org/api/v2/search?" + urllib.parse.urlencode(q))
         if data is None:
             # classic search: same filters written as tag criteria
             classic = {"action": "process", "json": 1, "page_size": PAGE_SIZE, "page": page,
-                       "fields": FIELDS, "sort_by": "unique_scans_n"}
+                       "fields": FIELDS, "sort_by": "created_t"}
             for n, (k, v) in enumerate(filters.items()):
                 classic[f"tagtype_{n}"] = k.replace("_tags", "").replace("_en", "")
                 classic[f"tag_contains_{n}"] = "contains"
@@ -187,7 +199,10 @@ def num(v):
 
 
 def clean(s):
-    s = re.sub(r"\s+", " ", str(s or "")).strip(" -,.")
+    s = re.sub(r"\s+", " ", str(s or "")).strip(" -,.*")
+    if len(s) > 4 and s.upper() == s and re.search(r"[A-Z]{3}", s):
+        # "ALMARAI STRAWBERRY MILK 225ML" → "Almarai Strawberry Milk 225ml"
+        s = " ".join(w.lower() if re.search(r"\d", w) else w.capitalize() for w in s.split())
     return s[:90]
 
 
@@ -201,12 +216,12 @@ def words_for(text_en, brand):
     for rx, ar in WORDS_AR:
         if rx.search(low):
             out.append(ar)
-    seen, words = set(), []
-    for w in " ".join(out).split():
-        if w not in seen:
-            seen.add(w)
-            words.append(w)
-    return " ".join(words)
+    # whole phrases stay together so "كي دي دي" can be found as written
+    phrases = []
+    for ph in out:
+        if ph not in phrases:
+            phrases.append(ph)
+    return " ".join(phrases)
 
 
 def convert(p, stats):
@@ -322,7 +337,7 @@ def build(report_path, raw_paths):
         f = convert(p, stats)
         if not f:
             continue
-        key = (f["n"].lower(), (f.get("b") or "").lower(), f["k"])
+        key = (re.sub(r"[^\w]+", " ", f["n"].lower()).strip(), f["k"])
         if key in seen:
             stats["duplicate"] += 1
             continue
