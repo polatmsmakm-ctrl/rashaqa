@@ -33,10 +33,13 @@ NOT_DRINK = re.compile(
     r"|bread|toast|bun|chickpea|beans|corn|peas|in water|lindor|dairy milk|cadbury|galaxy|kinder|kitkat"
     r"|bounty|twix|snickers|biscoff|oreo|soap|shampoo|lotion"
     r"|yogurt|yoghurt|curd|kiri|barni|croissant|ice milk|semi ice|whey|isolate|blend|spread|cream milk\b"
-    r"|خبز|توست|حمص|فول|ذرة|بازلاء|بالماء|في الماء|كادبوري|جالكسي|كيندر|زبادي|كرواسون", re.I)
+    r"|خبز|توست|حمص|فول|ذرة|بازلاء|بالماء|في الماء|كادبوري|جالكسي|كيندر|زبادي|كرواسون"
+    r"|sardine|mackerel|spring water|mozzarella|loaf|rolls|سردين|ماكريل|موزاريلا", re.I)
 # Even a drink word does not make these drinks.
+# Above this many kcal per 100 a "drink" is a chocolate bar, a powder or a wrong label.
+MAX_DRINK_KCAL = 250
 NEVER = re.compile(r"powder|mix\b|blend|ice cream|pudding|cookie|\bbar\b|cake|croissant|whey|isolate|chips"
-                   r"|milk chocolate|gumm|jelly|candy|sour .*bottles"
+                   r"|milk chocolate|gumm|jelly|candy|sour .*bottles|tablets?\b|tabs\b|tabletă|sticks\b"
                    r"|بودرة|مسحوق|آيس كريم|ايس كريم|بسكويت|كيك", re.I)
 
 
@@ -103,7 +106,7 @@ def apply(products):
     kept = [p for p in products if p["id"] not in REPLACE and not p["id"].startswith("alfaysal-")]
     out = al_faysal() + kept
     for p in out:
-        if is_liquid(p.get("n"), p.get("e")):
+        if is_liquid(p.get("n"), p.get("e")) and (p.get("k") or 0) <= MAX_DRINK_KCAL:
             p["l"] = True
         else:
             p.pop("l", None)
