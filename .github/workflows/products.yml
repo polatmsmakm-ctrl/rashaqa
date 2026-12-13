@@ -1,7 +1,10 @@
 name: Update supermarket products
 
 # Streams the full Open Food Facts export once (no search limits) and keeps the
-# products sold in the Gulf or made by Gulf brands, then builds products.json.
+# products sold in the Gulf or made by Gulf brands (all of them), plus products with
+# an Arabic name, from nearby markets (Jordan, Lebanon, Egypt, Iraq, Turkey ...) and
+# of imported international brands (ranked, cut to about 14 MB), then builds
+# products.json with the local additions of tools/local_products.py.
 
 on:
   workflow_dispatch:
@@ -17,11 +20,11 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
 
-      - name: Stream the Open Food Facts export and keep Gulf products
+      - name: Stream the Open Food Facts export and keep the wanted products
         shell: bash
         run: |
           set -euo pipefail
@@ -29,11 +32,16 @@ jobs:
           UA="Rashaqa-iOS/1.0 (product list builder)"
           curl -sSIL -A "$UA" "$URL" | grep -iE "^(HTTP|content-length|last-modified)" || true
           python3 tools/fetch_products.py needles > needles.txt
+          echo "$(wc -l < needles.txt) needles"
           start=$(date +%s)
-          curl -sSfL --retry 5 --retry-delay 30 -A "$UA" "$URL" | gzip -dc | grep -F -f needles.txt > gulf.jsonl
-          echo "streamed in $(( $(date +%s) - start ))s, $(wc -l < gulf.jsonl) candidate lines, $(du -h gulf.jsonl | cut -f1)"
-          python3 tools/fetch_products.py dump gulf.jsonl raw-dump.json
+          # grep matches bytes (C locale) and dump reads its output straight from the pipe,
+          # so the candidate lines never have to fit on the disk
+          curl -sSfL --retry 5 --retry-delay 30 -A "$UA" "$URL" | gzip -dc \
+            | LC_ALL=C grep -F -f needles.txt \
+            | python3 tools/fetch_products.py dump - raw-dump.json
+          echo "streamed and sorted in $(( $(date +%s) - start ))s, $(du -h raw-dump.json | cut -f1)"
           gzip -9 raw-dump.json
+          ls -l raw-dump.json.gz
 
       - name: Keep the raw list
         env:
@@ -65,5 +73,10 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add Rashaqa/Resources/products.json
-          git commit -m "Update supermarket products" || exit 0
-          git push
+          git commit -m "Update supermarket products [skip ci]" || exit 0
+          # main may have moved during the run; this run's products.json wins
+          for i in 1 2 3; do
+            git push && exit 0
+            git pull --rebase -X theirs origin main
+          done
+          exit 1

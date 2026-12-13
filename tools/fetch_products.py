@@ -1,16 +1,29 @@
 #!/usr/bin/env python3
-"""Builds Rashaqa/Resources/products.json: packaged supermarket products sold in
-the Gulf (Kuwait, Saudi Arabia, UAE, Qatar, Bahrain, Oman) with the nutrition
-values printed on their labels, from Open Food Facts (open data, ODbL).
+"""Builds Rashaqa/Resources/products.json: packaged supermarket products with the
+nutrition values printed on their labels, from Open Food Facts (open data, ODbL).
 
-Run in CI (needs internet). The full Open Food Facts export is streamed once and
-only lines that mention a Gulf country or brand are kept, then checked here:
+What is kept, best first:
+  * everything sold in the Gulf (Kuwait, Saudi Arabia, UAE, Qatar, Bahrain, Oman),
+    made by a Gulf brand or scanned in the Gulf: always kept;
+  * products with an Arabic name, from any country;
+  * products sold in the nearby markets Kuwaiti shops import from (Jordan, Lebanon,
+    Egypt, Iraq, Syria, Palestine, Yemen, Turkey);
+  * products of the big international brands found on Kuwaiti shelves.
+Past the Gulf products the list is ranked (Arabic name, nearby market, brand,
+scans) and cut so products.json stays under about 14 MB. The app looks up any
+other barcode online.
+
+Run in CI (needs internet). The full Open Food Facts export is streamed once,
+grep keeps the lines that may match, and `dump` checks them:
 
     python3 tools/fetch_products.py needles > needles.txt
     curl -sSfL https://static.openfoodfacts.org/data/openfoodfacts-products.jsonl.gz \
-        | gzip -dc | grep -F -f needles.txt > gulf.jsonl
-    python3 tools/fetch_products.py dump gulf.jsonl raw-dump.json
+        | gzip -dc | LC_ALL=C grep -F -f needles.txt \
+        | python3 tools/fetch_products.py dump - raw-dump.json
     python3 tools/fetch_products.py build products-report.txt raw-*.json.gz
+
+`build` writes Rashaqa/Resources/products.json, or the path in $PRODUCTS_OUT,
+and applies tools/local_products.py (Al Faysal bakery, drink flags) last.
 
 The search API (fetch <country|brands> out.json) still works for small updates,
 but it stops after 1,000 results a query.
@@ -21,12 +34,15 @@ left out. Arabic search words are added for brands and common product words
 ("KDD" is found with "كي دي دي", "milk" with "حليب").
 """
 import gzip
+import io
 import json
+import math
 import os
 import pathlib
 import re
 import sys
 import time
+import unicodedata
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -34,11 +50,17 @@ import urllib.request
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "Rashaqa" / "Resources" / "products.json"
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import local_products  # noqa: E402  (tools/local_products.py)
+
 UA = "Rashaqa-iOS/1.0 (product list builder)"
 FIELDS = ",".join([
     "code", "product_name", "product_name_ar", "product_name_en", "brands",
     "nutriments", "serving_quantity", "product_quantity", "unique_scans_n",
 ])
+SOURCE = "Open Food Facts (ODbL), Gulf and imported products"
+# products.json stays under this many bytes; the Gulf products are kept even past it
+MAX_BYTES = int(os.environ.get("PRODUCTS_MAX_BYTES", "13900000"))
 PAGE_SIZE = 100         # the most the search returns per page
 MAX_PAGES = 250         # per query
 SPACING = 7.0           # seconds between searches (Open Food Facts allows 10 a minute)
@@ -55,6 +77,71 @@ BRANDS = [
     "masafi", "arwa", "nova", "berain", "mai-dubai", "aquafina", "deemah", "rani", "vimto",
     "al-osra", "tanmiah", "radwa", "fakieh", "al-youm",
 ]
+# Scans in a Gulf country (Open Food Facts popularity tags such as "top-100-kw-scans-2023").
+GULF_CODES = ["kw", "sa", "ae", "qa", "bh", "om"]
+
+# Nearby markets whose goods fill Kuwaiti shelves (country tags as in the export).
+NEAR = ["jordan", "lebanon", "egypt", "iraq", "syria", "state-of-palestine", "palestine", "yemen", "turkey"]
+
+# International brands imported to Kuwait (brand tags: lower case, hyphens, no accents).
+INTL_BRANDS = """
+nestle nescafe nescafe-gold nescafe-dolce-gusto nesquik nestle-fitness fitness cerelac milo maggi
+kitkat kit-kat coffee-mate nestle-coffee-mate smarties quality-street after-eight aero nestle-pure-life
+pure-life perrier san-pellegrino s-pellegrino acqua-panna vittel nestea nespresso carnation gerber
+bear-brand nestle-nido movenpick haagen-dazs nestle-cheerios cheerios shreddies nestle-shreddies
+lion nestle-lion
+mondelez oreo cadbury cadbury-dairy-milk dairy-milk milka toblerone lu prince tuc belvita ritz chips-ahoy
+kraft philadelphia tang trident halls cote-d-or daim cadbury-5-star
+mars snickers twix bounty galaxy m-m-s m-ms m-m maltesers milky-way skittles starburst uncle-ben-s
+uncle-bens ben-s-original dolmio wrigley wrigley-s orbit hubba-bubba doublemint revels celebrations
+ferrero nutella kinder kinder-bueno ferrero-rocher raffaello tic-tac kinder-joy kinder-surprise thorntons
+lindt lindor ghirardelli hershey hershey-s hersheys reese-s reeses
+pepsi pepsico 7up 7-up seven-up mirinda mountain-dew mtn-dew lay-s lays doritos cheetos ruffles sunbites
+tostitos quaker gatorade tropicana sting rockstar walkers kurkure fritos sunchips pringles
+coca-cola coke fanta sprite schweppes minute-maid powerade cappy monster monster-energy smartwater
+dasani fuze-tea costa costa-coffee red-bull power-horse
+kellogg-s kelloggs kellogg special-k coco-pops frosties rice-krispies krave pop-tarts nutri-grain
+all-bran crunchy-nut froot-loops cheez-it
+general-mills nature-valley betty-crocker old-el-paso lucky-charms cinnamon-toast-crunch pillsbury
+green-giant yoplait
+lipton knorr hellmann-s hellmanns hellmann best-foods magnum wall-s walls ben-jerry-s cornetto
+carte-d-or lipton-ice-tea pg-tips brooke-bond colman-s marmite horlicks
+heinz kraft-heinz lea-perrins oscar-mayer kool-aid planters maxwell-house capri-sun caprisun
+danone activia actimel danette alpro evian volvic aptamil oikos silk
+president lactalis lactel galbani parmalat bel la-vache-qui-rit the-laughing-cow laughing-cow
+babybel mini-babybel boursin leerdammer apericube
+arla lurpak castello anchor fonterra kerrygold emborg dutch-lady friso nounou
+mcvitie-s mcvities digestive britannia parle parle-g loacker bahlsen lotus lotus-biscoff biscoff
+bonne-maman st-michel pepperidge-farm ulker eti torku biskrem jacob-s walkers-shortbread kambly
+griffin-s arnott-s gullon nabisco keebler
+haribo mentos chupa-chups trolli werther-s ricola ritter-sport merci storck guylian godiva patchi
+bateel al-nassma
+takis jacker kettle tyrrells pop-chips mr-krispers bugles
+del-monte libby-s libbys california-garden goody heinz hunt-s hunts campbell-s campbells la-doria
+mutti cirio john-west princes geisha al-wadi al-wadi-al-akhdar halwani halwani-bros al-kasih abu-auf
+domty juhayna beyti obour-land edita molto chtaura cortas durra maatouk gandour nabil
+hammoudeh
+pinar sutas tat tamek dimes tukas koska tadim solen sek icim kent elvan saray
+weetabix alpen jordans dorset-cereals uncle-tobys
+barilla de-cecco divella la-molisana panzani garofalo rummo tilda daawat india-gate kohinoor
+royal-umbrella sunwhite abu-kass al-walimah mahmood
+kikkoman tabasco nando-s ragu prego bertolli mazola crisco filippo-berio borges carapelli lesieur
+muller fage chobani emmi saputo cracker-barrel cathedral-city
+rauch ceres innocent ocean-spray welch-s florida-s-natural granini pfanner hohes-c sunquick
+fiji voss highland-spring
+lavazza illy ahmad-tea twinings tetley dilmah folgers kenco jacobs davidoff tim-hortons
+dunkin starbucks
+similac enfamil
+optimum-nutrition myprotein quest grenade barebells muscletech bsn clif oatly almond-breeze
+blue-diamond rude-health
+mccain birds-eye al-islami
+amul haldiram-s haldirams mtr tata tata-tea tata-sampann aashirvaad bikaji mdh shan
+national-foods tapal shezan k-n-s mitchell-s kolson peek-freans mother-dairy sunfeast
+dabur priya ahmed-foods mehran laziza rafhan
+indomie nissin cup-noodles maruchan nongshim samyang koka lee-kum-kee ayam-brand mamee
+sadafco saudia almunajem nada safio al-rawdah aseel al-baker bayara zwan hayat al-jazira
+moussy fayrouz barbican holsten dr-pepper canada-dry
+""".split()
 
 # Brand → Arabic search words (matched on whole words of the brand or the name).
 BRAND_AR = {
@@ -105,14 +192,60 @@ BRAND_AR = {
     "zad": "زاد", "al jameel": "الجميل", "maestro": "مايسترو", "ritter sport": "ريتر سبورت",
     "kinder bueno": "كندر بوينو", "bueno": "بوينو", "lacnor": "لاكنور", "al ain": "العين",
     "dairy milk": "ديري ملك", "barni": "بارني", "tuc": "توك", "ritz": "ريتز",
+    # imported brands
+    "haribo": "هاريبو", "tropicana": "تروبيكانا", "del monte": "ديل مونتي", "libby": "ليبيز",
+    "libbys": "ليبيز", "starbucks": "ستاربكس", "monster": "مونستر", "mountain dew": "ماونتن ديو",
+    "mtn dew": "ماونتن ديو", "alpro": "البرو", "barilla": "باريلا", "arla": "ارلا", "lactel": "لاكتيل",
+    "bonne maman": "بون ماما", "britannia": "بريتانيا", "al wadi": "الوادي الاخضر",
+    "kerrygold": "كيري جولد", "eti": "ايتي", "torku": "توركو", "sutas": "سوتاش", "tamek": "تاميك",
+    "cappy": "كابي", "cerelac": "سيريلاك", "milo": "ميلو", "smarties": "سمارتيز",
+    "quality street": "كواليتي ستريت", "aero": "ايرو", "belvita": "بلفيتا", "prince": "برنس",
+    "special k": "سبيشل كي", "coco pops": "كوكو بوبس", "frosties": "فروستيز", "cheerios": "تشيريوز",
+    "fitness": "فتنس", "ruffles": "رافلز", "kurkure": "كركري", "haldiram": "هلديرام",
+    "haldirams": "هلديرام", "parle": "بارلي", "m m s": "ام اند امز", "m ms": "ام اند امز",
+    "skittles": "سكيتلز", "chupa chups": "تشوبا تشوبس", "mentos": "منتوس", "schweppes": "شويبس",
+    "minute maid": "مينت ميد", "gatorade": "جاتوريد", "powerade": "باوريد", "volvic": "فولفيك",
+    "san pellegrino": "سان بيليجرينو", "nespresso": "نسبريسو", "lavazza": "لافازا", "illy": "ايلي",
+    "costa": "كوستا", "twinings": "تويننجز", "tetley": "تيتلي", "ahmad tea": "احمد تي",
+    "dilmah": "ديلما", "nissin": "نيسين", "samyang": "ساميانج", "kikkoman": "كيكومان",
+    "tabasco": "تاباسكو", "nandos": "ناندوز", "borges": "بورجس", "bertolli": "بيرتولي",
+    "de cecco": "دي تشيكو", "panzani": "بانزاني", "mccain": "ماكين", "al islami": "الاسلامي",
+    "galbani": "جالباني", "babybel": "بيبي بيل", "boursin": "بورسان", "castello": "كاستيلو",
+    "campbell": "كامبلز", "campbells": "كامبلز", "milky way": "ميلكي واي", "lion": "لايون",
+    "after eight": "افتر ايت", "merci": "ميرسي", "guylian": "جيليان", "godiva": "جوديفا",
+    "patchi": "باتشي", "bateel": "باتيل", "biscoff": "بسكوف لوتس", "chips ahoy": "تشيبس اهوي",
+    "digestive": "دايجستف", "weetabix": "ويتابكس", "alpen": "البين", "optimum nutrition": "اوبتيموم",
+    "quest": "كويست", "grenade": "جرينيد", "barebells": "بيربلز", "clif": "كليف", "oatly": "اوتلي",
+    "almond breeze": "الموند بريز", "juhayna": "جهينة", "domty": "دومتي", "edita": "ايديتا",
+    "molto": "مولتو", "chtaura": "شتورة", "cortas": "قرطاس", "durra": "دره", "maatouk": "معتوق",
+    "gandour": "غندور", "nabil": "نبيل", "hammoudeh": "حمودة", "beyti": "بيتي",
+    "obour land": "العبور لاند", "shan": "شان", "tapal": "تابال", "shezan": "شيزان", "tata": "تاتا",
+    "capri sun": "كابري سون", "caprisun": "كابري سون", "ceres": "سيريس", "ocean spray": "اوشن سبراي",
+    "moussy": "موسي", "fayrouz": "فيروز", "holsten": "هولستن", "dr pepper": "دكتور بيبر",
+    "canada dry": "كندا دراي", "actimel": "اكتيميل", "yoplait": "يوبليه", "muller": "مولر",
+    "fage": "فاجي", "chobani": "شوباني", "danette": "دانيت", "raffaello": "رافايلو",
+    "tic tac": "تيك تاك", "reese": "ريسيز", "reeses": "ريسيز", "wrigley": "ريجلي", "orbit": "اوربت",
+    "trident": "ترايدنت", "halls": "هولز", "pop tarts": "بوب تارتس", "rice krispies": "رايس كرسبيز",
+    "krave": "كريف", "uncle ben": "انكل بنز", "uncle bens": "انكل بنز", "bens original": "بنز اوريجينال",
+    "india gate": "انديا جيت", "daawat": "دعوت", "kohinoor": "كوهينور", "royal umbrella": "رويال امبريلا",
+    "sunwhite": "صن وايت", "mutti": "موتي", "ulker": "اولكر", "pinar": "بينار",
+    "nestle": "نستله", "coca cola": "كوكاكولا كولا", "monster energy": "مونستر",
 }
 
 # How a brand is written after an Arabic product name (default: its first search phrase).
 BRAND_SHOW = {"kdd": "كي دي دي", "kuwait danish": "كي دي دي", "coca cola": "كوكاكولا", "coke": "كوكاكولا"}
 
 
+def plain(text):
+    """Lower-case latin words without accents: "Nestlé Süt Çikolatalı" → " nestle sut cikolatali "."""
+    s = str(text or "").lower().replace("ı", "i").replace("ß", "ss").replace("æ", "ae") \
+        .replace("œ", "oe").replace("ø", "o").replace("'", "").replace("’", "")
+    s = "".join(ch for ch in unicodedata.normalize("NFKD", s) if not unicodedata.combining(ch))
+    return " " + re.sub(r"\s+", " ", re.sub(r"[^a-z0-9 ]+", " ", s)).strip() + " "
+
+
 def brand_in_arabic(brand):
-    low = " " + re.sub(r"\s+", " ", re.sub(r"[^a-z0-9 ]+", " ", brand.lower())).strip() + " "
+    low = plain(brand)
     for key, ar in BRAND_AR.items():
         if f" {key} " in low:
             return BRAND_SHOW.get(key, ar)
@@ -156,10 +289,40 @@ WORDS_AR = [
     (r"croissants?", "كرواسون"), (r"pizza", "بيتزا"), (r"paratha", "براتا"),
     (r"samosa", "سمبوسة"), (r"spinach", "سبانخ"), (r"mixed vegetables|vegetables", "خضار"),
     (r"peas", "بازلاء"), (r"tomato", "طماط طماطم"), (r"date syrup|dibs", "دبس"),
+    (r"hazelnuts?", "بندق"), (r"coconut", "جوز الهند"), (r"peach(?:es)?", "خوخ"), (r"apricots?", "مشمش"),
+    (r"cherr(?:y|ies)", "كرز"), (r"watermelon", "بطيخ"), (r"guava", "جوافة"), (r"pomegranate", "رمان"),
+    (r"berry|berries|blueberr(?:y|ies)|raspberr(?:y|ies)", "توت"), (r"cinnamon", "قرفة"),
+    (r"mint", "نعناع"), (r"ginger", "زنجبيل"), (r"cardamom", "هيل"), (r"saffron", "زعفران"),
+    (r"thyme|zaatar|zatar", "زعتر"), (r"sesame", "سمسم"), (r"halva|halawa|halwa|helva", "حلاوة"),
+    (r"falafel", "فلافل"), (r"mushrooms?", "فطر مشروم"), (r"garlic", "ثوم"), (r"onions?", "بصل"),
+    (r"fish", "سمك"), (r"lamb|mutton", "لحم غنم"), (r"chewing gum|gum", "علك علكة"),
+    (r"candy|candies|sweets", "حلوى"), (r"jelly", "جلي"), (r"custard", "كاسترد"),
+    (r"pudding", "بودينغ"), (r"drinks?", "مشروب"), (r"sparkling", "فوار"),
+    # Turkish
+    (r"sut|sutlu", "حليب"), (r"peynir|peyniri", "جبن جبنة"), (r"ayran", "لبن عيران"),
+    (r"cikolata|cikolatali", "شوكولاتة شوكولاته"), (r"biskuvi|biskuvisi", "بسكويت"),
+    (r"gofret", "ويفر"), (r"kek", "كيك"), (r"cips", "شيبس"), (r"tavuk", "دجاج"), (r"sucuk", "سجق"),
+    (r"zeytinyagi", "زيت زيتون"), (r"zeytin", "زيتون"), (r"makarna", "معكرونة باستا"),
+    (r"pirinc", "رز ارز"), (r"bal", "عسل"), (r"recel", "مربى"), (r"tahin", "طحينة"),
+    (r"findik|findikli", "بندق"), (r"lokum", "راحة حلقوم"), (r"ekmek", "خبز"),
+    (r"tereyagi|tereyag", "زبدة"), (r"kahve", "قهوة"), (r"cay", "شاي"), (r"domates", "طماطم"),
+    (r"salca", "معجون"), (r"nohut", "حمص"), (r"mercimek", "عدس"), (r"fasulye", "فاصوليا"),
+    (r"seker", "سكر"), (r"meyve suyu|suyu", "عصير"), (r"kraker", "كراكرز"), (r"dondurma", "ايس كريم"),
+    # French
+    (r"lait", "حليب"), (r"fromage", "جبن جبنة"), (r"yaourt", "زبادي روب"),
+    (r"chocolat", "شوكولاتة شوكولاته"), (r"jus", "عصير"), (r"eau", "ماء مياه"), (r"pain", "خبز"),
+    (r"poulet", "دجاج"), (r"riz", "رز ارز"), (r"pates", "معكرونة باستا"), (r"beurre", "زبدة"),
+    (r"creme", "كريمة"), (r"miel", "عسل"), (r"confiture", "مربى"), (r"sucre", "سكر"),
+    (r"huile", "زيت"), (r"thon", "تونة"), (r"fraises?", "فراولة"), (r"noisettes?", "بندق"),
+    (r"amandes?", "لوز"),
 ]
 WORDS_AR = [(re.compile(r"\b(?:" + p + r")\b"), ar) for p, ar in WORDS_AR]
 
 ARABIC = re.compile(r"[؀-ۿ]")
+ARABIC_LETTER = re.compile(r"[\u0621-\u064A]")
+# Letters of Persian, Urdu and Kurdish (not Arabic): such names are not counted as Arabic names.
+NOT_ARABIC = re.compile(r"[\u067E\u0686\u0698\u06AF\u06A9\u06CC\u0679\u0688\u0691\u06BA"
+                        r"\u06D2\u06C1\u06BE\u06D5\u06CE\u06C6\u0695\u06B5]")
 
 
 def get(url, tries=5):
@@ -232,8 +395,7 @@ def clean(s):
 
 def words_for(text_en, brand):
     out = []
-    low = " " + re.sub(r"[^a-z0-9 ]+", " ", (text_en + " " + brand).lower()) + " "
-    low = re.sub(r"\s+", " ", low)
+    low = plain(text_en + " " + brand)
     for key, ar in BRAND_AR.items():
         if f" {key} " in low:
             out.append(ar)
@@ -283,14 +445,23 @@ def new_format(p):
                 return None
             return v * {"mg": 0.001, "µg": 1e-6, "mcg": 1e-6}.get(unit, 1.0) * factor
 
+        def energy(n):
+            # the label's value, else the one Open Food Facts worked out from the other unit
+            if not isinstance(n, dict):
+                return None
+            v = num(n.get("value"))
+            return v if v is not None else num(n.get("value_computed"))
+
         def kcal():
-            n = nutrients.get("energy-kcal")
-            if isinstance(n, dict) and num(n.get("value")) is not None:
-                return num(n["value"]) * factor
-            n = nutrients.get("energy-kj") or nutrients.get("energy")
-            if isinstance(n, dict) and num(n.get("value")) is not None:
-                v = num(n["value"]) * factor
-                return v if str(n.get("unit") or "kJ").lower() == "kcal" else v / 4.184
+            v = energy(nutrients.get("energy-kcal"))
+            if v is not None:
+                return v * factor
+            for key in ("energy-kj", "energy"):
+                n = nutrients.get(key)
+                v = energy(n)
+                if v is not None:
+                    v *= factor
+                    return v if str(n.get("unit") or "kJ").lower() == "kcal" else v / 4.184
             return None
 
         out = {"energy-kcal_100g": kcal(), "proteins_100g": grams("proteins"),
@@ -343,7 +514,7 @@ def convert(p, stats):
         core = shown[2:] if shown.startswith("ال") else shown
         if core.replace(" ", "") not in display.replace(" ", "") and brand.lower() not in display.lower():
             display = display + " · " + shown
-    elif brand and brand.lower() not in display.lower():
+    elif brand and plain(brand) not in plain(display):
         display = brand + " " + display
 
     food = {"id": "off-" + code, "n": display[:90], "c": "market",
@@ -369,13 +540,20 @@ KEEP_NUTRIMENTS = ["energy-kcal_100g", "energy_100g", "proteins_100g", "carbohyd
 
 
 def trim(p):
-    """Only the fields the app uses, so the raw lists stay small."""
+    """Only the fields the app and the ranking use, so the raw lists stay small. Values of the
+    newer `nutrition` field (the export uses it) become classic per-100 g nutriments here."""
     out = {k: p.get(k) for k in ["code", "product_name", "product_name_ar", "product_name_en", "brands",
-                                  "serving_quantity", "product_quantity", "unique_scans_n"] if p.get(k)}
+                                  "serving_quantity", "product_quantity", "unique_scans_n", "lang"]
+           if p.get(k)}
     n = p.get("nutriments") or {}
     out["nutriments"] = {k: n[k] for k in KEEP_NUTRIMENTS if k in n}
     if not has_macros(out) and isinstance(p.get("nutrition"), dict):
-        out["nutrition"] = p["nutrition"]      # newer format (the export uses it), read in convert()
+        values = new_format(p)
+        if values:
+            out["nutriments"] = values
+    countries = p.get("countries_tags")
+    if isinstance(countries, list) and countries:
+        out["_nc"] = len(countries)            # how many countries sell it, for the ranking
     return out
 
 
@@ -421,47 +599,119 @@ def fetch(part, out_path):
     print(f"{part}: {len(raw)} unique products in {int(time.time() - started)}s", flush=True)
 
 
+GULF_TAGS = {"en:" + c for c in COUNTRIES}
+NEAR_TAGS = {"en:" + c for c in NEAR}
+GULF_BRANDS = set(BRANDS)
+IMPORTED = set(INTL_BRANDS) - GULF_BRANDS
+GULF_SCANS = re.compile(r"-(?:" + "|".join(GULF_CODES) + r")-scans-")
+LABEL_AR = ("generic_name_ar", "abbreviated_product_name_ar", "ingredients_text_ar")
+# Every Arabic word has one of these letters; grep looks for them as UTF-8 bytes.
+ARABIC_NEEDLES = "ابتثجحخدذرزسشصضطظعغفقكلمنهويةىءأإآؤئ"
+
+
+def as_list(v):
+    return v if isinstance(v, list) else []
+
+
+def brand_tags(p):
+    """Brand tags without a language prefix ("xx:nestle" → "nestle")."""
+    return {re.sub(r"^[a-z]{2}:", "", str(t)) for t in as_list(p.get("brands_tags")) if t}
+
+
+def arabic_name(p):
+    if ARABIC_LETTER.search(str(p.get("product_name_ar") or "")):
+        return True
+    name = str(p.get("product_name") or "")
+    return bool(ARABIC_LETTER.search(name)) and not NOT_ARABIC.search(name)
+
+
+def reasons(p):
+    """Why an export line is kept: "gulf" (sold, made or scanned in the Gulf), "ar" (Arabic
+    name), "arlabel" (Arabic on the label), "near" (sold in a nearby market), "brand" (an
+    imported brand). Empty when it is not wanted."""
+    why = []
+    countries = set(as_list(p.get("countries_tags")))
+    brands = brand_tags(p)
+    scans = " ".join(str(t) for t in as_list(p.get("popularity_tags")))
+    if countries & GULF_TAGS or brands & GULF_BRANDS or GULF_SCANS.search(scans):
+        why.append("gulf")
+    if arabic_name(p):
+        why.append("ar")
+    elif any(ARABIC_LETTER.search(str(p.get(k) or "")) for k in LABEL_AR):
+        why.append("arlabel")
+    if countries & NEAR_TAGS:
+        why.append("near")
+    if brands & IMPORTED:
+        why.append("brand")
+    return why
+
+
+def needle_list():
+    out = [f'"en:{c}"' for c in COUNTRIES + NEAR]
+    for b in sorted(GULF_BRANDS | IMPORTED):
+        out += [f'"{b}"', f'"xx:{b}"']
+    out += [f"-{cc}-scans-" for cc in GULF_CODES]
+    out += ['"en:arabic"', "\\u06"]           # Arabic written as JSON escapes (ا ...)
+    out += list(ARABIC_NEEDLES)                # Arabic written as UTF-8
+    assert all(n.strip() for n in out), "an empty needle would let every line through"
+    return out
+
+
 def needles():
-    """Fixed strings for grep: Gulf country tags and Gulf brand tags, as they appear in the export."""
-    for c in COUNTRIES:
-        print(f'"en:{c}"')
-    for b in BRANDS:
-        print(f'"{b}"')
+    """Fixed strings for grep (run it with LC_ALL=C so they are matched as bytes). Every wanted
+    line holds one of them; grep also lets near misses through, which `dump` leaves out."""
+    print("\n".join(needle_list()))
 
 
 def dump(lines_path, out_path):
-    """Keeps the export lines that really are Gulf products (grep also lets near misses through)."""
-    countries = {"en:" + c for c in COUNTRIES}
-    brands = set(BRANDS)
-    kept, by_country, by_brand, bad = {}, 0, 0, 0
-    sample = None
-    with open(lines_path, encoding="utf-8", errors="replace") as f:
+    """Keeps the export lines that really are wanted; `-` reads them from stdin."""
+    kept, counts, examples = {}, {}, {}
+    lines = bad = no_use = 0
+    if lines_path == "-":
+        src = io.TextIOWrapper(sys.stdin.buffer, encoding="utf-8", errors="replace")
+    else:
+        src = open(lines_path, encoding="utf-8", errors="replace")
+    started = time.time()
+    with src as f:
         for line in f:
+            lines += 1
+            if lines % 200000 == 0:
+                print(f"  {lines} lines read, {len(kept)} kept, {int(time.time() - started)}s", flush=True)
             try:
                 p = json.loads(line)
             except json.JSONDecodeError:
                 bad += 1
                 continue
-            in_country = bool(countries & set(p.get("countries_tags") or []))
-            in_brand = bool(brands & set(p.get("brands_tags") or []))
-            if not (in_country or in_brand):
+            if not isinstance(p, dict):
+                bad += 1
                 continue
-            by_country += in_country
-            by_brand += in_brand and not in_country
+            why = reasons(p)
             code = str(p.get("code") or "")
-            if code:
-                kept[code] = trim(p)
-                if sample is None and "nutrition" in kept[code]:
-                    sample = kept[code]["nutrition"]
-    if sample is not None:
-        print("sample of the newer nutrition field:", json.dumps(sample, ensure_ascii=False)[:3000])
-    readable = sum(1 for x in kept.values() if has_macros(x) or new_format(x))
-    print(f"export: {readable} products with nutrition values that can be read")
+            if not why or not code:
+                continue
+            t = trim(p)
+            named = any(t.get(k) for k in ("product_name", "product_name_ar", "product_name_en"))
+            if "gulf" not in why and not (named and has_macros(t)):
+                no_use += 1                    # could never be shown: no name or no nutrition
+                continue
+            t["_why"] = why
+            kept[code] = t
+            for w in why:
+                counts[w] = counts.get(w, 0) + 1
+                ex = examples.setdefault(w, [])
+                if len(ex) < 5 and named:
+                    ex.append(f"{code} {t.get('product_name_ar') or t.get('product_name') or t.get('product_name_en')}"
+                              f" | {t.get('brands', '')}")
+    readable = sum(1 for x in kept.values() if has_macros(x))
+    print(f"export: {lines} candidate lines, {bad} bad, {no_use} without a name or nutrition left out")
+    print(f"export: {len(kept)} products kept, {readable} with nutrition values that can be read")
+    print("export: by reason: " + ", ".join(f"{k}={v}" for k, v in counts.items()))
+    for w, ex in examples.items():
+        print(f"  {w}: " + " ; ".join(ex))
     pathlib.Path(out_path).write_text(json.dumps({
         "part": "dump",
-        "per_query": {"export: Gulf countries": by_country, "export: Gulf brands only": by_brand},
+        "per_query": {f"export: {k}": v for k, v in counts.items()},
         "products": list(kept.values())}, ensure_ascii=False), encoding="utf-8")
-    print(f"export: {len(kept)} Gulf products ({by_country} by country, {by_brand} by brand only, {bad} bad lines)")
 
 
 def read_raw(path):
@@ -470,7 +720,46 @@ def read_raw(path):
         return json.load(f)
 
 
+# Ranking of the products from outside the Gulf (the Gulf ones are always kept).
+BASE = {"ar": 6.0, "arlabel": 5.0, "near": 4.0, "brand": 3.0}
+SIZE = re.compile(r"(?<!\w)\d+(?:[.,]\d+)?\s*(?:x\s*\d+(?:[.,]\d+)?\s*)?"
+                  r"(?:g|gr|gm|grs|grams?|kg|kgs|ml|l|lt|ltr|litres?|liters?|cl|oz|fl\.? ?oz|pcs?|pieces?|pack"
+                  r"|غ|غم|جم|جرام|غرام|كغ|كجم|كيلو|مل|ملل|لتر|حبة|حبات)?(?!\w)", re.I)
+
+
+def english(p):
+    return bool(p.get("product_name_en")) or (p.get("lang") == "en" and bool(p.get("product_name")))
+
+
+def priority(p, why):
+    """Arabic name first, then nearby markets, then imported brands; scans, an English name
+    and being sold in more countries move a product up."""
+    bases = sorted((BASE[w] for w in why if w in BASE), reverse=True)
+    if not bases:
+        return 0.0
+    score = bases[0] + 0.5 * (len(bases) - 1)
+    score += math.log2(1 + max(0.0, num(p.get("unique_scans_n")) or 0.0))
+    score += 0.3 * min(num(p.get("_nc")) or 1.0, 6.0)
+    return score + (1.0 if english(p) else 0.0)
+
+
+def name_key(f):
+    return re.sub(r"[^\w]+", " ", f["n"].lower()).strip(), f["k"]
+
+
+def loose_key(f):
+    """The same product in another pack size: same name without sizes, brand and values."""
+    name = re.sub(r"[^\w]+", " ", SIZE.sub(" ", f["n"].lower())).strip()
+    return name, (f.get("b") or "").lower(), f["k"], f["p"], f["cb"], f["f"]
+
+
+def packed_size(f):
+    size = len(json.dumps(f, ensure_ascii=False, separators=(",", ":")).encode("utf-8")) + 1
+    return size + (9 if local_products.is_liquid(f.get("n"), f.get("e")) else 0)   # ,"l":true
+
+
 def build(report_path, raw_paths):
+    out_path = pathlib.Path(os.environ.get("PRODUCTS_OUT") or OUT)
     raw, per_query = {}, {}
     # the export is the most complete and newest, so it goes first
     raw_paths = sorted(raw_paths, key=lambda x: "dump" not in pathlib.Path(x).name)
@@ -483,41 +772,93 @@ def build(report_path, raw_paths):
                 raw[code] = merge(raw[code], p) if code in raw else p
 
     stats = {k: 0 for k in ["no barcode", "missing nutrition", "impossible values",
-                            "calories do not match macros", "no name", "duplicate"]}
-    ranked = sorted(raw.values(), key=lambda p: -(num(p.get("unique_scans_n")) or 0))
-    foods, seen = [], set()
-    for p in ranked:
-        f = convert(p, stats)
-        if not f:
-            continue
-        key = (re.sub(r"[^\w]+", " ", f["n"].lower()).strip(), f["k"])
-        if key in seen:
-            stats["duplicate"] += 1
-            continue
-        seen.add(key)
-        foods.append(f)
+                            "calories do not match macros", "no name", "duplicate",
+                            "same product in another size", "imported brand without an English name",
+                            "over the size limit"]}
+    gulf, others = [], []
+    for p in raw.values():
+        why = p.get("_why") or ["gulf"]       # the older search downloads are all Gulf searches
+        if "gulf" in why:
+            gulf.append((-(num(p.get("unique_scans_n")) or 0), p, why))
+        elif why == ["brand"] and not english(p) and (num(p.get("_nc")) or 0) < 3:
+            stats["imported brand without an English name"] += 1
+        else:
+            others.append((-priority(p, why), p, why))
+    gulf.sort(key=lambda t: t[0])
+    others.sort(key=lambda t: t[0])
 
-    OUT.write_text(json.dumps({"source": "Open Food Facts (ODbL), Gulf countries",
-                               "built": time.strftime("%Y-%m-%d"), "products": foods},
-                              ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    budget = MAX_BYTES - 200 - sum(packed_size(f) for f in local_products.al_faysal())
+    foods, reason, used, full = [], {}, 0, False
+    seen_codes, seen_names, seen_loose = set(), set(), set()
+    for group, items in (("gulf", gulf), ("others", others)):
+        for _, p, why in items:
+            if group == "others" and full:
+                stats["over the size limit"] += 1   # ranked best first: the rest is cut too
+                continue
+            f = convert(p, stats)
+            if not f:
+                continue
+            code, nk, lk = f["id"][4:].lstrip("0"), name_key(f), loose_key(f)
+            if code in seen_codes or nk in seen_names:
+                stats["duplicate"] += 1
+                continue
+            if group == "others" and lk in seen_loose:
+                stats["same product in another size"] += 1
+                continue
+            size = packed_size(f)
+            if group == "others" and used + size > budget:
+                full = True
+                stats["over the size limit"] += 1
+                continue
+            seen_codes.add(code)
+            seen_names.add(nk)
+            seen_loose.add(lk)
+            used += size
+            foods.append(f)
+            reason[f["id"]] = "gulf" if group == "gulf" else next((w for w in BASE if w in why), "brand")
 
+    foods = local_products.apply(foods)       # Al Faysal bakery first, drink flags on every product
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text(json.dumps({"source": SOURCE, "built": time.strftime("%Y-%m-%d"), "products": foods},
+                                   ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    size = out_path.stat().st_size
+    if size > MAX_BYTES:
+        print(f"::warning::products.json is {size} bytes, over the {MAX_BYTES} byte limit (Gulf products alone)")
+
+    by_reason = {}
+    for r in reason.values():
+        by_reason[r] = by_reason.get(r, 0) + 1
     lines = [f"{len(foods)} products kept of {len(raw)} downloaded", "",
+             "kept by reason: " + ", ".join(f"{k}={v}" for k, v in by_reason.items())
+             + f", al faysal={sum(1 for f in foods if f['id'].startswith('alfaysal-'))}", "",
              "per query: " + ", ".join(f"{k}={v}" for k, v in per_query.items()), "",
              "left out: " + ", ".join(f"{k}={v}" for k, v in stats.items()), "",
              f"with an Arabic name: {sum(1 for f in foods if ARABIC.search(f['n']))}",
+             f"with Arabic search words: {sum(1 for f in foods if f.get('s'))}",
              f"with a pack or serving size: {sum(1 for f in foods if 'u' in f)}",
-             f"file size: {OUT.stat().st_size // 1024} KB", ""]
-    for probe in ["kdd", "almarai", "nadec", "al safi", "baladna", "puck", "lusine", "oman"]:
+             f"drinks (per 100 ml): {sum(1 for f in foods if f.get('l'))}",
+             f"estimated values: {sum(1 for f in foods if f.get('x'))}",
+             f"file size: {size // 1024} KB ({size} bytes, limit {MAX_BYTES})", ""]
+
+    def show(f):
+        return (f"   {f['id']} | {f['n']} | {f.get('b', '')} | {f['k']} kcal p{f['p']} c{f['cb']} f{f['f']}"
+                f" | {f.get('u', '')} {f.get('g', '')} | {'l ' if f.get('l') else ''}{f.get('s', '')}")
+
+    for probe in ["kdd", "almarai", "nadec", "al safi", "baladna", "puck", "lusine", "oman", "al faysal",
+                  "nutella", "kinder", "pringles", "ulker", "juhayna", "al wadi", "nido"]:
         hits = [f for f in foods if probe in (f.get("b", "") + " " + f.get("e", "")).lower()]
         lines.append(f"--- {probe}: {len(hits)}")
-        for f in hits[:12]:
-            lines.append(f"   {f['id']} | {f['n']} | {f.get('b', '')} | {f['k']} kcal p{f['p']} c{f['cb']} f{f['f']}"
-                         f" | {f.get('u', '')} {f.get('g', '')} | {f.get('s', '')}")
-    lines.append("--- top 40 by scans")
-    for f in foods[:40]:
-        lines.append(f"   {f['n']} | {f.get('b', '')} | {f['k']} kcal | {f.get('s', '')}")
+        lines += [show(f) for f in hits[:12]]
+    for r in ["ar", "arlabel", "near", "brand"]:
+        picked = [f for f in foods if reason.get(f["id"]) == r]
+        lines.append(f"--- best {r} products from outside the Gulf: {len(picked)}")
+        lines += [show(f) for f in picked[:25]]
+        if picked:
+            lines.append("   last kept: " + show(picked[-1]).strip())
+    lines.append("--- first 40 in the file")
+    lines += [show(f) for f in foods[:40]]
     pathlib.Path(report_path).write_text("\n".join(lines) + "\n", encoding="utf-8")
-    print("\n".join(lines[:12]))
+    print("\n".join(lines[:16]))
 
 
 def main():
