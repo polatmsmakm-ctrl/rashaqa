@@ -1,7 +1,7 @@
 name: Update supermarket products
 
-# Open Food Facts allows about 10 searches a minute from one address, so each
-# country is downloaded by its own runner at the same time, then merged.
+# Streams the full Open Food Facts export once (no search limits) and keeps the
+# products sold in the Gulf or made by Gulf brands, then builds products.json.
 
 on:
   workflow_dispatch:
@@ -15,38 +15,35 @@ permissions:
   contents: write
 
 jobs:
-  fetch:
+  build:
     runs-on: ubuntu-latest
     timeout-minutes: 120
-    strategy:
-      fail-fast: false
-      matrix:
-        part: [kuwait, saudi-arabia, united-arab-emirates, qatar, bahrain, oman, brands]
     steps:
       - uses: actions/checkout@v4
 
-      - name: Download ${{ matrix.part }}
-        env:
-          FETCH_BUDGET_MIN: "100"
-        run: python3 tools/fetch_products.py fetch ${{ matrix.part }} raw-${{ matrix.part }}-${{ github.run_id }}.json
+      - name: Stream the Open Food Facts export and keep Gulf products
+        shell: bash
+        run: |
+          set -euo pipefail
+          URL=https://static.openfoodfacts.org/data/openfoodfacts-products.jsonl.gz
+          UA="Rashaqa-iOS/1.0 (product list builder)"
+          curl -sSIL -A "$UA" "$URL" | grep -iE "^(HTTP|content-length|last-modified)" || true
+          python3 tools/fetch_products.py needles > needles.txt
+          start=$(date +%s)
+          curl -sSfL --retry 5 --retry-delay 30 -A "$UA" "$URL" | gzip -dc | grep -F -f needles.txt > gulf.jsonl
+          echo "streamed in $(( $(date +%s) - start ))s, $(wc -l < gulf.jsonl) candidate lines, $(du -h gulf.jsonl | cut -f1)"
+          python3 tools/fetch_products.py dump gulf.jsonl raw-dump.json
+          gzip -9 raw-dump.json
 
       - name: Keep the raw list
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gzip -9 raw-${{ matrix.part }}-${{ github.run_id }}.json
           gh release view data >/dev/null 2>&1 || gh release create data --prerelease \
-            --title "Product data" --notes "Latest supermarket product list and its report." || true
-          gh release upload data raw-${{ matrix.part }}-${{ github.run_id }}.json.gz --clobber
+            --title "Product data" --notes "Latest supermarket product list and its report."
+          gh release upload data raw-dump.json.gz --clobber
 
-  build:
-    needs: fetch
-    if: ${{ !cancelled() }}
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      # every run's lists are kept and merged, so a product missed once is still found
+      # earlier search downloads are merged too, so nothing found before is lost
       - name: Collect the raw lists
         env:
           GH_TOKEN: ${{ github.token }}

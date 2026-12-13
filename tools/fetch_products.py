@@ -3,12 +3,17 @@
 the Gulf (Kuwait, Saudi Arabia, UAE, Qatar, Bahrain, Oman) with the nutrition
 values printed on their labels, from Open Food Facts (open data, ODbL).
 
-Run in CI (needs internet), one download per country plus one for the brands,
-then one build that merges them:
+Run in CI (needs internet). The full Open Food Facts export is streamed once and
+only lines that mention a Gulf country or brand are kept, then checked here:
 
-    python3 tools/fetch_products.py fetch kuwait raw-kuwait.json
-    python3 tools/fetch_products.py fetch brands raw-brands.json
+    python3 tools/fetch_products.py needles > needles.txt
+    curl -sSfL https://static.openfoodfacts.org/data/openfoodfacts-products.jsonl.gz \
+        | gzip -dc | grep -F -f needles.txt > gulf.jsonl
+    python3 tools/fetch_products.py dump gulf.jsonl raw-dump.json
     python3 tools/fetch_products.py build products-report.txt raw-*.json.gz
+
+The search API (fetch <country|brands> out.json) still works for small updates,
+but it stops after 1,000 results a query.
 
 Every product is checked: it needs a name and calories, protein, carbs and fat
 per 100 g, and the calories must agree with the macros, so broken entries are
@@ -151,7 +156,14 @@ def get(url, tries=5):
             req = urllib.request.Request(url, headers={"User-Agent": UA})
             with urllib.request.urlopen(req, timeout=120) as r:
                 return json.load(r)
-        except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError, json.JSONDecodeError) as e:
+        except urllib.error.HTTPError as e:
+            if e.code in (400, 401, 403, 404):
+                print(f"  refused: {e}", flush=True)     # e.g. pages after the 10th
+                return None
+            wait = 20 * (i + 1)
+            print(f"  retry {i + 1} in {wait}s: {e}", flush=True)
+            time.sleep(wait)
+        except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as e:
             wait = 20 * (i + 1)
             print(f"  retry {i + 1} in {wait}s: {e}", flush=True)
             time.sleep(wait)
@@ -313,6 +325,42 @@ def fetch(part, out_path):
     print(f"{part}: {len(raw)} unique products in {int(time.time() - started)}s", flush=True)
 
 
+def needles():
+    """Fixed strings for grep: Gulf country tags and Gulf brand tags, as they appear in the export."""
+    for c in COUNTRIES:
+        print(f'"en:{c}"')
+    for b in BRANDS:
+        print(f'"{b}"')
+
+
+def dump(lines_path, out_path):
+    """Keeps the export lines that really are Gulf products (grep also lets near misses through)."""
+    countries = {"en:" + c for c in COUNTRIES}
+    brands = set(BRANDS)
+    kept, by_country, by_brand, bad = {}, 0, 0, 0
+    with open(lines_path, encoding="utf-8", errors="replace") as f:
+        for line in f:
+            try:
+                p = json.loads(line)
+            except json.JSONDecodeError:
+                bad += 1
+                continue
+            in_country = bool(countries & set(p.get("countries_tags") or []))
+            in_brand = bool(brands & set(p.get("brands_tags") or []))
+            if not (in_country or in_brand):
+                continue
+            by_country += in_country
+            by_brand += in_brand and not in_country
+            code = str(p.get("code") or "")
+            if code:
+                kept[code] = trim(p)
+    pathlib.Path(out_path).write_text(json.dumps({
+        "part": "dump",
+        "per_query": {"export: Gulf countries": by_country, "export: Gulf brands only": by_brand},
+        "products": list(kept.values())}, ensure_ascii=False), encoding="utf-8")
+    print(f"export: {len(kept)} Gulf products ({by_country} by country, {by_brand} by brand only, {bad} bad lines)")
+
+
 def read_raw(path):
     opener = gzip.open if str(path).endswith(".gz") else open
     with opener(path, "rt", encoding="utf-8") as f:
@@ -321,6 +369,8 @@ def read_raw(path):
 
 def build(report_path, raw_paths):
     raw, per_query = {}, {}
+    # the export is the most complete and newest, so it goes first
+    raw_paths = sorted(raw_paths, key=lambda x: "dump" not in pathlib.Path(x).name)
     for path in raw_paths:
         data = read_raw(path)
         per_query.update(data.get("per_query") or {})
@@ -371,6 +421,10 @@ def main():
     args = sys.argv[1:]
     if len(args) == 3 and args[0] == "fetch":
         fetch(args[1], args[2])
+    elif args == ["needles"]:
+        needles()
+    elif len(args) == 3 and args[0] == "dump":
+        dump(args[1], args[2])
     elif len(args) >= 3 and args[0] == "build":
         build(args[1], args[2:])
     else:
