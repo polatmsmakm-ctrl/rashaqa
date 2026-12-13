@@ -1,0 +1,624 @@
+{
+ "days": [
+  {
+   "day": 0,
+   "meals": [
+    {
+     "id": "d0-breakfast",
+     "title": "الفطور",
+     "kind": "breakfast",
+     "items": [
+      {
+       "food": "boiled-egg",
+       "grams": 100
+      },
+      {
+       "food": "whole-wheat-toast",
+       "grams": 30
+      },
+      {
+       "food": "cucumber",
+       "grams": 100
+      },
+      {
+       "food": "tomato",
+       "grams": 120
+      }
+     ]
+    },
+    {
+     "id": "d0-snack1",
+     "title": "سناك الصباح",
+     "kind": "snack",
+     "items": [
+      {
+       "food": "greek-yogurt-nonfat",
+       "grams": 170
+      },
+      {
+       "food": "blueberries",
+       "grams": 75
+      }
+     ]
+    },
+    {
+     "id": "d0-lunch",
+     "title": "الغداء",
+     "kind": "lunch",
+     "items": [
+      {
+       "food": "grilled-chicken-breast",
+       "grams": 150
+      },
+      {
+       "food": "basmati-rice-cooked",
+       "grams": 150
+      },
+      {
+       "food": "green-salad-no-dressing",
+       "grams": 150
+      },
+      {
+       "food": "olive-oil",
+       "grams": 5
+      }
+     ]
+    },
+    {
+     "id": "d0-snack2",
+     "title": "سناك العصر",
+     "kind": "snack",
+     "items": [
+      {
+       "food": "apple",
+       "grams": 180
+      },
+      {
+       "food": "almonds",
+       "grams": 15
+      }
+     ]
+    },
+    {
+     "id": "d0-dinner",
+     "title": "العشاء",
+     "kind": "dinner",
+     "items": [
+      {
+       "food": "canned-tuna-in-water",
+       "grams": 120
+      },
+      {
+       "food": "whole-wheat-pita",
+       "grams": 64
+      },
+      {
+       "food": "green-salad-no-dressing",
+       "grams": 150
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "day": 1,
+   "meals": [
+    {
+     "id": "d1-breakfast",
+     "title": "الفطور",
+     "kind": "breakfast",
+     "items": [
+      {
+       "food": "rolled-oats-dry",
+       "grams": 40
+      },
+      {
+       "food": "low-fat-milk",
+       "grams": 200
+      },
+      {
+       "food": "banana",
+       "grams": 60
+      },
+      {
+       "food": "chia-seeds",
+       "grams": 10
+      }
+     ]
+    },
+    {
+     "id": "d1-snack1",
+     "title": "سناك الصباح",
+     "kind": "snack",
+     "items": [
+      {
+       "food": "boiled-egg",
+       "grams": 50
+      },
+      {
+       "food": "cucumber",
+       "grams": 100
+      }
+     ]
+    },
+    {
+     "id": "d1-lunch",
+     "title": "الغداء",
+     "kind": "lunch",
+     "items": [
+      {
+       "food": "chicken-kabsa",
+       "grams": 300
+      },
+      {
+       "food": "green-salad-no-dressing",
+       "grams": 150
+      },
+      {
+       "food": "low-fat-laban",
+       "grams": 200
+      }
+     ]
+    },
+    {
+     "id": "d1-snack2",
+     "title": "سناك العصر",
+     "kind": "snack",
+     "items": [
+      {
+       "food": "sukkari-dates",
+       "grams": 30
+      },
+      {
+       "food": "arabic-coffee",
+       "grams": 100
+      }
+     ]
+    },
+    {
+     "id": "d1-dinner",
+     "title": "العشاء",
+     "kind": "dinner",
+     "items": [
+      {
+       "food": "low-fat-cottage-cheese",
+       "grams": 110
+      },
+      {
+       "food": "whole-wheat-toast",
+       "grams": 30
+      },
+      {
+       "food": "tomato",
+       "grams": 120
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "day": 2,
+   "meals": [
+    {
+     "id": "d2-breakfast",
+     "title": "الفطور",
+     "kind": "breakfast",
+     "items": [
+      {
+       "food": "foul-medames",
+       "grams": 200
+      },
+      {
+       "food": "whole-wheat-pita",
+       "grams": 32
+      },
+      {
+       "food": "cucumber",
+       "grams": 100
+      }
+     ]
+    },
+    {
+     "id": "d2-snack1",
+     "title": "سناك الصباح",
+     "kind": "snack",
+     "items": [
+      {
+       "food": "orange",
+       "grams": 130
+      },
+      {
+       "food": "almonds",
+       "grams": 15
+      }
+     ]
+    },
+    {
+     "id": "d2-lunch",
+     "title": "الغداء",
+     "kind": "lunch",
+     "items": [
+      {
+       "food": "grilled-salmon",
+       "grams": 130
+      },
+      {
+       "food": "baked-sweet-potato",
+       "grams": 150
+      },
+      {
+       "food": "broccoli",
+       "grams": 90
+      }
+     ]
+    },
+    {
+     "id": "d2-snack2",
+     "title": "سناك العصر",
+     "kind": "snack",
+     "items": [
+      {
+       "food": "greek-yogurt-nonfat",
+       "grams": 170
+      }
+     ]
+    },
+    {
+     "id": "d2-dinner",
+     "title": "العشاء",
+     "kind": "dinner",
+     "items": [
+      {
+       "food": "shish-tawook",
+       "grams": 120
+      },
+      {
+       "food": "fattoush",
+       "grams": 200
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "day": 3,
+   "meals": [
+    {
+     "id": "d3-breakfast",
+     "title": "الفطور",
+     "kind": "breakfast",
+     "items": [
+      {
+       "food": "omelette",
+       "grams": 120
+      },
+      {
+       "food": "whole-wheat-pita",
+       "grams": 32
+      },
+      {
+       "food": "low-fat-labneh",
+       "grams": 30
+      },
+      {
+       "food": "cucumber",
+       "grams": 100
+      }
+     ]
+    },
+    {
+     "id": "d3-snack1",
+     "title": "سناك الصباح",
+     "kind": "snack",
+     "items": [
+      {
+       "food": "strawberries",
+       "grams": 150
+      },
+      {
+       "food": "low-fat-yogurt",
+       "grams": 170
+      }
+     ]
+    },
+    {
+     "id": "d3-lunch",
+     "title": "الغداء",
+     "kind": "lunch",
+     "items": [
+      {
+       "food": "grilled-hamour-grouper",
+       "grams": 180
+      },
+      {
+       "food": "basmati-rice-cooked",
+       "grams": 150
+      },
+      {
+       "food": "green-salad-no-dressing",
+       "grams": 150
+      }
+     ]
+    },
+    {
+     "id": "d3-snack2",
+     "title": "سناك العصر",
+     "kind": "snack",
+     "items": [
+      {
+       "food": "khalas-dates",
+       "grams": 27
+      },
+      {
+       "food": "arabic-coffee",
+       "grams": 100
+      }
+     ]
+    },
+    {
+     "id": "d3-dinner",
+     "title": "العشاء",
+     "kind": "dinner",
+     "items": [
+      {
+       "food": "lentil-soup",
+       "grams": 300
+      },
+      {
+       "food": "whole-wheat-toast",
+       "grams": 30
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "day": 4,
+   "meals": [
+    {
+     "id": "d4-breakfast",
+     "title": "الفطور",
+     "kind": "breakfast",
+     "items": [
+      {
+       "food": "greek-yogurt-nonfat",
+       "grams": 170
+      },
+      {
+       "food": "granola",
+       "grams": 30
+      },
+      {
+       "food": "strawberries",
+       "grams": 100
+      }
+     ]
+    },
+    {
+     "id": "d4-snack1",
+     "title": "سناك الصباح",
+     "kind": "snack",
+     "items": [
+      {
+       "food": "boiled-egg",
+       "grams": 100
+      }
+     ]
+    },
+    {
+     "id": "d4-lunch",
+     "title": "الغداء",
+     "kind": "lunch",
+     "items": [
+      {
+       "food": "chicken-machboos",
+       "grams": 300
+      },
+      {
+       "food": "green-salad-no-dressing",
+       "grams": 150
+      }
+     ]
+    },
+    {
+     "id": "d4-snack2",
+     "title": "سناك العصر",
+     "kind": "snack",
+     "items": [
+      {
+       "food": "apple",
+       "grams": 180
+      },
+      {
+       "food": "peanut-butter",
+       "grams": 16
+      }
+     ]
+    },
+    {
+     "id": "d4-dinner",
+     "title": "العشاء",
+     "kind": "dinner",
+     "items": [
+      {
+       "food": "grilled-chicken-breast",
+       "grams": 120
+      },
+      {
+       "food": "mixed-vegetables",
+       "grams": 180
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "day": 5,
+   "meals": [
+    {
+     "id": "d5-breakfast",
+     "title": "الفطور",
+     "kind": "breakfast",
+     "items": [
+      {
+       "food": "shakshuka",
+       "grams": 250
+      },
+      {
+       "food": "whole-wheat-pita",
+       "grams": 32
+      }
+     ]
+    },
+    {
+     "id": "d5-snack1",
+     "title": "سناك الصباح",
+     "kind": "snack",
+     "items": [
+      {
+       "food": "kiwi",
+       "grams": 150
+      }
+     ]
+    },
+    {
+     "id": "d5-lunch",
+     "title": "الغداء",
+     "kind": "lunch",
+     "items": [
+      {
+       "food": "harees",
+       "grams": 300
+      },
+      {
+       "food": "green-salad-no-dressing",
+       "grams": 150
+      },
+      {
+       "food": "low-fat-laban",
+       "grams": 200
+      }
+     ]
+    },
+    {
+     "id": "d5-snack2",
+     "title": "سناك العصر",
+     "kind": "snack",
+     "items": [
+      {
+       "food": "mixed-nuts",
+       "grams": 20
+      },
+      {
+       "food": "arabic-coffee",
+       "grams": 100
+      }
+     ]
+    },
+    {
+     "id": "d5-dinner",
+     "title": "العشاء",
+     "kind": "dinner",
+     "items": [
+      {
+       "food": "grilled-chicken-breast",
+       "grams": 120
+      },
+      {
+       "food": "baked-potato",
+       "grams": 170
+      },
+      {
+       "food": "green-salad-no-dressing",
+       "grams": 150
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "day": 6,
+   "meals": [
+    {
+     "id": "d6-breakfast",
+     "title": "الفطور",
+     "kind": "breakfast",
+     "items": [
+      {
+       "food": "overnight-oats",
+       "grams": 250
+      }
+     ]
+    },
+    {
+     "id": "d6-snack1",
+     "title": "سناك الصباح",
+     "kind": "snack",
+     "items": [
+      {
+       "food": "low-fat-cottage-cheese",
+       "grams": 110
+      },
+      {
+       "food": "pineapple",
+       "grams": 100
+      }
+     ]
+    },
+    {
+     "id": "d6-lunch",
+     "title": "الغداء",
+     "kind": "lunch",
+     "items": [
+      {
+       "food": "grilled-kofta",
+       "grams": 150
+      },
+      {
+       "food": "bulgur-cooked",
+       "grams": 150
+      },
+      {
+       "food": "tabbouleh",
+       "grams": 150
+      }
+     ]
+    },
+    {
+     "id": "d6-snack2",
+     "title": "سناك العصر",
+     "kind": "snack",
+     "items": [
+      {
+       "food": "greek-yogurt-nonfat",
+       "grams": 170
+      },
+      {
+       "food": "honey",
+       "grams": 7
+      }
+     ]
+    },
+    {
+     "id": "d6-dinner",
+     "title": "العشاء",
+     "kind": "dinner",
+     "items": [
+      {
+       "food": "omelette",
+       "grams": 120
+      },
+      {
+       "food": "green-salad-no-dressing",
+       "grams": 150
+      },
+      {
+       "food": "whole-wheat-toast",
+       "grams": 30
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

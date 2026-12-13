@@ -1,0 +1,319 @@
+import Foundation
+
+// MARK: - Person
+
+enum Sex: String, Codable, CaseIterable, Identifiable {
+    case female, male
+    var id: String { rawValue }
+    var title: String { self == .female ? "أنثى" : "ذكر" }
+}
+
+enum Activity: String, Codable, CaseIterable, Identifiable {
+    case sedentary, light, moderate, active, athlete
+    var id: String { rawValue }
+
+    var factor: Double {
+        switch self {
+        case .sedentary: return 1.2
+        case .light: return 1.375
+        case .moderate: return 1.55
+        case .active: return 1.725
+        case .athlete: return 1.9
+        }
+    }
+
+    var title: String {
+        switch self {
+        case .sedentary: return "قليلة الحركة"
+        case .light: return "نشاط خفيف"
+        case .moderate: return "نشاط متوسط"
+        case .active: return "نشاط عالي"
+        case .athlete: return "رياضية جداً"
+        }
+    }
+
+    var detail: String {
+        switch self {
+        case .sedentary: return "دوام مكتبي وبدون تمارين"
+        case .light: return "تمرين 1-3 أيام بالأسبوع"
+        case .moderate: return "تمرين 3-5 أيام بالأسبوع"
+        case .active: return "تمرين 6-7 أيام بالأسبوع"
+        case .athlete: return "تمرين مرتين باليوم أو شغل بدني"
+        }
+    }
+}
+
+enum Goal: String, Codable, CaseIterable, Identifiable {
+    case lose, loseSlow, maintain, gain
+    var id: String { rawValue }
+
+    var factor: Double {
+        switch self {
+        case .lose: return 0.8
+        case .loseSlow: return 0.9
+        case .maintain: return 1.0
+        case .gain: return 1.1
+        }
+    }
+
+    var title: String {
+        switch self {
+        case .lose: return "نزول وزن"
+        case .loseSlow: return "نزول وزن تدريجي"
+        case .maintain: return "تثبيت الوزن"
+        case .gain: return "زيادة وزن وعضل"
+        }
+    }
+
+    var detail: String {
+        switch self {
+        case .lose: return "عجز 20% من احتياجك، نتيجة أسرع"
+        case .loseSlow: return "عجز 10%، أسهل بالالتزام"
+        case .maintain: return "نفس احتياجك اليومي"
+        case .gain: return "فائض 10% مع تمارين المقاومة"
+        }
+    }
+
+    var icon: String {
+        switch self {
+        case .lose: return "arrow.down.circle.fill"
+        case .loseSlow: return "arrow.down.right.circle.fill"
+        case .maintain: return "equal.circle.fill"
+        case .gain: return "arrow.up.circle.fill"
+        }
+    }
+}
+
+struct Profile: Codable, Equatable {
+    var name = ""
+    var sex = Sex.female
+    var age = 28
+    var height = 162.0
+    var weight = 68.0
+    var goalWeight = 60.0
+    var activity = Activity.light
+    var goal = Goal.lose
+    /// Calories set by the coach; replaces the calculated target when set.
+    var customKcal: Double? = nil
+}
+
+// MARK: - Food
+
+struct FoodCategory: Codable, Identifiable, Hashable {
+    var id: String
+    var name: String
+    var icon: String
+}
+
+/// Values are per 100 g (or 100 ml).
+struct Food: Codable, Identifiable, Hashable {
+    var id: String
+    var name: String
+    var en: String = ""
+    var cat: String = "custom"
+    var kcal: Double
+    var p: Double
+    var c: Double
+    var f: Double
+    var unit: String? = nil
+    var unitG: Double? = nil
+    var syn: String? = nil
+    var brand: String? = nil
+
+    enum CodingKeys: String, CodingKey {
+        case id, name = "n", en = "e", cat = "c", kcal = "k", p, c = "cb", f
+        case unit = "u", unitG = "g", syn = "s", brand = "b"
+    }
+
+    var hasUnit: Bool { (unitG ?? 0) > 0 && !(unit ?? "").isEmpty }
+
+    func macros(grams: Double) -> Macros {
+        let k = grams / 100
+        return Macros(kcal: kcal * k, p: p * k, c: c * k, f: f * k)
+    }
+
+    /// The usual portion: one unit when the food has one, else 100 g.
+    var portionGrams: Double { hasUnit ? (unitG ?? 100) : 100 }
+
+    var portionLabel: String {
+        if hasUnit, let u = unit, let g = unitG { return "1 \(u) · \(Fmt.n(g)) غ" }
+        return "100 غ"
+    }
+}
+
+struct Macros: Equatable {
+    var kcal = 0.0
+    var p = 0.0
+    var c = 0.0
+    var f = 0.0
+
+    static let zero = Macros()
+
+    static func + (a: Macros, b: Macros) -> Macros {
+        Macros(kcal: a.kcal + b.kcal, p: a.p + b.p, c: a.c + b.c, f: a.f + b.f)
+    }
+}
+
+enum Meal: String, Codable, CaseIterable, Identifiable {
+    case breakfast, lunch, dinner, snack
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .breakfast: return "الفطور"
+        case .lunch: return "الغداء"
+        case .dinner: return "العشاء"
+        case .snack: return "سناك"
+        }
+    }
+
+    var icon: String {
+        switch self {
+        case .breakfast: return "sunrise.fill"
+        case .lunch: return "sun.max.fill"
+        case .dinner: return "moon.stars.fill"
+        case .snack: return "leaf.fill"
+        }
+    }
+
+    static func current(_ d: Date = Date()) -> Meal {
+        let h = Fmt.calendar.component(.hour, from: d)
+        if h < 11 { return .breakfast }
+        if h < 16 { return .lunch }
+        if h < 19 { return .snack }
+        return .dinner
+    }
+}
+
+struct LogEntry: Codable, Identifiable, Hashable {
+    var id = UUID()
+    var day: String
+    var meal: Meal
+    var foodId: String
+    var name: String
+    var grams: Double
+    var amount: String
+    var kcal: Double
+    var p: Double
+    var c: Double
+    var f: Double
+    var time = Date()
+    /// The plan meal this entry came from, if any.
+    var source: String? = nil
+
+    var macros: Macros { Macros(kcal: kcal, p: p, c: c, f: f) }
+}
+
+struct WeightEntry: Codable, Identifiable, Hashable {
+    var id = UUID()
+    var day: String
+    var kg: Double
+}
+
+// MARK: - Training
+
+struct Exercise: Codable, Identifiable, Hashable {
+    var id: String
+    var name: String
+    var en: String
+    var muscle: String
+    var sets: Int
+    var reps: String
+    var rest: Int
+    var video: String
+    var tip: String
+
+    /// The first number of the reps text ("8-12" gives 8).
+    var defaultReps: String {
+        let digits = reps.drop(while: { !$0.isNumber }).prefix(while: { $0.isNumber })
+        return String(digits)
+    }
+
+    static func blank() -> Exercise {
+        Exercise(id: "custom-" + UUID().uuidString, name: "", en: "", muscle: "",
+                 sets: 3, reps: "12", rest: 60, video: "", tip: "")
+    }
+}
+
+struct Workout: Codable, Identifiable, Hashable {
+    var id: String
+    var title: String
+    var subtitle: String
+    var kind: String
+    var exercises: [Exercise]
+
+    var isLower: Bool { kind == "lower" }
+    var totalSets: Int { exercises.reduce(0) { $0 + $1.sets } }
+
+    /// Sets × (about 40 s of work + rest), plus a 5 minute warm-up.
+    var minutes: Int {
+        let secs = exercises.reduce(0) { $0 + $1.sets * (40 + $1.rest) }
+        return secs / 60 + 5
+    }
+}
+
+struct WorkoutBundle: Codable {
+    var workouts: [Workout]
+    var schedule: [String: String]
+    var library: [Exercise]
+}
+
+struct SetLog: Codable, Hashable {
+    var weight = ""
+    var reps = ""
+    var done = false
+}
+
+struct WorkoutSession: Codable, Identifiable, Hashable {
+    var id = UUID()
+    var day: String
+    var workoutId: String
+    var title: String
+    var finished = Date()
+}
+
+// MARK: - Meal plan
+
+struct PlanItem: Codable, Identifiable, Hashable {
+    var id = UUID()
+    var food: String
+    var grams: Double
+
+    init(food: String, grams: Double) {
+        self.food = food
+        self.grams = grams
+    }
+
+    enum CodingKeys: String, CodingKey { case id, food, grams }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = (try? c.decodeIfPresent(UUID.self, forKey: .id)) ?? UUID()
+        food = try c.decode(String.self, forKey: .food)
+        grams = try c.decode(Double.self, forKey: .grams)
+    }
+}
+
+struct PlanMeal: Codable, Identifiable, Hashable {
+    var id: String
+    var title: String
+    var kind: Meal
+    var items: [PlanItem]
+}
+
+struct PlanDay: Codable, Identifiable, Hashable {
+    var day: Int
+    var meals: [PlanMeal]
+    var id: Int { day }
+}
+
+struct PlanBundle: Codable {
+    var days: [PlanDay]
+}
+
+struct Reminders: Codable, Equatable {
+    var water = false
+    var workout = false
+    var hour = 17
+    var minute = 0
+}

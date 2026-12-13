@@ -1,0 +1,53 @@
+import Foundation
+
+struct Targets {
+    var bmr: Double
+    var tdee: Double
+    var kcal: Double
+    var protein: Double
+    var carbs: Double
+    var fat: Double
+    var water: Double
+    var bmi: Double
+
+    /// Expected change in kg per week (7700 kcal ≈ 1 kg).
+    var weeklyChange: Double { (kcal - tdee) * 7 / 7700 }
+}
+
+enum Nutrition {
+    /// Mifflin-St Jeor for the resting rate, times the activity factor, then
+    /// the goal. Protein 1.6-1.8 g per kg (of a healthy reference weight when
+    /// BMI is over 30), fat 28 % of calories, carbs the rest.
+    static func targets(_ p: Profile) -> Targets {
+        let s = p.sex == .female ? -161.0 : 5.0
+        let bmr = 10 * p.weight + 6.25 * p.height - 5 * Double(p.age) + s
+        let tdee = bmr * p.activity.factor
+        var kcal = tdee * p.goal.factor
+        let floor = p.sex == .female ? 1200.0 : 1500.0
+        kcal = max(kcal, floor)
+        if let c = p.customKcal, c >= 800 { kcal = c }
+        kcal = (kcal / 10).rounded() * 10
+
+        let m = p.height / 100
+        let bmi = m > 0 ? p.weight / (m * m) : 0
+        let refWeight = bmi > 30 ? 27 * m * m : p.weight
+        let perKg = (p.goal == .lose || p.goal == .loseSlow) ? 1.8 : 1.6
+        var protein = (refWeight * perKg).rounded()
+        let fat = (kcal * 0.28 / 9).rounded()
+        var carbs = ((kcal - protein * 4 - fat * 9) / 4).rounded()
+        if carbs < 50 {
+            carbs = 50
+            protein = max(60, ((kcal - fat * 9 - carbs * 4) / 4).rounded())
+        }
+        let water = ((p.weight * 35) / 250).rounded() * 250
+        return Targets(bmr: bmr, tdee: tdee, kcal: kcal, protein: protein, carbs: carbs,
+                       fat: fat, water: max(1500, water), bmi: bmi)
+    }
+
+    static func bmiLabel(_ bmi: Double) -> String {
+        if bmi < 18.5 { return "أقل من الطبيعي" }
+        if bmi < 25 { return "وزن طبيعي" }
+        if bmi < 30 { return "زيادة وزن" }
+        return "سمنة"
+    }
+}

@@ -1,0 +1,153 @@
+import SwiftUI
+
+struct WorkoutsView: View {
+    @EnvironmentObject var store: Store
+    @State private var path: [String] = []
+
+    var body: some View {
+        NavigationStack(path: $path) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    WeekSchedule()
+                    SectionTitle(text: "برامج التمرين")
+                    ForEach(store.d.workouts) { w in
+                        NavigationLink(value: w.id) { WorkoutCard(workout: w) }
+                            .buttonStyle(.plain)
+                    }
+                    TrainingTips()
+                }
+                .padding(.horizontal, 16)
+                .padding(.bottom, 24)
+            }
+            .background(Theme.bg.ignoresSafeArea())
+            .navigationTitle("جدول التمارين")
+            .navigationDestination(for: String.self) { WorkoutDetailView(workoutId: $0) }
+            .onAppear {
+                if Screens.take("workout"), let first = store.d.workouts.first { path = [first.id] }
+            }
+        }
+    }
+}
+
+private struct WeekSchedule: View {
+    @EnvironmentObject var store: Store
+
+    var body: some View {
+        let today = Fmt.weekday(Date())
+        let start = Fmt.startOfWeek(Date())
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Text("أسبوعك").font(.headline)
+                Spacer()
+                Text(Fmt.int(store.sessionsThisWeek()) + " من " + Fmt.int(store.plannedPerWeek) + " تمارين")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Theme.primary)
+            }
+            HStack(spacing: 6) {
+                ForEach(1...7, id: \.self) { wd in
+                    let w = store.workout(store.d.schedule[String(wd)] ?? "")
+                    let key = Fmt.dayKey(Fmt.addDays(start, wd - 1))
+                    Menu {
+                        ForEach(store.d.workouts) { x in
+                            Button(x.title + " · " + x.subtitle) { store.d.schedule[String(wd)] = x.id }
+                        }
+                        Button("راحة") { store.d.schedule[String(wd)] = "" }
+                    } label: {
+                        DayCell(name: Fmt.weekdaysShort[wd - 1], workout: w, isToday: wd == today,
+                                done: store.trained(on: key))
+                    }
+                }
+            }
+            Text("اضغطي على أي يوم لتغيير تمرينه.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+        .card()
+    }
+}
+
+private struct DayCell: View {
+    let name: String
+    let workout: Workout?
+    let isToday: Bool
+    let done: Bool
+
+    var body: some View {
+        let color: Color = workout == nil ? Color.secondary.opacity(0.5) : (workout!.isLower ? Theme.primary : Theme.upper)
+        VStack(spacing: 6) {
+            Text(name)
+                .font(.caption2.weight(isToday ? .bold : .medium))
+                .foregroundStyle(isToday ? Theme.primary : Color.secondary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+            ZStack {
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .fill(workout == nil ? Theme.field : color.opacity(0.15))
+                if done {
+                    Image(systemName: "checkmark").font(.caption.weight(.bold)).foregroundStyle(Theme.good)
+                } else {
+                    Text(workout?.title ?? "راحة")
+                        .font(.system(size: 11, weight: .bold))
+                        .foregroundStyle(color)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.7)
+                        .multilineTextAlignment(.center)
+                        .padding(2)
+                }
+            }
+            .frame(height: 46)
+            .overlay(
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .stroke(isToday ? Theme.primary : Color.clear, lineWidth: 2)
+            )
+        }
+        .frame(maxWidth: .infinity)
+    }
+}
+
+private struct WorkoutCard: View {
+    let workout: Workout
+
+    var body: some View {
+        HStack(spacing: 14) {
+            WorkoutBadge(workout: workout, size: 56)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(workout.title).font(.headline)
+                Text(workout.subtitle).font(.subheadline).foregroundStyle(.secondary)
+                Text(Fmt.int(workout.exercises.count) + " تمارين · " + Fmt.int(workout.totalSets) + " جولة · "
+                     + Fmt.int(workout.minutes) + " دقيقة")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            Spacer(minLength: 0)
+            Image(systemName: "chevron.forward").foregroundStyle(.tertiary)
+        }
+        .card()
+    }
+}
+
+private struct TrainingTips: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Label("قبل وبعد التمرين", systemImage: "lightbulb.fill")
+                .font(.headline)
+                .foregroundStyle(Theme.carbs)
+            step("1", "إحماء 5-10 دقائق: مشي سريع أو دراجة، وبعدها جولة خفيفة من أول تمرين.")
+            step("2", "اختاري وزن تقدرين تكملين فيه العدد المكتوب، وآخر عدتين صعبين بدون ما يخرب الأداء.")
+            step("3", "لما توصلين لأعلى عدد بكل الجولات بسهولة، زيدي الوزن شوي بالمرة الجاية.")
+            step("4", "بعد التمرين: تمدد 5 دقائق، ووجبة فيها بروتين خلال ساعتين.")
+        }
+        .card()
+    }
+
+    private func step(_ n: String, _ text: String) -> some View {
+        HStack(alignment: .top, spacing: 10) {
+            Text(n)
+                .font(.caption.weight(.bold))
+                .foregroundStyle(.white)
+                .frame(width: 22, height: 22)
+                .background(Theme.carbs, in: Circle())
+            Text(text).font(.subheadline)
+        }
+    }
+}
