@@ -12,6 +12,7 @@ enum PickMode {
 struct FoodSearchView: View {
     let mode: PickMode
     var startScanning = false
+    var initialQuery = ""
 
     @EnvironmentObject var store: Store
     @Environment(\.dismiss) private var dismiss
@@ -26,6 +27,18 @@ struct FoodSearchView: View {
     @State private var notFound: String?
     @State private var customBarcode: String?
     @State private var didStart = false
+    @State private var productHits: [Food] = []
+    @State private var searchingProducts = false
+
+    private struct SearchKey: Equatable {
+        let query: String
+        let category: String?
+    }
+
+    private var trimmedQuery: String { query.trimmingCharacters(in: .whitespacesAndNewlines) }
+    private var wantsProducts: Bool {
+        category == FoodDB.market || (category == nil && !trimmedQuery.isEmpty)
+    }
 
     var body: some View {
         NavigationStack {
@@ -89,12 +102,31 @@ struct FoodSearchView: View {
                 Text("الباركود غير موجود في قاعدة المنتجات. تقدرين تضيفينه بالقيم المكتوبة على الملصق، ويبقى محفوظ عندك.")
             }
             .onAppear {
-                if startScanning, !didStart {
-                    didStart = true
-                    scanning = true
-                }
+                guard !didStart else { return }
+                didStart = true
+                if !initialQuery.isEmpty { query = initialQuery }
+                if startScanning { scanning = true }
+            }
+            .task(id: SearchKey(query: trimmedQuery, category: category)) {
+                await searchProducts()
             }
         }
+    }
+
+    /// Searches the supermarket products a moment after typing stops.
+    private func searchProducts() async {
+        guard wantsProducts else {
+            productHits = []
+            searchingProducts = false
+            return
+        }
+        searchingProducts = true
+        try? await Task.sleep(nanoseconds: 200_000_000)
+        guard !Task.isCancelled else { return }
+        let hits = await ProductDB.shared.search(trimmedQuery, limit: trimmedQuery.isEmpty ? 100 : 60)
+        guard !Task.isCancelled else { return }
+        productHits = hits
+        searchingProducts = false
     }
 
     private var title: String {
@@ -111,6 +143,7 @@ struct FoodSearchView: View {
         Section {
             HStack(spacing: 10) {
                 ShortcutButton(title: "باركود", icon: "barcode.viewfinder") { scanning = true }
+                ShortcutButton(title: "سوبرماركت", icon: "cart.fill") { category = FoodDB.market }
                 ShortcutButton(title: "أكلة جديدة", icon: "square.and.pencil") {
                     customBarcode = nil
                     custom = true
@@ -138,9 +171,16 @@ struct FoodSearchView: View {
     }
 
     @ViewBuilder private var results: some View {
-        let found = FoodDB.search(query, in: store.allFoods, category: category)
-        Section(found.isEmpty ? "ما فيه نتائج" : Fmt.int(found.count) + " نتيجة") {
-            rows(found)
+        let found = category == FoodDB.market ? [] : FoodDB.search(query, in: store.allFoods, category: category)
+        if !found.isEmpty {
+            Section(localTitle(found.count)) {
+                rows(found)
+            }
+        } else if !wantsProducts {
+            Section { Text("ما فيه نتائج").foregroundStyle(.secondary) }
+        }
+        if wantsProducts {
+            productsSection
         }
         if !query.isEmpty {
             Section {
@@ -159,6 +199,39 @@ struct FoodSearchView: View {
         }
     }
 
+    @ViewBuilder private var productsSection: some View {
+        Section {
+            if productHits.isEmpty {
+                if searchingProducts {
+                    HStack(spacing: 10) {
+                        ProgressView()
+                        Text("نبحث في منتجات السوبرماركت…").foregroundStyle(.secondary)
+                    }
+                } else {
+                    Text("ما لقينا منتج بهذا الاسم. جربي اسم الماركة، أو امسحي الباركود.")
+                        .foregroundStyle(.secondary)
+                }
+            }
+            rows(productHits)
+        } header: {
+            Text(productsTitle)
+        } footer: {
+            Text("القيم من ملصقات المنتجات في قاعدة Open Food Facts. تأكدي من الملصق إذا الرقم غريب.")
+        }
+    }
+
+    private func localTitle(_ count: Int) -> String {
+        let n = Fmt.int(count)
+        return wantsProducts ? "أكلات (" + n + ")" : n + " نتيجة"
+    }
+
+    private var productsTitle: String {
+        if trimmedQuery.isEmpty { return "الأكثر استخداماً" }
+        if productHits.isEmpty { return "منتجات السوبرماركت" }
+        let more = productHits.count >= 60 ? "+" : ""
+        return "منتجات السوبرماركت (" + Fmt.int(productHits.count) + more + ")"
+    }
+
     private func rows(_ foods: [Food]) -> some View {
         ForEach(foods) { f in
             Button { picked = f } label: { FoodRow(food: f) }
@@ -175,16 +248,22 @@ struct FoodSearchView: View {
     private func lookup(_ code: String) {
         lookingUp = true
         Task {
-            let food = try? await OFF.product(barcode: code)
+            let found = await findProduct(code)
             await MainActor.run {
                 lookingUp = false
-                if let food {
-                    picked = food
+                if let found {
+                    picked = found
                 } else {
                     notFound = code
                 }
             }
         }
+    }
+
+    /// The bundled supermarket list first (works offline), then Open Food Facts.
+    private func findProduct(_ code: String) async -> Food? {
+        if let local = await ProductDB.shared.product(barcode: code) { return local }
+        return try? await OFF.product(barcode: code)
     }
 }
 
@@ -213,6 +292,9 @@ struct CategoryChips: View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
                 Chip(title: "الكل", selected: selected == nil) { selected = nil }
+                Chip(title: "سوبرماركت", icon: "cart.fill", selected: selected == FoodDB.market) {
+                    selected = selected == FoodDB.market ? nil : FoodDB.market
+                }
                 ForEach(FoodDB.shared.categories) { c in
                     Chip(title: c.name, selected: selected == c.id) {
                         selected = selected == c.id ? nil : c.id
@@ -252,7 +334,7 @@ struct FoodRow: View {
 
     private var subtitle: String {
         var parts = [food.portionLabel]
-        if let b = food.brand, !b.isEmpty { parts.insert(b, at: 0) }
+        if let b = food.brand, !b.isEmpty, !food.name.localizedCaseInsensitiveContains(b) { parts.insert(b, at: 0) }
         parts.append("بروتين " + Fmt.n(food.macros(grams: food.portionGrams).p, digits: 1) + " غ")
         return parts.joined(separator: " · ")
     }

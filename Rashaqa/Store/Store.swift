@@ -153,7 +153,7 @@ final class Store: ObservableObject {
     var allFoods: [Food] { d.customFoods + FoodDB.shared.foods }
 
     func food(_ id: String) -> Food? {
-        d.customFoods.first { $0.id == id } ?? FoodDB.shared.byId[id]
+        d.customFoods.first { $0.id == id } ?? FoodDB.shared.byId[id] ?? ProductDB.shared.food(id)
     }
 
     /// The food behind a log entry, rebuilt from the entry if it is gone.
@@ -207,7 +207,8 @@ final class Store: ObservableObject {
 
     /// Keeps foods from the internet or typed in, and the recent list.
     func remember(_ food: Food) {
-        if FoodDB.shared.byId[food.id] == nil, !d.customFoods.contains(where: { $0.id == food.id }) {
+        if FoodDB.shared.byId[food.id] == nil, ProductDB.shared.food(food.id) == nil,
+           !d.customFoods.contains(where: { $0.id == food.id }) {
             d.customFoods.insert(food, at: 0)
         }
         var r = d.recents.filter { $0 != food.id }

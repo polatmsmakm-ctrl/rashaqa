@@ -11,6 +11,7 @@ struct RashaqaApp: App {
                 .environmentObject(store)
                 .environment(\.layoutDirection, .rightToLeft)
                 .tint(Theme.primary)
+                .onAppear { ProductDB.shared.preload { store.objectWillChange.send() } }
         }
         .onChange(of: phase) { p in
             if p != .active { store.saveNow() }
@@ -25,7 +26,7 @@ enum Screens {
 
     static var initialTab: RootTab {
         switch name {
-        case "food", "search": return .food
+        case "food", "search", "market", "kdd": return .food
         case "plan": return .plan
         case "workouts", "workout": return .workouts
         case "profile": return .profile

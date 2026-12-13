@@ -3,14 +3,21 @@
 the Gulf (Kuwait, Saudi Arabia, UAE, Qatar, Bahrain, Oman) with the nutrition
 values printed on their labels, from Open Food Facts (open data, ODbL).
 
-Run in CI (needs internet):  python3 tools/fetch_products.py [report.txt]
+Run in CI (needs internet), one download per country plus one for the brands,
+then one build that merges them:
+
+    python3 tools/fetch_products.py fetch kuwait raw-kuwait.json
+    python3 tools/fetch_products.py fetch brands raw-brands.json
+    python3 tools/fetch_products.py build products-report.txt raw-*.json.gz
 
 Every product is checked: it needs a name and calories, protein, carbs and fat
 per 100 g, and the calories must agree with the macros, so broken entries are
 left out. Arabic search words are added for brands and common product words
 ("KDD" is found with "كي دي دي", "milk" with "حليب").
 """
+import gzip
 import json
+import os
 import pathlib
 import re
 import sys
@@ -21,16 +28,17 @@ import urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "Rashaqa" / "Resources" / "products.json"
-REPORT = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "products-report.txt")
 
 UA = "Rashaqa-iOS/1.0 (product list builder)"
 FIELDS = ",".join([
     "code", "product_name", "product_name_ar", "product_name_en", "brands",
     "nutriments", "serving_quantity", "product_quantity", "unique_scans_n",
 ])
-PAGE_SIZE = 500
-MAX_PAGES = 60          # per query
+PAGE_SIZE = 100         # the most the search returns per page
+MAX_PAGES = 250         # per query
 SPACING = 7.0           # seconds between searches (Open Food Facts allows 10 a minute)
+BUDGET = float(os.environ.get("FETCH_BUDGET_MIN", "100")) * 60   # stop downloading after this
+DEADLINE = time.time() + BUDGET
 
 COUNTRIES = ["kuwait", "saudi-arabia", "united-arab-emirates", "qatar", "bahrain", "oman"]
 # Gulf brands fetched by brand as well, in case their products are not tagged with a country.
@@ -143,6 +151,9 @@ def search(filters, label):
     """All pages of one filtered search, using API v2 and the classic search as a fallback."""
     found = []
     for page in range(1, MAX_PAGES + 1):
+        if time.time() > DEADLINE:
+            print(f"  {label}: time budget used up at page {page}, keeping what was downloaded", flush=True)
+            break
         q = dict(filters, fields=FIELDS, page_size=PAGE_SIZE, page=page, sort_by="unique_scans_n")
         data = get("https://world.openfoodfacts.org/api/v2/search?" + urllib.parse.urlencode(q))
         if data is None:
@@ -255,20 +266,53 @@ def convert(p, stats):
     return food
 
 
-def main():
+KEEP_NUTRIMENTS = ["energy-kcal_100g", "energy_100g", "proteins_100g", "carbohydrates_100g", "fat_100g"]
+
+
+def trim(p):
+    """Only the fields the app uses, so the raw lists stay small."""
+    out = {k: p.get(k) for k in ["code", "product_name", "product_name_ar", "product_name_en", "brands",
+                                  "serving_quantity", "product_quantity", "unique_scans_n"] if p.get(k)}
+    n = p.get("nutriments") or {}
+    out["nutriments"] = {k: n[k] for k in KEEP_NUTRIMENTS if k in n}
+    return out
+
+
+def fetch(part, out_path):
     started = time.time()
-    raw = {}
-    queries = [({"countries_tags_en": c}, c) for c in COUNTRIES]
-    queries += [({"brands_tags": b}, "brand " + b) for b in BRANDS]
-    per_query = {}
+    if part == "brands":
+        queries = [({"brands_tags": b}, "brand " + b) for b in BRANDS]
+    else:
+        queries = [({"countries_tags_en": part}, part)]
+    raw, per_query = {}, {}
     for filters, label in queries:
         items = search(filters, label)
         per_query[label] = len(items)
         for p in items:
             code = str(p.get("code") or "")
             if code and code not in raw:
+                raw[code] = trim(p)
+    pathlib.Path(out_path).write_text(json.dumps({"part": part, "per_query": per_query,
+                                                 "products": list(raw.values())},
+                                                ensure_ascii=False), encoding="utf-8")
+    print(f"{part}: {len(raw)} unique products in {int(time.time() - started)}s", flush=True)
+
+
+def read_raw(path):
+    opener = gzip.open if str(path).endswith(".gz") else open
+    with opener(path, "rt", encoding="utf-8") as f:
+        return json.load(f)
+
+
+def build(report_path, raw_paths):
+    raw, per_query = {}, {}
+    for path in raw_paths:
+        data = read_raw(path)
+        per_query.update(data.get("per_query") or {})
+        for p in data.get("products") or []:
+            code = str(p.get("code") or "")
+            if code and code not in raw:
                 raw[code] = p
-    print(f"{len(raw)} unique products downloaded in {int(time.time() - started)}s", flush=True)
 
     stats = {k: 0 for k in ["no barcode", "missing nutrition", "impossible values",
                             "calories do not match macros", "no name", "duplicate"]}
@@ -304,8 +348,18 @@ def main():
     lines.append("--- top 40 by scans")
     for f in foods[:40]:
         lines.append(f"   {f['n']} | {f.get('b', '')} | {f['k']} kcal | {f.get('s', '')}")
-    REPORT.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    pathlib.Path(report_path).write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("\n".join(lines[:12]))
+
+
+def main():
+    args = sys.argv[1:]
+    if len(args) == 3 and args[0] == "fetch":
+        fetch(args[1], args[2])
+    elif len(args) >= 3 and args[0] == "build":
+        build(args[1], args[2:])
+    else:
+        sys.exit(__doc__)
 
 
 if __name__ == "__main__":

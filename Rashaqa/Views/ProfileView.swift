@@ -64,6 +64,8 @@ struct ProfileView: View {
                                 .font(.caption).foregroundStyle(.secondary)
                             Text("الأرقام إرشادية ولا تغني عن استشارة الطبيب أو أخصائي التغذية، خصوصاً مع الحمل أو الرضاعة أو أي حالة صحية.")
                                 .font(.caption).foregroundStyle(.secondary)
+                            Text("بيانات منتجات السوبرماركت من Open Food Facts، برخصة Open Database License (ODbL).")
+                                .font(.caption).foregroundStyle(.secondary)
                         }
                         .padding(.vertical, 4)
                     }

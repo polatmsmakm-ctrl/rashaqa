@@ -42,6 +42,7 @@ final class FoodDB {
 
     func categoryName(_ id: String) -> String {
         if id == "custom" { return "أكلاتي" }
+        if id == FoodDB.market { return "منتجات السوبرماركت" }
         return category(id)?.name ?? ""
     }
 
@@ -71,11 +72,7 @@ final class FoodDB {
         let pool = category == nil ? foods : foods.filter { $0.cat == category }
         let q = norm(query).trimmingCharacters(in: .whitespacesAndNewlines)
         guard !q.isEmpty else { return pool }
-        let tokens: [String] = q.split(separator: " ").map { t in
-            var s = String(t)
-            if s.hasPrefix("ال"), s.count > 3 { s = String(s.dropFirst(2)) }
-            return s
-        }
+        let tokens = FoodDB.tokens(q)
         var scored: [(Food, Int)] = []
         for f in pool {
             let name = norm(f.name)
@@ -88,5 +85,141 @@ final class FoodDB {
             scored.append((f, score))
         }
         return scored.sorted { $0.1 > $1.1 }.map { $0.0 }
+    }
+}
+
+// MARK: - Supermarket products
+
+extension FoodDB {
+    /// Category id of the packaged products (Resources/products.json).
+    static let market = "market"
+
+    static func tokens(_ normalizedQuery: String) -> [String] {
+        normalizedQuery.split(separator: " ").map { t in
+            var s = String(t)
+            if s.hasPrefix("ال"), s.count > 3 { s = String(s.dropFirst(2)) }
+            return s
+        }
+    }
+}
+
+/// The packaged products with their search keys, built once off the main thread.
+final class ProductIndex {
+    let items: [Food]
+    private let keys: [String]
+    private let names: [String]
+    let byId: [String: Food]
+
+    init(items: [Food]) {
+        self.items = items
+        var keys: [String] = []
+        var names: [String] = []
+        var byId: [String: Food] = [:]
+        keys.reserveCapacity(items.count)
+        names.reserveCapacity(items.count)
+        byId.reserveCapacity(items.count)
+        for f in items {
+            let n = FoodDB.norm(f.name)
+            names.append(n)
+            keys.append([n, FoodDB.norm(f.en), FoodDB.norm(f.syn ?? ""), FoodDB.norm(f.brand ?? "")].joined(separator: " "))
+            byId[f.id] = f
+        }
+        self.keys = keys
+        self.names = names
+        self.byId = byId
+    }
+
+    static func load() -> ProductIndex {
+        struct File: Decodable { let products: [Food] }
+        let file: File? = Defaults.load("products")
+        return ProductIndex(items: file?.products ?? [])
+    }
+
+    /// Best matches first; products scanned more often come first among equals.
+    func search(_ query: String, limit: Int) -> [Food] {
+        let q = FoodDB.norm(query).trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !q.isEmpty else { return Array(items.prefix(limit)) }
+        let tokens = FoodDB.tokens(q)
+        var hits: [(index: Int, score: Int)] = []
+        for i in keys.indices {
+            let key = keys[i]
+            guard tokens.allSatisfy({ key.contains($0) }) else { continue }
+            let name = names[i]
+            var score = 0
+            if name == q { score += 100 } else if name.hasPrefix(q) { score += 50 } else if name.contains(q) { score += 25 }
+            if let first = tokens.first, name.hasPrefix(first) { score += 10 }
+            hits.append((i, score))
+        }
+        hits.sort { a, b in a.score != b.score ? a.score > b.score : a.index < b.index }
+        return hits.prefix(limit).map { items[$0.index] }
+    }
+}
+
+/// Loads the product list in the background at launch and searches it off the main thread.
+final class ProductDB {
+    static let shared = ProductDB()
+
+    private let lock = NSLock()
+    private var loaded: ProductIndex?
+    private var started = false
+    private var waiting: [() -> Void] = []
+
+    var index: ProductIndex? {
+        lock.lock()
+        defer { lock.unlock() }
+        return loaded
+    }
+
+    var count: Int { index?.items.count ?? 0 }
+
+    /// Starts loading once; `done` runs on the main thread when the list is ready.
+    func preload(_ done: @escaping () -> Void = {}) {
+        lock.lock()
+        if loaded != nil {
+            lock.unlock()
+            DispatchQueue.main.async(execute: done)
+            return
+        }
+        waiting.append(done)
+        let first = !started
+        started = true
+        lock.unlock()
+        guard first else { return }
+        DispatchQueue.global(qos: .userInitiated).async {
+            let built = ProductIndex.load()
+            self.lock.lock()
+            self.loaded = built
+            let callbacks = self.waiting
+            self.waiting = []
+            self.lock.unlock()
+            DispatchQueue.main.async { callbacks.forEach { $0() } }
+        }
+    }
+
+    func food(_ id: String) -> Food? { index?.byId[id] }
+
+    func search(_ query: String, limit: Int) async -> [Food] {
+        await withCheckedContinuation { (c: CheckedContinuation<[Food], Never>) in
+            preload {
+                let idx = self.index
+                DispatchQueue.global(qos: .userInitiated).async {
+                    c.resume(returning: idx?.search(query, limit: limit) ?? [])
+                }
+            }
+        }
+    }
+
+    /// A product by barcode, trying the EAN and UPC forms of the number.
+    func product(barcode: String) async -> Food? {
+        let code = barcode.filter { $0.isNumber }
+        guard !code.isEmpty else { return nil }
+        var forms = [code, "0" + code]
+        if code.hasPrefix("0") { forms.append(String(code.dropFirst())) }
+        return await withCheckedContinuation { (c: CheckedContinuation<Food?, Never>) in
+            preload {
+                let idx = self.index
+                c.resume(returning: forms.lazy.compactMap { idx?.byId["off-" + $0] }.first)
+            }
+        }
     }
 }

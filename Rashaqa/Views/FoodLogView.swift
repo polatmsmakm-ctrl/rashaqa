@@ -39,13 +39,15 @@ struct FoodLogView: View {
                 }
             }
             .sheet(item: $adding) { r in
-                FoodSearchView(mode: .log(meal: r.meal, day: day), startScanning: r.scan)
+                FoodSearchView(mode: .log(meal: r.meal, day: day), startScanning: r.scan, initialQuery: r.query)
             }
             .sheet(item: $editing) { e in
                 AmountSheet(food: store.food(for: e), mode: .edit(e), initialGrams: e.grams)
             }
             .onAppear {
                 if Screens.take("search") { adding = AddRequest(meal: .lunch, scan: false) }
+                if Screens.take("market") { adding = AddRequest(meal: .breakfast, scan: false, query: "حليب المراعي") }
+                if Screens.take("kdd") { adding = AddRequest(meal: .breakfast, scan: false, query: "كي دي دي") }
             }
         }
     }
@@ -55,6 +57,7 @@ struct AddRequest: Identifiable {
     let id = UUID()
     let meal: Meal
     let scan: Bool
+    var query = ""
 }
 
 private struct MealSection: View {

@@ -1,5 +1,8 @@
 name: Update supermarket products
 
+# Open Food Facts allows about 10 searches a minute from one address, so each
+# country is downloaded by its own runner at the same time, then merged.
+
 on:
   workflow_dispatch:
     inputs:
@@ -14,19 +17,47 @@ permissions:
 jobs:
   fetch:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [kuwait, saudi-arabia, united-arab-emirates, qatar, bahrain, oman, brands]
     steps:
       - uses: actions/checkout@v4
 
-      - name: Download Gulf products from Open Food Facts
-        run: python3 tools/fetch_products.py products-report.txt
+      - name: Download ${{ matrix.part }}
+        env:
+          FETCH_BUDGET_MIN: "100"
+        run: python3 tools/fetch_products.py fetch ${{ matrix.part }} raw-${{ matrix.part }}.json
+
+      - name: Keep the raw list
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gzip -9 raw-${{ matrix.part }}.json
+          gh release view data >/dev/null 2>&1 || gh release create data --prerelease \
+            --title "Product data" --notes "Latest supermarket product list and its report." || true
+          gh release upload data raw-${{ matrix.part }}.json.gz --clobber
+
+  build:
+    needs: fetch
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Collect the raw lists
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download data --pattern 'raw-*.json.gz' --dir raw
+
+      - name: Build products.json
+        run: python3 tools/fetch_products.py build products-report.txt raw/raw-*.json.gz
 
       - name: Upload for review
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release view data >/dev/null 2>&1 || gh release create data --prerelease \
-            --title "Product data" --notes "Latest supermarket product list and its report."
           cp Rashaqa/Resources/products.json products.json
           gh release upload data products.json products-report.txt --clobber
 
