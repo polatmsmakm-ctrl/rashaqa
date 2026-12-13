@@ -227,8 +227,8 @@ struct FoodSearchView: View {
     private var productsTitle: String {
         if trimmedQuery.isEmpty { return "الأكثر استخداماً" }
         if productHits.isEmpty { return "منتجات السوبرماركت" }
-        let more = productHits.count >= 60 ? "+" : ""
-        return "منتجات السوبرماركت (" + Fmt.int(productHits.count) + more + ")"
+        let count = productHits.count >= 60 ? "أكثر من " + Fmt.int(productHits.count) : Fmt.int(productHits.count)
+        return "منتجات السوبرماركت (" + count + ")"
     }
 
     private func rows(_ foods: [Food]) -> some View {
@@ -335,7 +335,8 @@ struct FoodRow: View {
         var parts = [food.portionLabel]
         if let b = food.brand, !b.isEmpty, !food.name.localizedCaseInsensitiveContains(b) { parts.insert(b, at: 0) }
         parts.append("بروتين " + Fmt.n(food.macros(grams: food.portionGrams).p, digits: 1) + " غ")
-        return parts.joined(separator: " · ")
+        // right-to-left mark: a brand in English first would otherwise flip the line's order
+        return "\u{200F}" + parts.joined(separator: " · ")
     }
 }
 
