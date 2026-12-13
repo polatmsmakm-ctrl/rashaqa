@@ -1,0 +1,40 @@
+name: Update supermarket products
+
+on:
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: "Commit the new products.json to main"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download Gulf products from Open Food Facts
+        run: python3 tools/fetch_products.py products-report.txt
+
+      - name: Upload for review
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view data >/dev/null 2>&1 || gh release create data --prerelease \
+            --title "Product data" --notes "Latest supermarket product list and its report."
+          cp Rashaqa/Resources/products.json products.json
+          gh release upload data products.json products-report.txt --clobber
+
+      - name: Commit
+        if: inputs.commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Rashaqa/Resources/products.json
+          git commit -m "Update supermarket products" || exit 0
+          git push

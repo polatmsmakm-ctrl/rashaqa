@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths-ignore:
       - "README.md"
+      - "tools/fetch_products.py"
+      - ".github/workflows/products.yml"
   workflow_dispatch:
     inputs:
       skip_screens:
