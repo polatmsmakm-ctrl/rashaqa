@@ -211,7 +211,8 @@ final class Store: ObservableObject {
     func food(for e: LogEntry) -> Food {
         if let f = food(e.foodId) { return f }
         let k = e.grams > 0 ? 100 / e.grams : 0
-        return Food(id: e.foodId, name: e.name, kcal: e.kcal * k, p: e.p * k, c: e.c * k, f: e.f * k)
+        return Food(id: e.foodId, name: e.name, kcal: e.kcal * k, p: e.p * k, c: e.c * k, f: e.f * k,
+                    liquid: e.amount.hasSuffix(" مل") ? true : nil)
     }
 
     func entries(_ day: String) -> [LogEntry] { d.log.filter { $0.day == day } }
@@ -226,7 +227,14 @@ final class Store: ObservableObject {
             let half = (count * 2).rounded() / 2
             if abs(count - half) < 0.05, half > 0 { return "\(Fmt.n(half, digits: 1)) \(u)" }
         }
-        return "\(Fmt.n(grams)) غ"
+        return "\(Fmt.n(grams)) \(food.amountUnit)"
+    }
+
+    /// A log entry's amount as text. Drinks logged before their amounts were in ml
+    /// were saved as "250 غ"; those read "250 مل".
+    func entryAmount(_ e: LogEntry) -> String {
+        guard e.amount.hasSuffix(" غ"), let f = food(e.foodId), f.isLiquid else { return e.amount }
+        return String(e.amount.dropLast(2)) + " " + f.amountUnit
     }
 
     @discardableResult

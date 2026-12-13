@@ -21,7 +21,7 @@ struct FoodLogView: View {
                                 edit: { editing = $0 })
                 }
                 Section {
-                    Text("القيم تقريبية لكل 100 غرام من الأكل المطبوخ، والمنتجات المعلبة من ملصقها في قاعدة Open Food Facts.")
+                    Text("القيم تقريبية لكل 100 غرام من الأكل المطبوخ، والمشروبات لكل 100 مل. المنتجات المعلبة من ملصقها في قاعدة Open Food Facts، واللي مكتوب عليها «قيم تقديرية» ما عندنا ملصقها فقيمها تقريبية.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
@@ -98,12 +98,13 @@ private struct MealSection: View {
 }
 
 struct EntryRow: View {
+    @EnvironmentObject var store: Store
     let entry: LogEntry
     var body: some View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 3) {
                 Text(entry.name).font(.body.weight(.medium)).lineLimit(2)
-                Text(entry.amount + " · بروتين " + Fmt.n(entry.p) + " غ")
+                Text(store.entryAmount(entry) + " · بروتين " + Fmt.n(entry.p) + " غ")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

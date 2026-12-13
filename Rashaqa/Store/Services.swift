@@ -70,6 +70,30 @@ enum OFF {
         }
     }
 
+    /// Text that may come as a string or a number; anything else reads as nil.
+    struct Str: Decodable {
+        let s: String?
+        init(from decoder: Decoder) {
+            let c = try? decoder.singleValueContainer()
+            if let x = try? c?.decode(String.self) {
+                s = x
+            } else if let x = try? c?.decode(Double.self) {
+                s = Fmt.n(x, digits: 2)
+            } else {
+                s = nil
+            }
+        }
+    }
+
+    /// A list of strings such as categories_tags; anything else reads as empty.
+    struct Tags: Decodable {
+        let list: [String]
+        init(from decoder: Decoder) {
+            let c = try? decoder.singleValueContainer()
+            list = (try? c?.decode([String].self)) ?? []
+        }
+    }
+
     struct Product: Decodable {
         let code: String?
         let product_name: String?
@@ -77,9 +101,19 @@ enum OFF {
         let brands: String?
         let nutriments: Nutriments?
         let serving_quantity: Flex?
+        // to tell drinks (amounts in ml) from food
+        let serving_quantity_unit: Str?
+        let serving_size: Str?
+        let product_quantity: Flex?
+        let product_quantity_unit: Str?
+        let quantity: Str?
+        let nutrition_data_per: Str?
+        let categories_tags: Tags?
     }
 
     static let fields = "code,product_name,product_name_ar,brands,nutriments,serving_quantity"
+        + ",serving_quantity_unit,serving_size,product_quantity,product_quantity_unit,quantity"
+        + ",nutrition_data_per,categories_tags"
 
     static let session: URLSession = {
         let c = URLSessionConfiguration.default
@@ -96,11 +130,72 @@ enum OFF {
         let names = [p.product_name_ar, p.product_name].compactMap { $0?.trimmingCharacters(in: .whitespacesAndNewlines) }
         guard let name = names.first(where: { !$0.isEmpty }) else { return nil }
         let serving = p.serving_quantity?.v ?? 0
+        let drink = isLiquid(p)
+        let unitName = serving > 0 ? servingName(p, serving: serving, liquid: drink) : nil
         let id = "off-" + (code ?? p.code ?? UUID().uuidString)
         return Food(id: id, name: name, en: p.product_name ?? "", cat: "custom", kcal: k,
                     p: n.p?.v ?? 0, c: n.c?.v ?? 0, f: n.f?.v ?? 0,
-                    unit: serving > 0 ? "حصة" : nil, unitG: serving > 0 ? serving : nil,
-                    syn: nil, brand: p.brands)
+                    unit: unitName, unitG: serving > 0 ? serving : nil,
+                    syn: nil, brand: p.brands, liquid: drink ? true : nil)
+    }
+
+    // MARK: drinks
+
+    /// A number followed by a volume: "330 ml", "1.5L", "6 x 250 مل", "1 لتر". The unit must
+    /// end there, so "1 lb", "2 large" or "500 ملغ" are not volumes.
+    static let volumePattern = "\\d+(?:[.,]\\d+)?\\s*(?:ml|cl|dl|l|lt|ltr|litres?|liters?|fl\\.?\\s*oz|مل|ملل|لتر|لترات)(?![\\p{L}\\p{N}])"
+    /// A number followed by a weight: "250 g", "1kg", "400 غ", "1 كيلو".
+    static let massPattern = "\\d+(?:[.,]\\d+)?\\s*(?:g|gr|grs|gm|gms|grams?|kg|kgs|mg|oz|غ|غم|غرام|جم|جرام|كغ|كجم|كيلو)(?![\\p{L}\\p{N}])"
+    static let volumeUnits: Set<String> = ["ml", "cl", "dl", "l", "lt", "ltr", "fl oz", "مل", "ملل", "لتر"]
+    static let massUnits: Set<String> = ["g", "gr", "kg", "mg", "oz", "غ", "غم", "جم", "كغ"]
+
+    static func has(_ pattern: String, in text: String?) -> Bool {
+        guard let t = text, !t.isEmpty else { return false }
+        return t.range(of: pattern, options: [.regularExpression, .caseInsensitive]) != nil
+    }
+
+    /// True for drinks: the label is per 100 ml, the pack or serving is in ml or litres, or
+    /// Open Food Facts files it under beverages and nothing says it is sold by weight (coffee
+    /// beans, tea leaves). Powders to mix, yogurts, cheeses, ice cream, desserts and sauces are
+    /// not drinks even when sold by the litre.
+    static func isLiquid(_ p: Product) -> Bool {
+        let tags = Set(p.categories_tags?.list ?? [])
+        let notDrinks: [String] = ["en:beverage-preparations", "en:beverages-preparations", "en:cheeses",
+                                   "en:ice-creams", "en:frozen-desserts", "en:sauces", "en:condiments", "en:spreads"]
+        if notDrinks.contains(where: { tags.contains($0) }) { return false }
+        let dry = tags.contains { t in
+            t.contains("powder") || t.hasPrefix("en:instant-") || t.hasPrefix("en:dehydrated-") || t.hasPrefix("en:dried-")
+        }
+        if dry { return false }
+        let drinkable = tags.contains("en:beverages") || tags.contains("en:dairy-drinks")
+            || tags.contains("en:drinkable-yogurts")
+        if (tags.contains("en:yogurts") || tags.contains("en:desserts")) && !drinkable { return false }
+
+        let per = (p.nutrition_data_per?.s ?? "").lowercased().replacingOccurrences(of: " ", with: "")
+        if per == "100ml" { return true }
+        let units = [p.product_quantity_unit?.s, p.serving_quantity_unit?.s]
+            .compactMap { $0?.lowercased().trimmingCharacters(in: .whitespaces) }
+        if units.contains(where: { volumeUnits.contains($0) }) { return true }
+        let texts: [String?] = [p.quantity?.s, p.serving_size?.s]
+        if texts.contains(where: { has(volumePattern, in: $0) }) { return true }
+
+        // by category alone; "plant-based foods" with beverages are often coffee or tea to brew
+        guard tags.contains("en:beverages"), !tags.contains("en:plant-based-foods") else { return false }
+        if units.contains(where: { massUnits.contains($0) }) { return false }
+        return !texts.contains(where: { has(massPattern, in: $0) })
+    }
+
+    /// What one serving is called: the whole can or bottle, a cup, or just a serving.
+    static func servingName(_ p: Product, serving: Double, liquid: Bool) -> String {
+        guard liquid else { return "حصة" }
+        let text = p.serving_size?.s ?? ""
+        if has("\\b(?:cans?|tins?)\\b", in: text) || text.contains("علبة") || text.contains("علبه") { return "علبة" }
+        if has("\\bbottles?\\b", in: text) || text.contains("عبوة") || text.contains("عبوه") || text.contains("قنينة") {
+            return "عبوة"
+        }
+        if let whole = p.product_quantity?.v, whole > 0, abs(whole - serving) < 1 { return "عبوة" }
+        if has("\\b(?:cups?|glass|glasses|mug)\\b", in: text) || text.contains("كوب") { return "كوب" }
+        return "حصة"
     }
 
     static func product(barcode: String) async throws -> Food? {

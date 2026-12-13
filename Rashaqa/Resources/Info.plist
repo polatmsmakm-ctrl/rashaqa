@@ -33,7 +33,7 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>لمسح باركود المنتجات وحساب سعراتها</string>
+	<string>لمسح باركود المنتجات، ولتصوير ملصق منتج أو وجبة وإرساله للمساعد</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

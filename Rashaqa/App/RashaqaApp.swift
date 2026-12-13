@@ -12,6 +12,7 @@ struct RashaqaApp: App {
                 .environment(\.layoutDirection, .rightToLeft)
                 .tint(Theme.primary)
                 .onAppear { ProductDB.shared.preload { store.objectWillChange.send() } }
+                .onAppear { CloudSync.shared.attach(store) }
         }
         .onChange(of: phase) { p in
             if p != .active { store.saveNow() }
@@ -29,7 +30,7 @@ enum Screens {
         case "food", "search", "market", "kdd": return .food
         case "plan", "gain": return .plan
         case "workouts", "workout", "home", "homeworkout": return .workouts
-        case "profile", "body": return .profile
+        case "profile", "body", "account": return .profile
         default: return .today
         }
     }

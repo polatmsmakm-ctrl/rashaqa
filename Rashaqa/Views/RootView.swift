@@ -29,6 +29,7 @@ struct RootView: View {
                     .tabItem { Label("حسابي", systemImage: "person.crop.circle.fill") }
                     .tag(RootTab.profile)
             }
+            .overlay(alignment: .bottomTrailing) { AssistantLauncher(tab: tab) }
         }
     }
 }

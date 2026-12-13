@@ -1,0 +1,162 @@
+import SwiftUI
+
+/// The Gemini key, how to get one, the model in use and what is sent to Google.
+struct AssistantSettingsView: View {
+    @ObservedObject var model: AssistantModel
+    @EnvironmentObject var store: Store
+    @Environment(\.dismiss) private var dismiss
+    @State private var keyInput = ""
+
+    private var trimmedInput: String { keyInput.trimmingCharacters(in: .whitespacesAndNewlines) }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                if store.demo {
+                    Section {
+                        Text("وضع العرض: المساعدة ما تتصل بالإنترنت هني.")
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                keySection
+                stepsSection
+                modelSection
+                Section {
+                    Label {
+                        Text(AssistantCopy.privacy)
+                    } icon: {
+                        Image(systemName: "lock.shield.fill").foregroundStyle(Theme.primary)
+                    }
+                    Label {
+                        Text("المحادثة ما تنحفظ بالتطبيق: تنمسح لما تسكرين التطبيق أو تبدين محادثة جديدة.")
+                    } icon: {
+                        Image(systemName: "bubble.left.and.bubble.right.fill").foregroundStyle(Theme.primary)
+                    }
+                } header: {
+                    Text("الخصوصية")
+                }
+            }
+            .navigationTitle("إعدادات المساعد")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("تم") { dismiss() }
+                }
+            }
+        }
+    }
+
+    private var keySection: some View {
+        Section {
+            if let tail = model.keyTail {
+                HStack {
+                    Label("المفتاح محفوظ", systemImage: "checkmark.seal.fill")
+                        .foregroundStyle(Theme.good)
+                    Spacer()
+                    Text("••••" + tail)
+                        .font(.system(.body, design: .monospaced))
+                        .foregroundStyle(.secondary)
+                        .environment(\.layoutDirection, .leftToRight)
+                }
+                if model.checkingKey {
+                    HStack(spacing: 8) {
+                        ProgressView()
+                        Text("نتأكد من المفتاح…").foregroundStyle(.secondary)
+                    }
+                } else if let check = model.keyCheck {
+                    Text(check)
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            SecureField(model.hasKey ? "الصقي مفتاح جديد لتغييره" : "الصقي المفتاح هنا", text: $keyInput)
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+            HStack {
+                Button {
+                    if let s = UIPasteboard.general.string {
+                        keyInput = s.trimmingCharacters(in: .whitespacesAndNewlines)
+                    }
+                } label: {
+                    Label("لصق", systemImage: "doc.on.clipboard")
+                }
+                .buttonStyle(.borderless)
+                Spacer()
+                Button {
+                    model.saveKey(keyInput)
+                    keyInput = ""
+                    hideKeyboard()
+                } label: {
+                    Text("حفظ").font(.body.weight(.semibold))
+                }
+                .buttonStyle(.borderless)
+                .disabled(trimmedInput.isEmpty)
+            }
+            if model.hasKey {
+                Button(role: .destructive) {
+                    model.deleteKey()
+                } label: {
+                    Label("حذف المفتاح", systemImage: "trash")
+                }
+            }
+        } header: {
+            Text("مفتاح Gemini")
+        } footer: {
+            Text("المفتاح ينحفظ بالـ Keychain على جهازك بس، وما ينرسل إلا لـ Google.")
+        }
+    }
+
+    private var stepsSection: some View {
+        Section {
+            step(1, "افتحي Google AI Studio من الرابط تحت، وسجلي دخول بحساب Google.")
+            step(2, "اضغطي «Create API key» (إنشاء مفتاح).")
+            step(3, "انسخي المفتاح (يبدأ بـ AIza)، وارجعي هني الصقيه واضغطي «حفظ».")
+            if let url = URL(string: "https://aistudio.google.com/apikey") {
+                Link(destination: url) {
+                    Label("فتح Google AI Studio", systemImage: "arrow.up.forward.square")
+                }
+            }
+        } header: {
+            Text("طريقة الحصول على مفتاح مجاني")
+        } footer: {
+            Text("المفتاح مجاني، بس له حد يومي للاستخدام. إذا وصلتيه، جربي بعد شوي أو باجر.")
+        }
+    }
+
+    private var modelSection: some View {
+        Section {
+            HStack {
+                Text("النموذج")
+                Spacer()
+                Text(model.modelName)
+                    .foregroundStyle(.secondary)
+                    .environment(\.layoutDirection, .leftToRight)
+            }
+            if model.hasKey && !store.demo {
+                Button {
+                    Task { await model.checkKey() }
+                } label: {
+                    Label("تحديث وفحص المفتاح", systemImage: "arrow.clockwise")
+                }
+                .disabled(model.checkingKey)
+            }
+        } header: {
+            Text("Gemini")
+        } footer: {
+            Text("نختار تلقائياً أحدث نسخة Flash من Gemini، ونراجع القائمة مرة باليوم.")
+        }
+    }
+
+    private func step(_ n: Int, _ text: String) -> some View {
+        HStack(alignment: .top, spacing: 10) {
+            Text(String(n))
+                .font(.caption.bold())
+                .foregroundStyle(Color.white)
+                .frame(width: 22, height: 22)
+                .background(Theme.primary, in: Circle())
+            Text(text)
+                .font(.subheadline)
+        }
+        .padding(.vertical, 2)
+    }
+}

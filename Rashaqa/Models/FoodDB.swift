@@ -126,59 +126,178 @@ extension FoodDB {
 }
 
 /// The packaged products with their search keys, built once off the main thread.
+///
+/// The list holds tens of thousands of products, so the search keys are normalized once here
+/// and kept as UTF-8 bytes in one buffer: a search is then a plain byte scan, with no String
+/// work per product. UTF-8 is self-synchronizing, so a byte match always starts and ends on
+/// whole characters and finds exactly what `String.contains` would on these normalized keys.
 final class ProductIndex: @unchecked Sendable {   // never changes after init
     let items: [Food]
-    private let keys: [String]
-    private let names: [String]
     let byId: [String: Food]
+    /// Every product's key, one after another: " name en syn brand " (each part normalized).
+    private let blob: [UInt8]
+    /// Where product i's key starts in `blob`; the last entry is the end of the last key.
+    private let starts: [Int]
+    /// Length in bytes of product i's normalized name (its key starts with " " + name + " ").
+    private let nameLengths: [Int]
+    /// Product index by barcode digits without leading zeros.
+    private let byCode: [String: Int]
 
     init(items: [Food]) {
         self.items = items
-        var keys: [String] = []
-        var names: [String] = []
+        var blob: [UInt8] = []
+        var starts: [Int] = []
+        var nameLengths: [Int] = []
         var byId: [String: Food] = [:]
-        keys.reserveCapacity(items.count)
-        names.reserveCapacity(items.count)
+        var byCode: [String: Int] = [:]
+        blob.reserveCapacity(items.count * 128)
+        starts.reserveCapacity(items.count + 1)
+        nameLengths.reserveCapacity(items.count)
         byId.reserveCapacity(items.count)
-        for f in items {
-            let n = FoodDB.norm(f.name)
-            names.append(n)
+        byCode.reserveCapacity(items.count)
+        for (index, f) in items.enumerated() {
+            let name = Array(FoodDB.norm(f.name).utf8)
+            let rest = [FoodDB.norm(f.en), FoodDB.norm(f.syn ?? ""), FoodDB.norm(f.brand ?? "")]
+                .joined(separator: " ")
+            starts.append(blob.count)
+            nameLengths.append(name.count)
             // padded with spaces so whole words can be found with " word "
-            let all = [n, FoodDB.norm(f.en), FoodDB.norm(f.syn ?? ""), FoodDB.norm(f.brand ?? "")]
-            keys.append(" " + all.joined(separator: " ") + " ")
+            blob.append(32)
+            blob.append(contentsOf: name)
+            blob.append(32)
+            blob.append(contentsOf: Array(rest.utf8))
+            blob.append(32)
             byId[f.id] = f
+            if f.id.hasPrefix("off-") {
+                let code = String(f.id.dropFirst(4).drop(while: { $0 == "0" }))
+                if !code.isEmpty && byCode[code] == nil { byCode[code] = index }
+            }
         }
-        self.keys = keys
-        self.names = names
+        starts.append(blob.count)
+        self.blob = blob
+        self.starts = starts
+        self.nameLengths = nameLengths
         self.byId = byId
+        self.byCode = byCode
     }
 
     static func load() -> ProductIndex {
         struct File: Decodable { let products: [Food] }
-        let file: File? = Defaults.load("products")
-        return ProductIndex(items: file?.products ?? [])
+        guard let url = Bundle.main.url(forResource: "products", withExtension: "json"),
+              let data = try? Data(contentsOf: url, options: .mappedIfSafe) else {
+            return ProductIndex(items: [])
+        }
+        do {
+            let file = try JSONDecoder().decode(File.self, from: data)
+            return ProductIndex(items: file.products)
+        } catch {
+            print("Could not read products.json: \(error)")
+            return ProductIndex(items: [])
+        }
+    }
+
+    /// A product by its barcode digits, whatever leading zeros the scanner or the data added.
+    func product(barcode digits: String) -> Food? {
+        let code = String(digits.drop(while: { $0 == "0" }))
+        guard !code.isEmpty, let index = byCode[code] else { return nil }
+        return items[index]
     }
 
     /// Best matches first; products scanned more often come first among equals.
+    /// Matches and scores exactly like `FoodDB.matchesAll` and the scoring it replaces.
     func search(_ query: String, limit: Int) -> [Food] {
         let q = FoodDB.norm(query).trimmingCharacters(in: .whitespacesAndNewlines)
         guard !q.isEmpty else { return Array(items.prefix(limit)) }
         let tokens = FoodDB.tokens(q)
+        guard !tokens.isEmpty else { return Array(items.prefix(limit)) }
+        guard limit > 0 else { return [] }
+
+        // What each token must match (as in FoodDB.matchesAll): a long token anywhere; a short one
+        // ("كي", "دي") as a whole word, or the last one as the start of a word being typed.
+        var required: [[[UInt8]]] = []
+        // Whole words count more than parts of words ("كي دي دي" is KDD, not "كيك زبادي").
+        var wholeWords: [[[UInt8]]] = []
+        for (i, t) in tokens.enumerated() {
+            let word = [Array((" " + t + " ").utf8), Array((" ال" + t + " ").utf8)]
+            wholeWords.append(word)
+            if t.count > 2 {
+                required.append([Array(t.utf8)])
+            } else if i == tokens.count - 1 {
+                required.append([Array((" " + t).utf8), Array((" ال" + t).utf8)])
+            } else {
+                required.append(word)
+            }
+        }
+        let whole = Array(q.utf8)
+        let wholeAsWord = Array((" " + q + " ").utf8)
+        let first = Array(tokens[0].utf8)
+
+        let starts = self.starts
+        let nameLengths = self.nameLengths
+        let count = items.count
         var hits: [(index: Int, score: Int)] = []
-        for i in keys.indices {
-            let key = keys[i]
-            guard FoodDB.matchesAll(key, tokens) else { continue }
-            let name = names[i]
-            var score = 0
-            if name == q { score += 100 } else if name.hasPrefix(q) { score += 50 } else if name.contains(q) { score += 25 }
-            if let first = tokens.first, name.hasPrefix(first) { score += 10 }
-            if key.contains(" " + q + " ") { score += 20 }
-            // whole words count more than parts of words ("كي دي دي" is KDD, not "كيك زبادي")
-            for t in tokens where key.contains(" " + t + " ") || key.contains(" ال" + t + " ") { score += 5 }
-            hits.append((i, score))
+        blob.withUnsafeBufferPointer { all in
+            for i in 0..<count {
+                let key = UnsafeBufferPointer(rebasing: all[starts[i]..<starts[i + 1]])
+                var matches = true
+                for options in required where !ProductIndex.findAny(options, in: key) {
+                    matches = false
+                    break
+                }
+                if !matches { continue }
+                let name = UnsafeBufferPointer(rebasing: key[1..<(1 + nameLengths[i])])
+                var score = 0
+                if name.count == whole.count && ProductIndex.hasPrefix(name, whole) {
+                    score += 100
+                } else if ProductIndex.hasPrefix(name, whole) {
+                    score += 50
+                } else if ProductIndex.find(whole, in: name) {
+                    score += 25
+                }
+                if ProductIndex.hasPrefix(name, first) { score += 10 }
+                if ProductIndex.find(wholeAsWord, in: key) { score += 20 }
+                for options in wholeWords where ProductIndex.findAny(options, in: key) { score += 5 }
+                hits.append((i, score))
+            }
         }
         hits.sort { a, b in a.score != b.score ? a.score > b.score : a.index < b.index }
         return hits.prefix(limit).map { items[$0.index] }
+    }
+
+    private static func findAny(_ needles: [[UInt8]], in hay: UnsafeBufferPointer<UInt8>) -> Bool {
+        for needle in needles where find(needle, in: hay) { return true }
+        return false
+    }
+
+    /// Whether `needle` occurs in `hay`, byte for byte.
+    private static func find(_ needle: [UInt8], in hay: UnsafeBufferPointer<UInt8>) -> Bool {
+        let n = needle.count
+        if n == 0 { return true }
+        if n > hay.count { return false }
+        let firstByte = needle[0]
+        let lastIndex = n - 1
+        let lastByte = needle[lastIndex]
+        let end = hay.count - n
+        var i = 0
+        while i <= end {
+            if hay[i] == firstByte && hay[i + lastIndex] == lastByte {
+                var j = 1
+                while j < lastIndex && hay[i + j] == needle[j] { j += 1 }
+                if j >= lastIndex { return true }
+            }
+            i += 1
+        }
+        return false
+    }
+
+    private static func hasPrefix(_ s: UnsafeBufferPointer<UInt8>, _ prefix: [UInt8]) -> Bool {
+        if prefix.count > s.count { return false }
+        var i = 0
+        while i < prefix.count {
+            if s[i] != prefix[i] { return false }
+            i += 1
+        }
+        return true
     }
 }
 
@@ -245,7 +364,8 @@ final class ProductDB {
         return await withCheckedContinuation { (c: CheckedContinuation<Food?, Never>) in
             preload {
                 let idx = self.index
-                c.resume(returning: forms.lazy.compactMap { idx?.byId["off-" + $0] }.first)
+                let exact = forms.lazy.compactMap { idx?.byId["off-" + $0] }.first
+                c.resume(returning: exact ?? idx?.product(barcode: code))
             }
         }
     }

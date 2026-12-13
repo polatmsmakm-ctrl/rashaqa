@@ -105,7 +105,8 @@ struct FoodCategory: Codable, Identifiable, Hashable {
     var icon: String
 }
 
-/// Values are per 100 g (or 100 ml).
+/// Values are per 100 g, or per 100 ml for drinks (`liquid`). For a drink every amount
+/// (`unitG`, a log entry's `grams`, a plan item's `grams`) is in ml; a ml is taken as a gram.
 struct Food: Codable, Identifiable, Hashable {
     var id: String
     var name: String
@@ -119,11 +120,25 @@ struct Food: Codable, Identifiable, Hashable {
     var unitG: Double? = nil
     var syn: String? = nil
     var brand: String? = nil
+    // New fields stay optional and last: saved data without them still opens, and the
+    // memberwise `Food(id:name:…)` calls keep working.
+    /// true for drinks: values per 100 ml, amounts in ml ("l" in the JSON).
+    var liquid: Bool? = nil
+    /// true when the values are typical values for that kind of food, not from its label ("x").
+    var est: Bool? = nil
 
     enum CodingKeys: String, CodingKey {
         case id, name = "n", en = "e", cat = "c", kcal = "k", p, c = "cb", f
         case unit = "u", unitG = "g", syn = "s", brand = "b"
+        case liquid = "l", est = "x"
     }
+
+    var isLiquid: Bool { liquid == true }
+    var isEstimate: Bool { est == true }
+    /// The short unit of an amount: "مل" for drinks, "غ" for the rest.
+    var amountUnit: String { isLiquid ? "مل" : "غ" }
+    /// The unit as a word, for pickers and captions: "مل" or "غرام".
+    var amountUnitWord: String { isLiquid ? "مل" : "غرام" }
 
     var hasUnit: Bool { (unitG ?? 0) > 0 && !(unit ?? "").isEmpty }
 
@@ -132,12 +147,13 @@ struct Food: Codable, Identifiable, Hashable {
         return Macros(kcal: kcal * k, p: p * k, c: c * k, f: f * k)
     }
 
-    /// The usual portion: one unit when the food has one, else 100 g.
+    /// The usual portion: one unit when the food has one, else 100 g (100 ml for drinks).
     var portionGrams: Double { hasUnit ? (unitG ?? 100) : 100 }
 
+    /// "1 حبة · 60 غ", "1 كوب · 250 مل", "100 غ" or "100 مل".
     var portionLabel: String {
-        if hasUnit, let u = unit, let g = unitG { return "1 \(u) · \(Fmt.n(g)) غ" }
-        return "100 غ"
+        if hasUnit, let u = unit, let g = unitG { return "1 \(u) · \(Fmt.n(g)) \(amountUnit)" }
+        return "100 " + amountUnit
     }
 }
 

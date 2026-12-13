@@ -5,8 +5,8 @@ Run from the repo root:  python3 tools/gen_data.py
 Every food is checked (calories against protein/carbs/fat) and every id the
 meal plan uses must exist, so a typo fails here and not in the app.
 
-Food values are per 100 g (drinks per 100 ml), cooked unless the name says
-otherwise. They are typical averages (USDA FoodData Central and common
+Food values are per 100 g (drinks per 100 ml, marked "l"), cooked unless the
+name says otherwise. They are typical averages (USDA FoodData Central and common
 Gulf recipes), so they are approximate by nature.
 """
 import json
@@ -458,6 +458,10 @@ def slug(text):
     return s
 
 
+# Measured in ml in the app: the whole drinks category plus these.
+LIQUIDS = {"whole-milk", "low-fat-milk", "skim-milk", "full-fat-laban", "low-fat-laban"}
+
+
 def build_foods():
     out, seen, problems = [], set(), []
     cat_ids = {c[0] for c in CATEGORIES}
@@ -481,6 +485,8 @@ def build_foods():
                 item["g"] = ug
             if syn:
                 item["s"] = syn
+            if cat == "drinks" or fid in LIQUIDS:
+                item["l"] = True
             out.append(item)
     return out, problems
 

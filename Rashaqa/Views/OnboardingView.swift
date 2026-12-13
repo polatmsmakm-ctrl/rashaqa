@@ -60,6 +60,8 @@ struct OnboardingView: View {
             .padding(.horizontal, 20)
             .padding(.bottom, 12)
             .frame(maxWidth: 560)
+
+            if step == 0 { CloudOnboardingLink(cloud: CloudSync.shared) }
         }
         .background(Theme.bg.ignoresSafeArea())
         .toolbar {
@@ -68,6 +70,7 @@ struct OnboardingView: View {
                 Button("تم") { hideKeyboard() }
             }
         }
+        .modifier(CloudPresenter(cloud: CloudSync.shared))
     }
 
     private var bodyValid: Bool {

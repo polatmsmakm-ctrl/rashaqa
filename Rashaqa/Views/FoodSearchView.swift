@@ -215,7 +215,7 @@ struct FoodSearchView: View {
         } header: {
             Text(productsTitle)
         } footer: {
-            Text("القيم من ملصقات المنتجات في قاعدة Open Food Facts. تأكدي من الملصق إذا الرقم غريب.")
+            Text("القيم من ملصقات المنتجات في قاعدة Open Food Facts، إلا اللي مكتوب عليها «قيم تقديرية». المشروبات بالمل. تأكدي من الملصق إذا الرقم غريب.")
         }
     }
 
@@ -320,6 +320,7 @@ struct FoodRow: View {
                     }
                 }
                 Text(subtitle).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                if food.isEstimate { EstimateNote() }
             }
             Spacer(minLength: 8)
             VStack(alignment: .trailing, spacing: 0) {
@@ -337,6 +338,18 @@ struct FoodRow: View {
         // the brand goes last: a number after an English word would be pulled to its side
         if let b = food.brand, !b.isEmpty, !food.name.localizedCaseInsensitiveContains(b) { parts.append(b) }
         return "\u{200F}" + parts.joined(separator: " · ")
+    }
+}
+
+/// A small note for foods whose values are typical values for that kind of food, not from their label.
+struct EstimateNote: View {
+    var body: some View {
+        HStack(spacing: 3) {
+            Image(systemName: "info.circle")
+            Text("قيم تقديرية")
+        }
+        .font(.caption2.weight(.medium))
+        .foregroundStyle(.secondary)
     }
 }
 
@@ -379,7 +392,23 @@ struct AmountSheet: View {
 
     private var grams: Double { useUnit && food.hasUnit ? qty * (food.unitG ?? 100) : qty }
     private var step: Double { useUnit && food.hasUnit ? 0.5 : 10 }
-    private var presets: [Double] { useUnit && food.hasUnit ? [0.5, 1, 1.5, 2, 3] : [50, 100, 150, 200, 300] }
+    private var presets: [Double] {
+        if useUnit && food.hasUnit { return [0.5, 1, 1.5, 2, 3] }
+        return food.isLiquid ? [100, 200, 250, 330, 500] : [50, 100, 150, 200, 300]
+    }
+
+    /// "مشروبات · لكل 100 مل: 42 سعرة"
+    private var perHundred: String {
+        let cat = FoodDB.shared.categoryName(food.cat)
+        return "\(cat) · لكل 100 \(food.amountUnit): \(Fmt.n(food.kcal)) سعرة"
+    }
+
+    /// Under the number: "كوب · 250 مل" when counting units, else "غرام" or "مل".
+    private var amountCaption: String {
+        guard useUnit && food.hasUnit else { return food.amountUnitWord }
+        let u = food.unit ?? ""
+        return "\(u) · \(Fmt.n(grams)) \(food.amountUnit)"
+    }
 
     var body: some View {
         NavigationStack {
@@ -388,8 +417,12 @@ struct AmountSheet: View {
                     VStack(alignment: .leading, spacing: 6) {
                         Text(food.name).font(.title3.bold())
                         if let b = food.brand, !b.isEmpty { Text(b).font(.subheadline).foregroundStyle(.secondary) }
-                        Text(FoodDB.shared.categoryName(food.cat) + " · لكل 100 غ: " + Fmt.n(food.kcal) + " سعرة")
+                        Text(perHundred)
                             .font(.caption).foregroundStyle(.secondary)
+                        if food.isEstimate {
+                            InfoPill(icon: "info.circle", text: "قيم تقديرية، مو من ملصق المنتج")
+                                .padding(.top, 2)
+                        }
                     }
                     .padding(.vertical, 4)
                 }
@@ -398,7 +431,7 @@ struct AmountSheet: View {
                     if food.hasUnit {
                         Picker("الوحدة", selection: $useUnit) {
                             Text(food.unit ?? "").tag(true)
-                            Text("غرام").tag(false)
+                            Text(food.amountUnitWord).tag(false)
                         }
                         .pickerStyle(.segmented)
                         .onChange(of: useUnit) { unit in
@@ -415,7 +448,7 @@ struct AmountSheet: View {
                             NumberField(placeholder: "0", value: $qty)
                                 .font(.system(size: 30, weight: .bold, design: .rounded))
                                 .multilineTextAlignment(.center)
-                            Text(useUnit && food.hasUnit ? (food.unit ?? "") + " · " + Fmt.n(grams) + " غ" : "غرام")
+                            Text(amountCaption)
                                 .font(.caption).foregroundStyle(.secondary)
                         }
                         .frame(maxWidth: .infinity)
@@ -552,6 +585,7 @@ struct CustomFoodView: View {
     @State private var perServing = false
     @State private var serving = 100.0
     @State private var unitName = "حصة"
+    @State private var liquid = false
     @State private var kcal = 0.0
     @State private var p = 0.0
     @State private var c = 0.0
@@ -562,16 +596,20 @@ struct CustomFoodView: View {
             Form {
                 Section("الاسم") {
                     TextField("مثال: سلطة الجرجير من المطعم", text: $name)
+                    Toggle("مشروب (بالمل)", isOn: $liquid)
+                        .tint(Theme.primary)
                 }
                 Section {
                     Picker("القيم مكتوبة", selection: $perServing) {
-                        Text("لكل 100 غ").tag(false)
+                        Text(liquid ? "لكل 100 مل" : "لكل 100 غ").tag(false)
                         Text("لكل حصة").tag(true)
                     }
                     .pickerStyle(.segmented)
                     if perServing {
                         LabeledRow(title: "اسم الحصة") { TextField("حصة، حبة، كوب…", text: $unitName).multilineTextAlignment(.trailing) }
-                        LabeledRow(title: "وزن الحصة (غ)") { NumberField(placeholder: "100", value: $serving).multilineTextAlignment(.trailing) }
+                        LabeledRow(title: liquid ? "حجم الحصة (مل)" : "وزن الحصة (غ)") {
+                            NumberField(placeholder: "100", value: $serving).multilineTextAlignment(.trailing)
+                        }
                     }
                     LabeledRow(title: "السعرات") { NumberField(placeholder: "0", value: $kcal).multilineTextAlignment(.trailing) }
                     LabeledRow(title: "بروتين (غ)") { NumberField(placeholder: "0", value: $p).multilineTextAlignment(.trailing) }
@@ -605,7 +643,8 @@ struct CustomFoodView: View {
         let id = barcode.map { "off-" + $0 } ?? "custom-" + UUID().uuidString
         let food = Food(id: id, name: name.trimmingCharacters(in: .whitespaces), en: "", cat: "custom",
                         kcal: kcal * k, p: p * k, c: c * k, f: f * k,
-                        unit: perServing ? unitName : nil, unitG: perServing ? serving : nil)
+                        unit: perServing ? unitName : nil, unitG: perServing ? serving : nil,
+                        liquid: liquid ? true : nil)
         store.d.customFoods.removeAll { $0.id == id }
         store.d.customFoods.insert(food, at: 0)
         onSave(food)

@@ -19,6 +19,7 @@ struct ProfileView: View {
                             ProfileHeader(profile: p)
                             Button { editing = true } label: { Label("تعديل بياناتي", systemImage: "pencil") }
                         }
+                        CloudAccountSection(cloud: CloudSync.shared)
                         Section {
                             TargetsView(targets: t, profile: p)
                         } header: {
@@ -99,12 +100,16 @@ struct ProfileView: View {
                     if Screens.take("body") {
                         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { proxy.scrollTo("body", anchor: .top) }
                     }
+                    if Screens.take("account") {
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { proxy.scrollTo("account", anchor: .top) }
+                    }
                 }
             }
             .navigationTitle("حسابي")
             .sheet(isPresented: $editing) { ProfileEditor() }
             .sheet(isPresented: $addingWeight) { WeightSheet() }
             .sheet(isPresented: $addingMeasure) { MeasurementSheet() }
+            .modifier(CloudPresenter(cloud: CloudSync.shared))
             .confirmationDialog("مسح كل البيانات؟", isPresented: $confirmReset, titleVisibility: .visible) {
                 Button("مسح كل شيء", role: .destructive) { store.resetAll() }
             } message: {
