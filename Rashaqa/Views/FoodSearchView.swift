@@ -333,9 +333,9 @@ struct FoodRow: View {
 
     private var subtitle: String {
         var parts = [food.portionLabel]
-        if let b = food.brand, !b.isEmpty, !food.name.localizedCaseInsensitiveContains(b) { parts.insert(b, at: 0) }
         parts.append("بروتين " + Fmt.n(food.macros(grams: food.portionGrams).p, digits: 1) + " غ")
-        // right-to-left mark: a brand in English first would otherwise flip the line's order
+        // the brand goes last: a number after an English word would be pulled to its side
+        if let b = food.brand, !b.isEmpty, !food.name.localizedCaseInsensitiveContains(b) { parts.append(b) }
         return "\u{200F}" + parts.joined(separator: " · ")
     }
 }
