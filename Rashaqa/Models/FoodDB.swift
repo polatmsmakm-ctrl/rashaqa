@@ -142,8 +142,10 @@ final class ProductIndex: @unchecked Sendable {   // never changes after init
     private let nameLengths: [Int]
     /// Product index by barcode digits without leading zeros.
     private let byCode: [String: Int]
+    /// Barcodes of duplicates left out of the list, pointing to the product that was kept.
+    private let aliases: [String: Food]
 
-    init(items: [Food]) {
+    init(items: [Food], aliases: [String: String] = [:]) {
         self.items = items
         var blob: [UInt8] = []
         var starts: [Int] = []
@@ -179,17 +181,25 @@ final class ProductIndex: @unchecked Sendable {   // never changes after init
         self.nameLengths = nameLengths
         self.byId = byId
         self.byCode = byCode
+        var found: [String: Food] = [:]
+        for (code, id) in aliases {
+            if let f = byId[id] { found[code] = f }
+        }
+        self.aliases = found
     }
 
     static func load() -> ProductIndex {
-        struct File: Decodable { let products: [Food] }
+        struct File: Decodable {
+            let products: [Food]
+            let alias: [String: String]?
+        }
         guard let url = Bundle.main.url(forResource: "products", withExtension: "json"),
               let data = try? Data(contentsOf: url, options: .mappedIfSafe) else {
             return ProductIndex(items: [])
         }
         do {
             let file = try JSONDecoder().decode(File.self, from: data)
-            return ProductIndex(items: file.products)
+            return ProductIndex(items: file.products, aliases: file.alias ?? [:])
         } catch {
             print("Could not read products.json: \(error)")
             return ProductIndex(items: [])
@@ -199,8 +209,9 @@ final class ProductIndex: @unchecked Sendable {   // never changes after init
     /// A product by its barcode digits, whatever leading zeros the scanner or the data added.
     func product(barcode digits: String) -> Food? {
         let code = String(digits.drop(while: { $0 == "0" }))
-        guard !code.isEmpty, let index = byCode[code] else { return nil }
-        return items[index]
+        guard !code.isEmpty else { return nil }
+        if let index = byCode[code] { return items[index] }
+        return aliases[code]
     }
 
     /// Best matches first; products scanned more often come first among equals.

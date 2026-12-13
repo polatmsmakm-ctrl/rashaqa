@@ -20,8 +20,11 @@ OUT = ROOT / "Rashaqa" / "Resources" / "products.json"
 # ------------------------------------------------------------------ drinks
 AR = "ء-ي"  # Arabic letters, for word edges
 STRONG = re.compile(
-    r"\b(drink|drinks|beverage|juice|nectar|laban|ayran|kefir|lemonade|iced tea|soft drink|chocolate milk|protein milk|lemon juice)\b"
-    rf"|(?<![{AR}])(عصير|نكتار|مشروب|شراب|لبن|عيران|كفير|رايب|شاي مثلج|حليب بال\w+|حليب بنكهة|حليب بروتين|حليب قليل الدسم|حليب كامل الدسم|حليب خالي الدسم)(?![{AR}])", re.I)
+    r"\b(drink|drinks|beverage|juice|nectar|laban|ayran|kefir|lemonade|iced tea|soft drink|chocolate milk|protein milk|lemon juice"
+    r"|ice tea|icetea|energy drink|kombucha|lassi|frapp[eé]|iced coffee|cold brew|milk drink|full cream milk"
+    r"|long life milk|fresh milk|uht milk|low fat milk|skimmed milk|flavou?red milk|flavou?red (?:long life )?milk)\b"
+    rf"|(?<![{AR}])(عصير|نكتار|مشروب|شراب|لبن|عيران|كفير|رايب|شاي مثلج|حليب بال\w+|حليب بنكهة|حليب بروتين|حليب قليل الدسم|حليب كامل الدسم|حليب خالي الدسم"
+    rf"|حليب طازج|حليب الشوكولات\w*|حليب الفراولة|حليب الموز|مشروب طاقة|قهوة باردة|آيس تي|ايس تي)(?![{AR}])", re.I)
 WEAK = re.compile(
     r"\b(milk|water|soda|cola|pepsi|latte|shake|milkshake|smoothie|cappuccino)\b"
     rf"|(?<![{AR}])(حليب|ماء|مياه|كولا|بيبسي|لاتيه|ميلك شيك)(?![{AR}])", re.I)
@@ -32,13 +35,14 @@ NOT_DRINK = re.compile(
     r"|كاتشب|شيبس|بيكربونات|رقائق|ويفر|بالحليب"
     r"|bread|toast|bun|chickpea|beans|corn|peas|in water|lindor|dairy milk|cadbury|galaxy|kinder|kitkat"
     r"|bounty|twix|snickers|biscoff|oreo|soap|shampoo|lotion"
-    r"|yogurt|yoghurt|curd|kiri|barni|croissant|ice milk|semi ice|whey|isolate|blend|spread|cream milk\b"
+    r"|yogurt|yoghurt|curd|kiri|barni|croissant|ice milk|semi ice|whey|isolate|blend|spread"
+    r"|tea ?bags?|capsules|ground coffee|coffee beans|instant coffee|nespresso|brine|chestnut|porridge|yaourt"
     r"|خبز|توست|حمص|فول|ذرة|بازلاء|بالماء|في الماء|كادبوري|جالكسي|كيندر|زبادي|كرواسون"
     r"|sardine|mackerel|spring water|mozzarella|loaf|rolls|سردين|ماكريل|موزاريلا", re.I)
 # Even a drink word does not make these drinks.
 # Above this many kcal per 100 a "drink" is a chocolate bar, a powder or a wrong label.
 MAX_DRINK_KCAL = 250
-NEVER = re.compile(r"powder|mix\b|blend|ice cream|pudding|cookie|\bbar\b|cake|croissant|whey|isolate|chips"
+NEVER = re.compile(r"powder|ice cream|pudding|cookie|\bbar\b|cake|croissant|whey|isolate|chips"
                    r"|milk chocolate|gumm|jelly|candy|sour .*bottles|tablets?\b|tabs\b|tabletă|sticks\b"
                    r"|بودرة|مسحوق|آيس كريم|ايس كريم|بسكويت|كيك", re.I)
 

@@ -60,7 +60,8 @@ FIELDS = ",".join([
 ])
 SOURCE = "Open Food Facts (ODbL), Gulf and imported products"
 # products.json stays under this many bytes; the Gulf products are kept even past it
-MAX_BYTES = int(os.environ.get("PRODUCTS_MAX_BYTES", "13900000"))
+MAX_BYTES = int(os.environ.get("PRODUCTS_MAX_BYTES", "14100000"))
+ALIAS_BYTES = 160_000   # room kept for the barcodes of dropped duplicates
 PAGE_SIZE = 100         # the most the search returns per page
 MAX_PAGES = 250         # per query
 SPACING = 7.0           # seconds between searches (Open Food Facts allows 10 a minute)
@@ -787,9 +788,11 @@ def build(report_path, raw_paths):
     gulf.sort(key=lambda t: t[0])
     others.sort(key=lambda t: t[0])
 
-    budget = MAX_BYTES - 200 - sum(packed_size(f) for f in local_products.al_faysal())
+    budget = MAX_BYTES - 200 - ALIAS_BYTES - sum(packed_size(f) for f in local_products.al_faysal())
     foods, reason, used, full = [], {}, 0, False
     seen_codes, seen_names, seen_loose = set(), set(), set()
+    # a dropped duplicate's barcode still finds the product that was kept (offline scans)
+    kept_by_name, kept_by_loose, alias = {}, {}, {}
     for group, items in (("gulf", gulf), ("others", others)):
         for _, p, why in items:
             if group == "others" and full:
@@ -801,9 +804,13 @@ def build(report_path, raw_paths):
             code, nk, lk = f["id"][4:].lstrip("0"), name_key(f), loose_key(f)
             if code in seen_codes or nk in seen_names:
                 stats["duplicate"] += 1
+                if code and code not in seen_codes and nk in kept_by_name:
+                    alias.setdefault(code, kept_by_name[nk])
                 continue
             if group == "others" and lk in seen_loose:
                 stats["same product in another size"] += 1
+                if code and code not in seen_codes and lk in kept_by_loose:
+                    alias.setdefault(code, kept_by_loose[lk])
                 continue
             size = packed_size(f)
             if group == "others" and used + size > budget:
@@ -813,13 +820,18 @@ def build(report_path, raw_paths):
             seen_codes.add(code)
             seen_names.add(nk)
             seen_loose.add(lk)
+            kept_by_name.setdefault(nk, f["id"])
+            kept_by_loose.setdefault(lk, f["id"])
             used += size
             foods.append(f)
             reason[f["id"]] = "gulf" if group == "gulf" else next((w for w in BASE if w in why), "brand")
 
     foods = local_products.apply(foods)       # Al Faysal bakery first, drink flags on every product
+    ids = {f["id"] for f in foods}
+    alias = {c: i for c, i in sorted(alias.items()) if i in ids and c not in seen_codes}
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    out_path.write_text(json.dumps({"source": SOURCE, "built": time.strftime("%Y-%m-%d"), "products": foods},
+    out_path.write_text(json.dumps({"source": SOURCE, "built": time.strftime("%Y-%m-%d"), "products": foods,
+                                    "alias": alias},
                                    ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     size = out_path.stat().st_size
     if size > MAX_BYTES:
@@ -837,6 +849,7 @@ def build(report_path, raw_paths):
              f"with Arabic search words: {sum(1 for f in foods if f.get('s'))}",
              f"with a pack or serving size: {sum(1 for f in foods if 'u' in f)}",
              f"drinks (per 100 ml): {sum(1 for f in foods if f.get('l'))}",
+             f"barcodes of dropped duplicates that find a kept product: {len(alias)}",
              f"estimated values: {sum(1 for f in foods if f.get('x'))}",
              f"file size: {size // 1024} KB ({size} bytes, limit {MAX_BYTES})", ""]
 
