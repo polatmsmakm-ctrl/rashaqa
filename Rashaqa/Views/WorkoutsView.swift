@@ -114,8 +114,8 @@ private struct WorkoutCard: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text(workout.title).font(.headline)
                 Text(workout.subtitle).font(.subheadline).foregroundStyle(.secondary)
-                Text(Fmt.int(workout.exercises.count) + " تمارين · " + Fmt.int(workout.totalSets) + " جولة · "
-                     + Fmt.int(workout.minutes) + " دقيقة")
+                Text([Fmt.int(workout.exercises.count) + " تمارين", Fmt.int(workout.totalSets) + " جولة",
+                      Fmt.int(workout.minutes) + " دقيقة"].joined(separator: " · "))
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

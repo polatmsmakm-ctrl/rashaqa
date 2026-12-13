@@ -106,7 +106,7 @@ private struct ProfileHeader: View {
                 .background(Theme.hero, in: Circle())
             VStack(alignment: .leading, spacing: 4) {
                 Text(profile.name.isEmpty ? "حسابي" : profile.name).font(.title3.bold())
-                Text(Fmt.int(profile.age) + " سنة · " + Fmt.n(profile.height) + " سم · " + Fmt.n(profile.weight, digits: 1) + " كغ")
+                Text([Fmt.int(profile.age) + " سنة", Fmt.n(profile.height) + " سم", Fmt.n(profile.weight, digits: 1) + " كغ"].joined(separator: " · "))
                     .font(.subheadline).foregroundStyle(.secondary)
                 Text(profile.goal.title + " · الهدف " + Fmt.n(profile.goalWeight, digits: 1) + " كغ")
                     .font(.subheadline.weight(.semibold)).foregroundStyle(Theme.primary)

@@ -85,7 +85,7 @@ struct WorkoutDetailView: View {
                         HStack {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(ex.name.isEmpty ? "بدون اسم" : ex.name)
-                                Text(Fmt.int(ex.sets) + " × " + ex.reps + " · راحة " + Fmt.int(ex.rest) + " ث")
+                                Text([Fmt.int(ex.sets) + " × " + ex.reps, "راحة " + Fmt.int(ex.rest) + " ث"].joined(separator: " · "))
                                     .font(.caption).foregroundStyle(.secondary)
                             }
                             Spacer()

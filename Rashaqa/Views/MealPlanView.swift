@@ -133,49 +133,79 @@ private struct PlanMealCard: View {
 
     var body: some View {
         let m = store.planMacros(meal)
-        let today = Fmt.dayKey(Date())
-        let logged = store.isLogged(meal, day: today)
-
         VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 8) {
-                Image(systemName: meal.kind.icon)
-                    .foregroundStyle(Theme.primary)
-                    .frame(width: 30, height: 30)
-                    .background(Theme.soft, in: Circle())
-                Text(meal.title).font(.headline)
-                Spacer()
-                Text(Fmt.n(m.kcal) + " سعرة").font(.subheadline.weight(.semibold)).monospacedDigit()
-            }
+            header(m)
             VStack(spacing: 8) {
                 ForEach(meal.items) { it in PlanItemRow(item: it) }
             }
-            Text("بروتين " + Fmt.n(m.p) + " غ · كارب " + Fmt.n(m.c) + " غ · دهون " + Fmt.n(m.f) + " غ")
+            Text(macroLine(m))
                 .font(.caption)
                 .foregroundStyle(.secondary)
-            HStack(spacing: 10) {
-                if canLog {
-                    Button {
-                        if logged {
-                            store.unlogPlanMeal(meal, day: today)
-                        } else {
-                            store.logPlanMeal(meal, day: today)
-                            UINotificationFeedbackGenerator().notificationOccurred(.success)
-                        }
-                    } label: {
-                        Label(logged ? "مسجّلة في يومك" : "أكلتها، سجّليها",
-                              systemImage: logged ? "checkmark.circle.fill" : "plus.circle")
-                            .frame(maxWidth: .infinity)
-                    }
-                    .buttonStyle(SoftButton(color: logged ? Theme.good : Theme.primary))
-                }
-                Button(action: edit) {
-                    Label("تعديل", systemImage: "pencil")
-                        .frame(maxWidth: canLog ? nil : .infinity)
-                }
-                .buttonStyle(SoftButton(color: .secondary))
-            }
+            PlanMealActions(meal: meal, canLog: canLog, edit: edit)
         }
         .card()
+    }
+
+    private func header(_ m: Macros) -> some View {
+        HStack(spacing: 8) {
+            Image(systemName: meal.kind.icon)
+                .foregroundStyle(Theme.primary)
+                .frame(width: 30, height: 30)
+                .background(Theme.soft, in: Circle())
+            Text(meal.title).font(.headline)
+            Spacer()
+            Text(Fmt.n(m.kcal) + " سعرة").font(.subheadline.weight(.semibold)).monospacedDigit()
+        }
+    }
+
+    private func macroLine(_ m: Macros) -> String {
+        let parts: [String] = [
+            "بروتين " + Fmt.n(m.p) + " غ",
+            "كارب " + Fmt.n(m.c) + " غ",
+            "دهون " + Fmt.n(m.f) + " غ",
+        ]
+        return parts.joined(separator: " · ")
+    }
+}
+
+private struct PlanMealActions: View {
+    @EnvironmentObject var store: Store
+    let meal: PlanMeal
+    let canLog: Bool
+    var edit: () -> Void
+
+    var body: some View {
+        let today = Fmt.dayKey(Date())
+        let logged = store.isLogged(meal, day: today)
+        HStack(spacing: 10) {
+            if canLog {
+                Button {
+                    toggle(logged: logged, day: today)
+                } label: {
+                    Label(logged ? "مسجّلة في يومك" : "أكلتها، سجّليها",
+                          systemImage: logged ? "checkmark.circle.fill" : "plus.circle")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(SoftButton(color: logged ? Theme.good : Theme.primary))
+            }
+            Button(action: edit) {
+                if canLog {
+                    Label("تعديل", systemImage: "pencil")
+                } else {
+                    Label("تعديل", systemImage: "pencil").frame(maxWidth: .infinity)
+                }
+            }
+            .buttonStyle(SoftButton(color: Color.secondary))
+        }
+    }
+
+    private func toggle(logged: Bool, day: String) {
+        if logged {
+            store.unlogPlanMeal(meal, day: day)
+        } else {
+            store.logPlanMeal(meal, day: day)
+            UINotificationFeedbackGenerator().notificationOccurred(.success)
+        }
     }
 }
 

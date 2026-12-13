@@ -128,5 +128,7 @@ jobs:
           for a in $(gh release view ci --json assets -q '.assets[].name'); do
             gh release delete-asset ci "$a" --yes >/dev/null 2>&1 || true
           done
+          # GitHub refuses empty assets
+          find ci -type f -size 0 -delete
           ls ci
           gh release upload ci ci/* --clobber
