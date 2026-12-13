@@ -134,6 +134,11 @@ private struct WorkoutHeader: View {
                 Text(workout.title + " · " + workout.subtitle).font(.headline)
                 Text(Fmt.int(workout.exercises.count) + " تمارين · " + Fmt.int(workout.minutes) + " دقيقة تقريباً")
                     .font(.subheadline).foregroundStyle(.secondary)
+                if let gear = workout.gear, !gear.isEmpty {
+                    Label(gear, systemImage: "dumbbell.fill")
+                        .font(.caption)
+                        .foregroundStyle(Theme.primary)
+                }
                 Text("علّمي كل جولة تخلصينها، ويبدأ مؤقت الراحة تلقائياً.")
                     .font(.caption).foregroundStyle(.secondary)
             }

@@ -240,9 +240,14 @@ struct Workout: Codable, Identifiable, Hashable {
     var title: String
     var subtitle: String
     var kind: String
+    /// "home" for the home-gym program; nil (older data) or "gym" for the gym.
+    var place: String? = nil
+    /// The equipment a home workout needs, as a short list.
+    var gear: String? = nil
     var exercises: [Exercise]
 
     var isLower: Bool { kind == "lower" }
+    var isHome: Bool { place == "home" }
     var totalSets: Int { exercises.reduce(0) { $0 + $1.sets } }
 
     /// Sets × (about 40 s of work + rest), plus a 5 minute warm-up.

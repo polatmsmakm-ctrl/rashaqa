@@ -6,6 +6,10 @@ enum DemoData {
         var d = AppData()
         d.workouts = Defaults.workouts.workouts
         d.schedule = Defaults.workouts.schedule
+        if Screens.name.hasPrefix("home") {
+            d.place = "home"
+            d.schedule = Store.schedule(d.schedule, home: true, workouts: d.workouts)
+        }
         d.plan = Defaults.plan
         if Screens.name == "onboarding" || Screens.name == "result" { return d }
 

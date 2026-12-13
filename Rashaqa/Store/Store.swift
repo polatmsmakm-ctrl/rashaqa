@@ -12,6 +12,8 @@ struct AppData: Codable {
     /// day → exercise id → sets
     var setLogs: [String: [String: [SetLog]]] = [:]
     var sessions: [WorkoutSession] = []
+    /// Where she trains: "gym" or "home". Picks which program the schedule uses.
+    var place = "gym"
     var plan: [PlanDay] = []
     var customFoods: [Food] = []
     var favorites: [String] = []
@@ -21,7 +23,7 @@ struct AppData: Codable {
     init() {}
 
     enum CodingKeys: String, CodingKey {
-        case profile, log, water, weights, workouts, schedule, setLogs, sessions
+        case profile, log, water, weights, workouts, schedule, setLogs, sessions, place
         case plan, customFoods, favorites, recents, reminders
     }
 
@@ -36,6 +38,7 @@ struct AppData: Codable {
         schedule = (try? c.decodeIfPresent([String: String].self, forKey: .schedule)) ?? [:]
         setLogs = (try? c.decodeIfPresent([String: [String: [SetLog]]].self, forKey: .setLogs)) ?? [:]
         sessions = (try? c.decodeIfPresent([WorkoutSession].self, forKey: .sessions)) ?? []
+        place = (try? c.decodeIfPresent(String.self, forKey: .place)) ?? "gym"
         plan = (try? c.decodeIfPresent([PlanDay].self, forKey: .plan)) ?? []
         customFoods = (try? c.decodeIfPresent([Food].self, forKey: .customFoods)) ?? []
         favorites = (try? c.decodeIfPresent([String].self, forKey: .favorites)) ?? []
@@ -61,6 +64,10 @@ final class Store: ObservableObject {
         if data.workouts.isEmpty {
             data.workouts = Defaults.workouts.workouts
             data.schedule = Defaults.workouts.schedule
+        }
+        // Data saved before the home program existed gets the new workouts added; her own edits stay.
+        for w in Defaults.workouts.workouts where !data.workouts.contains(where: { $0.id == w.id }) {
+            data.workouts.append(w)
         }
         if data.plan.isEmpty { data.plan = Defaults.plan }
         d = data
@@ -262,8 +269,34 @@ final class Store: ObservableObject {
     }
 
     func resetWorkouts() {
-        d.workouts = Defaults.workouts.workouts
-        d.schedule = Defaults.workouts.schedule
+        var data = d
+        data.workouts = Defaults.workouts.workouts
+        data.schedule = Store.schedule(Defaults.workouts.schedule, home: d.place == "home", workouts: data.workouts)
+        d = data
+    }
+
+    var trainsAtHome: Bool { d.place == "home" }
+
+    /// The workouts of the program she follows now (gym or home).
+    var programs: [Workout] { d.workouts.filter { $0.isHome == trainsAtHome } }
+
+    /// Switches between the gym and the home program. Each day keeps its workout:
+    /// "lower-a" becomes "home-lower-a" and back.
+    func setTrainsAtHome(_ home: Bool) {
+        guard home != trainsAtHome else { return }
+        var data = d
+        data.place = home ? "home" : "gym"
+        data.schedule = Store.schedule(d.schedule, home: home, workouts: d.workouts)
+        d = data
+    }
+
+    static func schedule(_ s: [String: String], home: Bool, workouts: [Workout]) -> [String: String] {
+        s.mapValues { id in
+            guard !id.isEmpty else { return id }
+            let other = home ? (id.hasPrefix("home-") ? id : "home-" + id)
+                             : (id.hasPrefix("home-") ? String(id.dropFirst(5)) : id)
+            return workouts.contains { $0.id == other } ? other : id
+        }
     }
 
     func setLogs(_ day: String, _ exerciseId: String, count: Int) -> [SetLog] {

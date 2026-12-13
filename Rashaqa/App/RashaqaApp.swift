@@ -28,7 +28,7 @@ enum Screens {
         switch name {
         case "food", "search", "market", "kdd": return .food
         case "plan": return .plan
-        case "workouts", "workout": return .workouts
+        case "workouts", "workout", "home", "homeworkout": return .workouts
         case "profile": return .profile
         default: return .today
         }

@@ -8,9 +8,10 @@ struct WorkoutsView: View {
         NavigationStack(path: $path) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
+                    PlacePicker()
                     WeekSchedule()
-                    SectionTitle(text: "برامج التمرين")
-                    ForEach(store.d.workouts) { w in
+                    SectionTitle(text: store.trainsAtHome ? "برامج تمرين البيت" : "برامج التمرين")
+                    ForEach(store.programs) { w in
                         NavigationLink(value: w.id) { WorkoutCard(workout: w) }
                             .buttonStyle(.plain)
                     }
@@ -23,9 +24,36 @@ struct WorkoutsView: View {
             .navigationTitle("جدول التمارين")
             .navigationDestination(for: String.self) { WorkoutDetailView(workoutId: $0) }
             .onAppear {
-                if Screens.take("workout"), let first = store.d.workouts.first { path = [first.id] }
+                if Screens.take("workout") || Screens.take("homeworkout"), let first = store.programs.first {
+                    path = [first.id]
+                }
             }
         }
+    }
+}
+
+/// Gym or home: switches the whole program, and each day keeps its matching workout.
+private struct PlacePicker: View {
+    @EnvironmentObject var store: Store
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("وين تتمرنين؟").font(.headline)
+            Picker("مكان التمرين", selection: Binding(
+                get: { store.trainsAtHome },
+                set: { home in withAnimation { store.setTrainsAtHome(home) } }
+            )) {
+                Text("النادي").tag(false)
+                Text("البيت").tag(true)
+            }
+            .pickerStyle(.segmented)
+            Text(store.trainsAtHome
+                 ? "برنامج بأدوات النادي المنزلي: بار وأوزان، بنش، دمبلز، أحزمة، وكيبل."
+                 : "برنامج بأجهزة النادي. لو تتمرنين بالبيت اختاري البيت.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+        .card()
     }
 }
 
@@ -48,7 +76,7 @@ private struct WeekSchedule: View {
                     let w = store.workout(store.d.schedule[String(wd)] ?? "")
                     let key = Fmt.dayKey(Fmt.addDays(start, wd - 1))
                     Menu {
-                        ForEach(store.d.workouts) { x in
+                        ForEach(store.programs) { x in
                             Button(x.title + " · " + x.subtitle) { store.d.schedule[String(wd)] = x.id }
                         }
                         Button("راحة") { store.d.schedule[String(wd)] = "" }
@@ -118,6 +146,12 @@ private struct WorkoutCard: View {
                       Fmt.int(workout.minutes) + " دقيقة"].joined(separator: " · "))
                     .font(.caption)
                     .foregroundStyle(.secondary)
+                if let gear = workout.gear, !gear.isEmpty {
+                    Label(gear, systemImage: "dumbbell.fill")
+                        .font(.caption)
+                        .foregroundStyle(Theme.primary)
+                        .lineLimit(2)
+                }
             }
             Spacer(minLength: 0)
             Image(systemName: "chevron.forward").foregroundStyle(.tertiary)

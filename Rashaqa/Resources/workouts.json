@@ -295,6 +295,321 @@
      "tip": "الكوع قريب من الرأس ومتجه لفوق، نزّلي الدمبل خلف الرأس ببطء."
     }
    ]
+  },
+  {
+   "id": "home-lower-a",
+   "title": "سفلي أ",
+   "subtitle": "أرداف وفخذ أمامي",
+   "kind": "lower",
+   "place": "home",
+   "gear": "البار والوسادة، البنش، الدمبلز",
+   "exercises": [
+    {
+     "id": "hip-thrust",
+     "name": "هيب ثرست بالبار",
+     "en": "Barbell hip thrust",
+     "muscle": "الأرداف",
+     "sets": 4,
+     "reps": "8-12",
+     "rest": 90,
+     "video": "https://www.youtube.com/watch?v=NDlzVV-UCHE",
+     "tip": "ظهرك على الكرسي عند لوح الكتف، ادفعي بالكعب وشدّي الأرداف فوق ثانية كاملة، والذقن لتحت."
+    },
+    {
+     "id": "goblet-squat",
+     "name": "سكوات بالدمبل (جوبلت)",
+     "en": "Dumbbell goblet squat",
+     "muscle": "الفخذ الأمامي والأرداف",
+     "sets": 4,
+     "reps": "10-12",
+     "rest": 90,
+     "video": "https://www.youtube.com/watch?v=-utXQMqTuVA",
+     "tip": "الدمبل ملاصق للصدر، انزلي كأنك تجلسين على كرسي، الركبة باتجاه أصابع القدم والكعب ثابت."
+    },
+    {
+     "id": "bulgarian-split-squat",
+     "name": "بلغاري سبلت سكوات",
+     "en": "Bulgarian split squat",
+     "muscle": "الأرداف والفخذ",
+     "sets": 3,
+     "reps": "10 لكل رجل",
+     "rest": 75,
+     "video": "https://www.youtube.com/watch?v=-4LVK1crLSw",
+     "tip": "القدم الخلفية على الكرسي، الوزن على الرجل الأمامية، ميلي بجسمك شوي لقدّام عشان تشتغل الأرداف أكثر."
+    },
+    {
+     "id": "dumbbell-step-up",
+     "name": "ستيب أب بالدمبل",
+     "en": "Dumbbell step up",
+     "muscle": "الأرداف والفخذ",
+     "sets": 3,
+     "reps": "10 لكل رجل",
+     "rest": 75,
+     "video": "https://www.youtube.com/watch?v=aKj-6hgiViA",
+     "tip": "اطلعي على البنش أو الستيب بالرجل اللي فوق، ادفعي بالكعب، والرجل اللي تحت للتوازن بس."
+    },
+    {
+     "id": "bench-leg-extension",
+     "name": "رفرفة أمامي (ملحق البنش)",
+     "en": "Leg extension (bench attachment)",
+     "muscle": "الفخذ الأمامي",
+     "sets": 3,
+     "reps": "12-15",
+     "rest": 60,
+     "video": "https://www.youtube.com/watch?v=3zWKiW9BBpo",
+     "tip": "نفس حركة الجهاز: الركبة عند طرف المقعد، اثبتي فوق ثانية ونزّلي في 2-3 ثواني."
+    },
+    {
+     "id": "dumbbell-calf-raise",
+     "name": "سمانة وقوف بالدمبل",
+     "en": "Standing dumbbell calf raise",
+     "muscle": "السمانة",
+     "sets": 3,
+     "reps": "15-20",
+     "rest": 45,
+     "video": "https://www.youtube.com/watch?v=wxwY7GXxL4k",
+     "tip": "مقدمة القدم على حافة الستيب والكعب لتحت، ارتفعي لآخر نقطة واثبتي ثانية."
+    }
+   ]
+  },
+  {
+   "id": "home-upper-a",
+   "title": "علوي أ",
+   "subtitle": "ظهر وأكتاف وذراعين",
+   "kind": "upper",
+   "place": "home",
+   "gear": "الكيبل، الدمبلز، البنش",
+   "exercises": [
+    {
+     "id": "lat-pulldown",
+     "name": "سحب عالي أمامي",
+     "en": "Lat pulldown",
+     "muscle": "الظهر",
+     "sets": 4,
+     "reps": "10-12",
+     "rest": 90,
+     "video": "https://www.youtube.com/watch?v=CAwf7n6Luuc",
+     "tip": "اسحبي البار لأعلى الصدر والأكتاف لتحت، وارجعي ببطء لين تمتد الذراع."
+    },
+    {
+     "id": "dumbbell-shoulder-press",
+     "name": "ضغط أكتاف بالدمبل (جلوس)",
+     "en": "Seated dumbbell shoulder press",
+     "muscle": "الأكتاف",
+     "sets": 3,
+     "reps": "10-12",
+     "rest": 90,
+     "video": "https://www.youtube.com/watch?v=qEwKCR5JCog",
+     "tip": "الظهر ملاصق للمسند، ادفعي لفوق بدون ما تقفلين الكوع، ونزلي لمستوى الأذن."
+    },
+    {
+     "id": "seated-cable-row",
+     "name": "سحب أرضي بالكيبل",
+     "en": "Seated cable row",
+     "muscle": "الظهر",
+     "sets": 3,
+     "reps": "12",
+     "rest": 75,
+     "video": "https://www.youtube.com/watch?v=oFtfkSElE0s",
+     "tip": "الصدر مرفوع، اسحبي للبطن وضمّي لوحي الكتف، بدون ما ترجعين بجسمك للخلف."
+    },
+    {
+     "id": "incline-dumbbell-press",
+     "name": "ضغط صدر مائل بالدمبل",
+     "en": "Incline dumbbell press",
+     "muscle": "الصدر العلوي",
+     "sets": 3,
+     "reps": "10-12",
+     "rest": 90,
+     "video": "https://www.youtube.com/watch?v=OC7Qs_SAO2E",
+     "tip": "الكرسي على 30 درجة تقريباً، نزّلي الدمبل لجانب الصدر ببطء وادفعي لفوق."
+    },
+    {
+     "id": "lateral-raise",
+     "name": "رفرفة جانبي بالدمبل",
+     "en": "Dumbbell lateral raise",
+     "muscle": "الأكتاف الجانبية",
+     "sets": 3,
+     "reps": "12-15",
+     "rest": 60,
+     "video": "https://www.youtube.com/watch?v=OK1k6NdNo1I",
+     "tip": "ارفعي لمستوى الكتف فقط، الكوع مثني شوي، وبدون تأرجح."
+    },
+    {
+     "id": "rope-pushdown",
+     "name": "ترايسبس بالحبل (كيبل)",
+     "en": "Rope triceps pushdown",
+     "muscle": "الترايسبس",
+     "sets": 3,
+     "reps": "12-15",
+     "rest": 60,
+     "video": "https://www.youtube.com/watch?v=gCoPoVm63Rg",
+     "tip": "الكوع ثابت جنب الجسم، افتحي الحبل تحت وشدّي الترايسبس."
+    }
+   ]
+  },
+  {
+   "id": "home-lower-b",
+   "title": "سفلي ب",
+   "subtitle": "أرداف وخلفية",
+   "kind": "lower",
+   "place": "home",
+   "gear": "الدمبلز، الكيبل، الأحزمة، البنش",
+   "exercises": [
+    {
+     "id": "romanian-deadlift",
+     "name": "ديدلفت روماني بالدمبل",
+     "en": "Dumbbell Romanian deadlift",
+     "muscle": "الخلفية والأرداف",
+     "sets": 4,
+     "reps": "10",
+     "rest": 90,
+     "video": "https://www.youtube.com/watch?v=hQgFixeXdZo",
+     "tip": "الظهر مستقيم والدمبل قريب من الرجل، ادفعي الحوض للخلف لين تحسين بشد الخلفية ثم ارجعي بشد الأرداف."
+    },
+    {
+     "id": "cable-kickback",
+     "name": "ركلة خلفية بالكيبل",
+     "en": "Cable glute kickback",
+     "muscle": "الأرداف",
+     "sets": 3,
+     "reps": "12-15 لكل رجل",
+     "rest": 45,
+     "video": "https://www.youtube.com/watch?v=9sXPoONuduk",
+     "tip": "ميلي لقدّام وثبتي الظهر، الحركة من الورك مو من أسفل الظهر، وشدّي فوق."
+    },
+    {
+     "id": "walking-lunge",
+     "name": "طعنات مشي بالدمبل",
+     "en": "Dumbbell walking lunge",
+     "muscle": "الأرداف والفخذ",
+     "sets": 3,
+     "reps": "12 خطوة لكل رجل",
+     "rest": 75,
+     "video": "https://www.youtube.com/watch?v=I34ysEkPK7w",
+     "tip": "خطوة متوسطة الطول، الركبة الخلفية تقرب من الأرض، والصدر مرفوع."
+    },
+    {
+     "id": "bench-leg-curl",
+     "name": "رفرفة خلفي (ملحق البنش)",
+     "en": "Lying leg curl (bench attachment)",
+     "muscle": "الخلفية",
+     "sets": 3,
+     "reps": "12",
+     "rest": 60,
+     "video": "https://www.youtube.com/watch?v=SbSNUXPRkc8",
+     "tip": "نفس حركة الجهاز: الحوض ملاصق للبنش، اسحبي ببطء ونزّلي بتحكم."
+    },
+    {
+     "id": "banded-hip-abduction",
+     "name": "تبعيد بالحزام (جلوس)",
+     "en": "Seated banded hip abduction",
+     "muscle": "الأرداف الجانبية",
+     "sets": 3,
+     "reps": "20",
+     "rest": 45,
+     "video": "https://www.youtube.com/watch?v=DU6W5rVb7zA",
+     "tip": "الحزام فوق الركبة، اجلسي على طرف البنش وميلي لقدّام شوي، وافتحي الركب لآخر مدى وارجعي ببطء."
+    },
+    {
+     "id": "plank",
+     "name": "بلانك",
+     "en": "Plank",
+     "muscle": "البطن والجذع",
+     "sets": 3,
+     "reps": "30-45 ثانية",
+     "rest": 45,
+     "video": "https://www.youtube.com/watch?v=BQu26ABuVS0",
+     "tip": "الكوع تحت الكتف، شدّي البطن والأرداف، والجسم خط مستقيم من الرأس للكعب."
+    }
+   ]
+  },
+  {
+   "id": "home-upper-b",
+   "title": "علوي ب",
+   "subtitle": "ظهر وصدر وأرداف بالأحزمة",
+   "kind": "upper",
+   "place": "home",
+   "gear": "الدمبلز، البنش، الكيبل، الأحزمة",
+   "exercises": [
+    {
+     "id": "single-arm-row",
+     "name": "سحب دمبل بيد واحدة",
+     "en": "Single arm dumbbell row",
+     "muscle": "الظهر",
+     "sets": 3,
+     "reps": "10-12 لكل يد",
+     "rest": 75,
+     "video": "https://www.youtube.com/watch?v=vbechsUCn24",
+     "tip": "اليد والركبة على الكرسي والظهر مستقيم، اسحبي الدمبل لجهة الورك."
+    },
+    {
+     "id": "dumbbell-bench-press",
+     "name": "ضغط صدر بالدمبل",
+     "en": "Dumbbell bench press",
+     "muscle": "الصدر",
+     "sets": 3,
+     "reps": "10-12",
+     "rest": 75,
+     "video": "https://www.youtube.com/watch?v=J-gWN5hYwRU",
+     "tip": "لوحي الكتف مضمومين والقدم ثابتة على الأرض، نزّلي الدمبل لجانب الصدر والكوع مو مفتوح على الآخر."
+    },
+    {
+     "id": "face-pull",
+     "name": "فيس بول",
+     "en": "Cable face pull",
+     "muscle": "الأكتاف الخلفية",
+     "sets": 3,
+     "reps": "15",
+     "rest": 60,
+     "video": "https://www.youtube.com/watch?v=eQaSpG7aMYQ",
+     "tip": "الحبل بمستوى العين، اسحبي باتجاه الوجه وافتحي الحبل، والكوع عالي."
+    },
+    {
+     "id": "dumbbell-curl",
+     "name": "بايسبس بالدمبل",
+     "en": "Dumbbell biceps curl",
+     "muscle": "البايسبس",
+     "sets": 3,
+     "reps": "12",
+     "rest": 60,
+     "video": "https://www.youtube.com/watch?v=cldwA5ljehI",
+     "tip": "الكوع ثابت جنب الجسم، ارفعي بدون تأرجح ونزلي ببطء."
+    },
+    {
+     "id": "overhead-triceps",
+     "name": "ترايسبس خلف الرأس بالدمبل",
+     "en": "Seated overhead dumbbell triceps extension",
+     "muscle": "الترايسبس",
+     "sets": 3,
+     "reps": "12",
+     "rest": 60,
+     "video": "https://www.youtube.com/watch?v=YbX7Wd8jQ-Q",
+     "tip": "الكوع قريب من الرأس ومتجه لفوق، نزّلي الدمبل خلف الرأس ببطء."
+    },
+    {
+     "id": "banded-lateral-walk",
+     "name": "مشي جانبي بالحزام",
+     "en": "Banded lateral walk",
+     "muscle": "الأرداف الجانبية",
+     "sets": 3,
+     "reps": "15 خطوة لكل جهة",
+     "rest": 45,
+     "video": "https://www.youtube.com/watch?v=VM-0zwObWho",
+     "tip": "الحزام فوق الركبة، انزلي شوي كأنك بنص سكوات، وخطوات جانبية بدون ما تقرب الركب من بعض."
+    },
+    {
+     "id": "banded-glute-bridge",
+     "name": "جسر أرداف بالحزام",
+     "en": "Banded glute bridge",
+     "muscle": "الأرداف",
+     "sets": 3,
+     "reps": "15-20",
+     "rest": 45,
+     "video": "https://www.youtube.com/watch?v=GjLPEfu5PN0",
+     "tip": "الحزام فوق الركبة، ادفعي بالكعب وارفعي الحوض، وشدّي الأرداف فوق مع فتح الركب على الحزام."
+    }
+   ]
   }
  ],
  "schedule": {
@@ -603,6 +918,149 @@
    "rest": 75,
    "video": "https://www.youtube.com/watch?v=w5xa6TZdkmw",
    "tip": "اسحبي للصدر والكوع قريب من الجسم."
+  },
+  {
+   "id": "dumbbell-step-up",
+   "name": "ستيب أب بالدمبل",
+   "en": "Dumbbell step up",
+   "muscle": "الأرداف والفخذ",
+   "sets": 3,
+   "reps": "10 لكل رجل",
+   "rest": 75,
+   "video": "https://www.youtube.com/watch?v=aKj-6hgiViA",
+   "tip": "اطلعي على البنش أو الستيب بالرجل اللي فوق، ادفعي بالكعب، والرجل اللي تحت للتوازن بس."
+  },
+  {
+   "id": "dumbbell-calf-raise",
+   "name": "سمانة وقوف بالدمبل",
+   "en": "Standing dumbbell calf raise",
+   "muscle": "السمانة",
+   "sets": 3,
+   "reps": "15-20",
+   "rest": 45,
+   "video": "https://www.youtube.com/watch?v=wxwY7GXxL4k",
+   "tip": "مقدمة القدم على حافة الستيب والكعب لتحت، ارتفعي لآخر نقطة واثبتي ثانية."
+  },
+  {
+   "id": "bench-leg-extension",
+   "name": "رفرفة أمامي (ملحق البنش)",
+   "en": "Leg extension (bench attachment)",
+   "muscle": "الفخذ الأمامي",
+   "sets": 3,
+   "reps": "12-15",
+   "rest": 60,
+   "video": "https://www.youtube.com/watch?v=3zWKiW9BBpo",
+   "tip": "نفس حركة الجهاز: الركبة عند طرف المقعد، اثبتي فوق ثانية ونزّلي في 2-3 ثواني."
+  },
+  {
+   "id": "bench-leg-curl",
+   "name": "رفرفة خلفي (ملحق البنش)",
+   "en": "Lying leg curl (bench attachment)",
+   "muscle": "الخلفية",
+   "sets": 3,
+   "reps": "12",
+   "rest": 60,
+   "video": "https://www.youtube.com/watch?v=SbSNUXPRkc8",
+   "tip": "نفس حركة الجهاز: الحوض ملاصق للبنش، اسحبي ببطء ونزّلي بتحكم."
+  },
+  {
+   "id": "banded-hip-abduction",
+   "name": "تبعيد بالحزام (جلوس)",
+   "en": "Seated banded hip abduction",
+   "muscle": "الأرداف الجانبية",
+   "sets": 3,
+   "reps": "20",
+   "rest": 45,
+   "video": "https://www.youtube.com/watch?v=DU6W5rVb7zA",
+   "tip": "الحزام فوق الركبة، اجلسي على طرف البنش وميلي لقدّام شوي، وافتحي الركب لآخر مدى وارجعي ببطء."
+  },
+  {
+   "id": "banded-lateral-walk",
+   "name": "مشي جانبي بالحزام",
+   "en": "Banded lateral walk",
+   "muscle": "الأرداف الجانبية",
+   "sets": 3,
+   "reps": "15 خطوة لكل جهة",
+   "rest": 45,
+   "video": "https://www.youtube.com/watch?v=VM-0zwObWho",
+   "tip": "الحزام فوق الركبة، انزلي شوي كأنك بنص سكوات، وخطوات جانبية بدون ما تقرب الركب من بعض."
+  },
+  {
+   "id": "banded-glute-bridge",
+   "name": "جسر أرداف بالحزام",
+   "en": "Banded glute bridge",
+   "muscle": "الأرداف",
+   "sets": 3,
+   "reps": "15-20",
+   "rest": 45,
+   "video": "https://www.youtube.com/watch?v=GjLPEfu5PN0",
+   "tip": "الحزام فوق الركبة، ادفعي بالكعب وارفعي الحوض، وشدّي الأرداف فوق مع فتح الركب على الحزام."
+  },
+  {
+   "id": "dumbbell-bench-press",
+   "name": "ضغط صدر بالدمبل",
+   "en": "Dumbbell bench press",
+   "muscle": "الصدر",
+   "sets": 3,
+   "reps": "10-12",
+   "rest": 75,
+   "video": "https://www.youtube.com/watch?v=J-gWN5hYwRU",
+   "tip": "لوحي الكتف مضمومين والقدم ثابتة على الأرض، نزّلي الدمبل لجانب الصدر والكوع مو مفتوح على الآخر."
+  },
+  {
+   "id": "kettlebell-swing",
+   "name": "كيتل بيل سوينق",
+   "en": "Kettlebell swing",
+   "muscle": "الأرداف والخلفية",
+   "sets": 3,
+   "reps": "15",
+   "rest": 60,
+   "video": "https://www.youtube.com/watch?v=B_x0tp3HIbk",
+   "tip": "الحركة من الورك مو من الذراع: ادفعي الحوض للخلف وبعدها لقدّام بقوة الأرداف، والظهر مستقيم."
+  },
+  {
+   "id": "kettlebell-sumo-squat",
+   "name": "سومو سكوات بالكيتل بيل",
+   "en": "Kettlebell sumo squat",
+   "muscle": "الأرداف والفخذ الداخلي",
+   "sets": 3,
+   "reps": "12-15",
+   "rest": 60,
+   "video": "https://www.youtube.com/watch?v=Sc8CRqrZcpo",
+   "tip": "القدم أعرض من الكتف وأصابعها لبرّا، انزلي والركبة باتجاه الأصابع، واطلعي بشد الأرداف."
+  },
+  {
+   "id": "cable-hip-abduction",
+   "name": "تبعيد بالكيبل (وقوف)",
+   "en": "Standing cable hip abduction",
+   "muscle": "الأرداف الجانبية",
+   "sets": 3,
+   "reps": "12-15 لكل رجل",
+   "rest": 45,
+   "video": "https://www.youtube.com/watch?v=bGlm-qTnfTI",
+   "tip": "حزام الكاحل على الرجل البعيدة عن الجهاز، ارفعيها للجنب بدون ما تميلين بجسمك."
+  },
+  {
+   "id": "ankle-weight-donkey-kick",
+   "name": "ركلة خلفية بأوزان الكاحل",
+   "en": "Ankle weight donkey kick",
+   "muscle": "الأرداف",
+   "sets": 3,
+   "reps": "15 لكل رجل",
+   "rest": 45,
+   "video": "https://www.youtube.com/watch?v=5AFwD1LgN1M",
+   "tip": "على اليدين والركب، ارفعي الرجل لفوق والركبة مثنية، بدون ما يتقوس أسفل الظهر."
+  },
+  {
+   "id": "cable-pull-through",
+   "name": "بول ثرو بالكيبل",
+   "en": "Cable pull through",
+   "muscle": "الأرداف والخلفية",
+   "sets": 3,
+   "reps": "12-15",
+   "rest": 60,
+   "video": "https://www.youtube.com/watch?v=VRDxdi2d-2c",
+   "tip": "الحبل من البكرة التحتية بين الرجلين، ادفعي الحوض للخلف وبعدها لقدّام بشد الأرداف."
   }
  ]
 }

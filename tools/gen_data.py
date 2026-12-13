@@ -631,6 +631,33 @@ EX = {
                         "الركبة على محور الجهاز، اسحبي لتحت وارجعي ببطء."),
     "narrow-lat-pulldown": ("سحب عالي قبضة ضيقة", "Narrow grip lat pulldown", "الظهر", 3, "10-12", 75, "w5xa6TZdkmw",
                             "اسحبي للصدر والكوع قريب من الجسم."),
+    # home gym: bar, plates, adjustable bench, adjustable dumbbells, bands, cable, kettlebell, ankle weights
+    "dumbbell-step-up": ("ستيب أب بالدمبل", "Dumbbell step up", "الأرداف والفخذ", 3, "10 لكل رجل", 75, "aKj-6hgiViA",
+                         "اطلعي على البنش أو الستيب بالرجل اللي فوق، ادفعي بالكعب، والرجل اللي تحت للتوازن بس."),
+    "dumbbell-calf-raise": ("سمانة وقوف بالدمبل", "Standing dumbbell calf raise", "السمانة", 3, "15-20", 45, "wxwY7GXxL4k",
+                            "مقدمة القدم على حافة الستيب والكعب لتحت، ارتفعي لآخر نقطة واثبتي ثانية."),
+    "bench-leg-extension": ("رفرفة أمامي (ملحق البنش)", "Leg extension (bench attachment)", "الفخذ الأمامي", 3, "12-15", 60, "3zWKiW9BBpo",
+                            "نفس حركة الجهاز: الركبة عند طرف المقعد، اثبتي فوق ثانية ونزّلي في 2-3 ثواني."),
+    "bench-leg-curl": ("رفرفة خلفي (ملحق البنش)", "Lying leg curl (bench attachment)", "الخلفية", 3, "12", 60, "SbSNUXPRkc8",
+                       "نفس حركة الجهاز: الحوض ملاصق للبنش، اسحبي ببطء ونزّلي بتحكم."),
+    "banded-hip-abduction": ("تبعيد بالحزام (جلوس)", "Seated banded hip abduction", "الأرداف الجانبية", 3, "20", 45, "DU6W5rVb7zA",
+                             "الحزام فوق الركبة، اجلسي على طرف البنش وميلي لقدّام شوي، وافتحي الركب لآخر مدى وارجعي ببطء."),
+    "banded-lateral-walk": ("مشي جانبي بالحزام", "Banded lateral walk", "الأرداف الجانبية", 3, "15 خطوة لكل جهة", 45, "VM-0zwObWho",
+                            "الحزام فوق الركبة، انزلي شوي كأنك بنص سكوات، وخطوات جانبية بدون ما تقرب الركب من بعض."),
+    "banded-glute-bridge": ("جسر أرداف بالحزام", "Banded glute bridge", "الأرداف", 3, "15-20", 45, "GjLPEfu5PN0",
+                            "الحزام فوق الركبة، ادفعي بالكعب وارفعي الحوض، وشدّي الأرداف فوق مع فتح الركب على الحزام."),
+    "dumbbell-bench-press": ("ضغط صدر بالدمبل", "Dumbbell bench press", "الصدر", 3, "10-12", 75, "J-gWN5hYwRU",
+                             "لوحي الكتف مضمومين والقدم ثابتة على الأرض، نزّلي الدمبل لجانب الصدر والكوع مو مفتوح على الآخر."),
+    "kettlebell-swing": ("كيتل بيل سوينق", "Kettlebell swing", "الأرداف والخلفية", 3, "15", 60, "B_x0tp3HIbk",
+                         "الحركة من الورك مو من الذراع: ادفعي الحوض للخلف وبعدها لقدّام بقوة الأرداف، والظهر مستقيم."),
+    "kettlebell-sumo-squat": ("سومو سكوات بالكيتل بيل", "Kettlebell sumo squat", "الأرداف والفخذ الداخلي", 3, "12-15", 60, "Sc8CRqrZcpo",
+                              "القدم أعرض من الكتف وأصابعها لبرّا، انزلي والركبة باتجاه الأصابع، واطلعي بشد الأرداف."),
+    "cable-hip-abduction": ("تبعيد بالكيبل (وقوف)", "Standing cable hip abduction", "الأرداف الجانبية", 3, "12-15 لكل رجل", 45, "bGlm-qTnfTI",
+                            "حزام الكاحل على الرجل البعيدة عن الجهاز، ارفعيها للجنب بدون ما تميلين بجسمك."),
+    "ankle-weight-donkey-kick": ("ركلة خلفية بأوزان الكاحل", "Ankle weight donkey kick", "الأرداف", 3, "15 لكل رجل", 45, "5AFwD1LgN1M",
+                                 "على اليدين والركب، ارفعي الرجل لفوق والركبة مثنية، بدون ما يتقوس أسفل الظهر."),
+    "cable-pull-through": ("بول ثرو بالكيبل", "Cable pull through", "الأرداف والخلفية", 3, "12-15", 60, "VRDxdi2d-2c",
+                           "الحبل من البكرة التحتية بين الرجلين، ادفعي الحوض للخلف وبعدها لقدّام بشد الأرداف."),
 }
 
 WORKOUTS = [
@@ -642,6 +669,20 @@ WORKOUTS = [
      ["romanian-deadlift", "cable-kickback", "walking-lunge", "lying-leg-curl", "hip-abduction", "plank"]),
     ("upper-b", "علوي ب", "ظهر وصدر وذراعين", "upper",
      ["single-arm-row", "machine-chest-press", "face-pull", "dumbbell-curl", "hammer-curl", "overhead-triceps"]),
+]
+
+# The same week for a home gym. Each id is "home-" + its gym counterpart, which is how
+# the app swaps the schedule when she switches between the gym and home.
+HOME_WORKOUTS = [
+    ("home-lower-a", "سفلي أ", "أرداف وفخذ أمامي", "lower", "البار والوسادة، البنش، الدمبلز",
+     ["hip-thrust", "goblet-squat", "bulgarian-split-squat", "dumbbell-step-up", "bench-leg-extension", "dumbbell-calf-raise"]),
+    ("home-upper-a", "علوي أ", "ظهر وأكتاف وذراعين", "upper", "الكيبل، الدمبلز، البنش",
+     ["lat-pulldown", "dumbbell-shoulder-press", "seated-cable-row", "incline-dumbbell-press", "lateral-raise", "rope-pushdown"]),
+    ("home-lower-b", "سفلي ب", "أرداف وخلفية", "lower", "الدمبلز، الكيبل، الأحزمة، البنش",
+     ["romanian-deadlift", "cable-kickback", "walking-lunge", "bench-leg-curl", "banded-hip-abduction", "plank"]),
+    ("home-upper-b", "علوي ب", "ظهر وصدر وأرداف بالأحزمة", "upper", "الدمبلز، البنش، الكيبل، الأحزمة",
+     ["single-arm-row", "dumbbell-bench-press", "face-pull", "dumbbell-curl", "overhead-triceps",
+      "banded-lateral-walk", "banded-glute-bridge"]),
 ]
 
 # weekday (1 = Sunday ... 7 = Saturday) -> workout id, "" for rest
@@ -661,6 +702,13 @@ def build_workouts():
         used.update(ids)
         workouts.append({"id": wid, "title": title, "subtitle": sub, "kind": kind,
                          "exercises": [exercise(e) for e in ids]})
+    gym = {w["id"] for w in workouts}
+    for wid, title, sub, kind, gear, ids in HOME_WORKOUTS:
+        assert wid.startswith("home-") and wid[5:] in gym, wid
+        assert len(ids) == len(set(ids)), wid
+        used.update(ids)
+        workouts.append({"id": wid, "title": title, "subtitle": sub, "kind": kind, "place": "home",
+                         "gear": gear, "exercises": [exercise(e) for e in ids]})
     library = [exercise(e) for e in EX]
     return {"workouts": workouts, "schedule": SCHEDULE, "library": library}
 
