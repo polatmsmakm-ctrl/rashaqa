@@ -107,6 +107,18 @@ BRAND_AR = {
     "dairy milk": "ديري ملك", "barni": "بارني", "tuc": "توك", "ritz": "ريتز",
 }
 
+# How a brand is written after an Arabic product name (default: its first search phrase).
+BRAND_SHOW = {"kdd": "كي دي دي", "kuwait danish": "كي دي دي", "coca cola": "كوكاكولا", "coke": "كوكاكولا"}
+
+
+def brand_in_arabic(brand):
+    low = " " + re.sub(r"\s+", " ", re.sub(r"[^a-z0-9 ]+", " ", brand.lower())).strip() + " "
+    for key, ar in BRAND_AR.items():
+        if f" {key} " in low:
+            return BRAND_SHOW.get(key, ar)
+    return ""
+
+
 # English product words → Arabic search words.
 WORDS_AR = [
     (r"milk", "حليب"), (r"laban|buttermilk", "لبن"), (r"yogh?o?urt|yoghourt", "زبادي روب"),
@@ -236,12 +248,62 @@ def words_for(text_en, brand):
     return " ".join(phrases)
 
 
+def new_format(p):
+    """Per-100 g values from the newer `nutrition` field: its aggregated set, else an input set,
+    as sold, per 100 g/ml or per serving with a known size."""
+    nut = p.get("nutrition")
+    if not isinstance(nut, dict):
+        return {}
+    sets = [nut.get("aggregated_set")] + list(nut.get("input_sets") or [])
+    for st in sets:
+        if not isinstance(st, dict):
+            continue
+        if str(st.get("preparation") or "as_sold") != "as_sold":
+            continue
+        per = str(st.get("per") or "100g").lower()
+        if per in ("100g", "100ml", "100 g", "100 ml"):
+            factor = 1.0
+        elif per == "serving" and (num(st.get("per_quantity")) or 0) > 0:
+            factor = 100.0 / num(st["per_quantity"])
+        else:
+            continue
+        nutrients = st.get("nutrients") or {}
+
+        def grams(key):
+            n = nutrients.get(key)
+            if isinstance(n, dict):
+                v, unit = num(n.get("value")), str(n.get("unit") or "g").lower()
+            else:
+                v, unit = num(n), "g"
+            if v is None:
+                return None
+            return v * {"mg": 0.001, "µg": 1e-6, "mcg": 1e-6}.get(unit, 1.0) * factor
+
+        def kcal():
+            n = nutrients.get("energy-kcal")
+            if isinstance(n, dict) and num(n.get("value")) is not None:
+                return num(n["value"]) * factor
+            n = nutrients.get("energy-kj") or nutrients.get("energy")
+            if isinstance(n, dict) and num(n.get("value")) is not None:
+                v = num(n["value"]) * factor
+                return v if str(n.get("unit") or "kJ").lower() == "kcal" else v / 4.184
+            return None
+
+        out = {"energy-kcal_100g": kcal(), "proteins_100g": grams("proteins"),
+               "carbohydrates_100g": grams("carbohydrates"), "fat_100g": grams("fat")}
+        if None not in out.values():
+            return out
+    return {}
+
+
 def convert(p, stats):
     code = re.sub(r"\D", "", str(p.get("code") or ""))
     if len(code) < 8:
         stats["no barcode"] += 1
         return None
     n = p.get("nutriments") or {}
+    if not has_macros(p):
+        n = new_format(p) or n
     kcal = num(n.get("energy-kcal_100g"))
     if kcal is None and num(n.get("energy_100g")) is not None:
         kcal = num(n.get("energy_100g")) / 4.184
@@ -271,8 +333,14 @@ def convert(p, stats):
         stats["no name"] += 1
         return None
     brand = clean((p.get("brands") or "").split(",")[0])
-    if brand and brand.lower() not in display.lower():
-        display = (display + " · " + brand) if ARABIC.search(display) else (brand + " " + display)
+    if brand and ARABIC.search(display):
+        # "زبادي المراعي" stays as it is; "روب قليل الدسم" becomes "روب قليل الدسم · كي دي دي"
+        shown = brand_in_arabic(brand) or brand
+        core = shown[2:] if shown.startswith("ال") else shown
+        if core.replace(" ", "") not in display.replace(" ", "") and brand.lower() not in display.lower():
+            display = display + " · " + shown
+    elif brand and brand.lower() not in display.lower():
+        display = brand + " " + display
 
     food = {"id": "off-" + code, "n": display[:90], "c": "market",
             "k": round(kcal), "p": round(pr, 1), "cb": round(cb, 1), "f": round(fat, 1)}
@@ -302,7 +370,31 @@ def trim(p):
                                   "serving_quantity", "product_quantity", "unique_scans_n"] if p.get(k)}
     n = p.get("nutriments") or {}
     out["nutriments"] = {k: n[k] for k in KEEP_NUTRIMENTS if k in n}
+    if not has_macros(out) and isinstance(p.get("nutrition"), dict):
+        out["nutrition"] = p["nutrition"]      # newer format (the export uses it), read in convert()
     return out
+
+
+MACROS = ["proteins_100g", "carbohydrates_100g", "fat_100g"]
+
+
+def has_macros(p):
+    n = p.get("nutriments") or {}
+    return all(k in n for k in MACROS) and ("energy-kcal_100g" in n or "energy_100g" in n)
+
+
+def merge(old, new):
+    """Fills what one copy of a product lacks from another copy (export and search differ)."""
+    for k, v in new.items():
+        if k in ("nutriments", "nutrition"):
+            continue
+        if v and not old.get(k):
+            old[k] = v
+    if not has_macros(old) and has_macros(new):
+        old["nutriments"] = new["nutriments"]
+    if "nutrition" in new and "nutrition" not in old:
+        old["nutrition"] = new["nutrition"]
+    return old
 
 
 def fetch(part, out_path):
@@ -338,6 +430,7 @@ def dump(lines_path, out_path):
     countries = {"en:" + c for c in COUNTRIES}
     brands = set(BRANDS)
     kept, by_country, by_brand, bad = {}, 0, 0, 0
+    sample = None
     with open(lines_path, encoding="utf-8", errors="replace") as f:
         for line in f:
             try:
@@ -354,6 +447,12 @@ def dump(lines_path, out_path):
             code = str(p.get("code") or "")
             if code:
                 kept[code] = trim(p)
+                if sample is None and "nutrition" in kept[code]:
+                    sample = kept[code]["nutrition"]
+    if sample is not None:
+        print("sample of the newer nutrition field:", json.dumps(sample, ensure_ascii=False)[:3000])
+    readable = sum(1 for x in kept.values() if has_macros(x) or new_format(x))
+    print(f"export: {readable} products with nutrition values that can be read")
     pathlib.Path(out_path).write_text(json.dumps({
         "part": "dump",
         "per_query": {"export: Gulf countries": by_country, "export: Gulf brands only": by_brand},
@@ -376,8 +475,8 @@ def build(report_path, raw_paths):
         per_query.update(data.get("per_query") or {})
         for p in data.get("products") or []:
             code = str(p.get("code") or "")
-            if code and code not in raw:
-                raw[code] = p
+            if code:
+                raw[code] = merge(raw[code], p) if code in raw else p
 
     stats = {k: 0 for k in ["no barcode", "missing nutrition", "impossible values",
                             "calories do not match macros", "no name", "duplicate"]}
