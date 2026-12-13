@@ -183,7 +183,7 @@ struct ExerciseCard: View {
                 }
             }
             HStack(spacing: 8) {
-                InfoPill(icon: "repeat", text: Fmt.int(exercise.sets) + " × " + exercise.reps)
+                InfoPill(icon: "repeat", text: Fmt.int(exercise.sets) + " جولات × " + exercise.reps + " عدة")
                 InfoPill(icon: "timer", text: "راحة " + Fmt.int(exercise.rest) + " ث")
             }
             if !exercise.tip.isEmpty {

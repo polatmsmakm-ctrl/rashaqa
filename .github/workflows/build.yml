@@ -93,12 +93,6 @@ jobs:
       - name: Package IPA
         run: ./scripts/package_ipa.sh build/device/Build/Products/Release-iphoneos/Rashaqa.app dist/Rashaqa.ipa
 
-      - name: Upload IPA
-        uses: actions/upload-artifact@v4
-        with:
-          name: Rashaqa-ipa
-          path: dist/Rashaqa.ipa
-
       - name: Publish release
         if: github.ref == 'refs/heads/main'
         env:

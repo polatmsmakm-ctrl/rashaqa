@@ -119,22 +119,12 @@ private struct ProfileHeader: View {
 struct TargetsView: View {
     let targets: Targets
     let profile: Profile
+    var showHeadline = true
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Text(Fmt.n(targets.kcal))
-                    .font(.system(size: 44, weight: .bold, design: .rounded))
-                    .foregroundStyle(Theme.primary)
-                    .monospacedDigit()
-                Text("سعرة باليوم").font(.headline).foregroundStyle(.secondary)
-                if profile.customKcal != nil {
-                    Text("من المدربة")
-                        .font(.caption.weight(.semibold))
-                        .padding(.horizontal, 8).padding(.vertical, 3)
-                        .background(Theme.soft, in: Capsule())
-                        .foregroundStyle(Theme.primary)
-                }
+            if showHeadline {
+                headline
             }
             HStack(spacing: 10) {
                 macro("بروتين", targets.protein, Theme.protein)
@@ -153,6 +143,23 @@ struct TargetsView: View {
             }
         }
         .padding(.vertical, 6)
+    }
+
+    private var headline: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+            Text(Fmt.n(targets.kcal))
+                .font(.system(size: 44, weight: .bold, design: .rounded))
+                .foregroundStyle(Theme.primary)
+                .monospacedDigit()
+            Text("سعرة باليوم").font(.headline).foregroundStyle(.secondary)
+            if profile.customKcal != nil {
+                Text("من المدربة")
+                    .font(.caption.weight(.semibold))
+                    .padding(.horizontal, 8).padding(.vertical, 3)
+                    .background(Theme.soft, in: Capsule())
+                    .foregroundStyle(Theme.primary)
+            }
+        }
     }
 
     private func macro(_ title: String, _ grams: Double, _ color: Color) -> some View {

@@ -99,18 +99,18 @@ private struct StepTitle: View {
 
 private struct Welcome: View {
     var body: some View {
-        VStack(spacing: 28) {
+        VStack(spacing: 22) {
             ZStack {
-                Circle().fill(Theme.hero).frame(width: 210, height: 210)
-                Circle().stroke(.white.opacity(0.3), lineWidth: 14).frame(width: 150, height: 150)
+                Circle().fill(Theme.hero).frame(width: 170, height: 170)
+                Circle().stroke(.white.opacity(0.3), lineWidth: 12).frame(width: 120, height: 120)
                 Circle()
                     .trim(from: 0, to: 0.72)
-                    .stroke(.white, style: StrokeStyle(lineWidth: 14, lineCap: .round))
+                    .stroke(.white, style: StrokeStyle(lineWidth: 12, lineCap: .round))
                     .rotationEffect(.degrees(-90))
-                    .frame(width: 150, height: 150)
-                Image(systemName: "dumbbell.fill").font(.system(size: 46, weight: .bold)).foregroundStyle(.white)
+                    .frame(width: 120, height: 120)
+                Image(systemName: "dumbbell.fill").font(.system(size: 38, weight: .bold)).foregroundStyle(.white)
             }
-            .padding(.top, 30)
+            .padding(.top, 16)
             VStack(spacing: 10) {
                 Text("رشاقة").font(.system(size: 46, weight: .heavy))
                 Text("جدولك الغذائي، حاسبة سعراتك، وتمارينك مع فيديو لكل تمرين. كلها بمكان واحد.")
@@ -320,7 +320,7 @@ private struct ResultStep: View {
             .padding(.vertical, 28)
             .background(Theme.hero, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
 
-            TargetsView(targets: t, profile: p).card()
+            TargetsView(targets: t, profile: p, showHeadline: false).card()
         }
     }
 }
