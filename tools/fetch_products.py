@@ -60,7 +60,7 @@ BRANDS = [
 BRAND_AR = {
     "kdd": "كي دي دي كيدي الكويتية الدنماركية",
     "kuwait danish": "كي دي دي كيدي الكويتية الدنماركية",
-    "almarai": "المراعي", "al marai": "المراعي",
+    "almarai": "المراعي", "al marai": "المراعي", "marai": "المراعي",
     "nadec": "نادك", "al safi": "الصافي", "alsafi": "الصافي", "baladna": "بلدنا",
     "al rawabi": "الروابي", "rawabi": "الروابي", "lacnor": "لاكنور", "al ain": "العين",
     "marmum": "مرموم", "puck": "بوك", "kiri": "كيري", "president": "بريزيدون",
@@ -260,7 +260,7 @@ def new_format(p):
             continue
         if str(st.get("preparation") or "as_sold") != "as_sold":
             continue
-        per = str(st.get("per") or "100g").lower()
+        per = str(st.get("per") or "").lower()
         if per in ("100g", "100ml", "100 g", "100 ml"):
             factor = 1.0
         elif per == "serving" and (num(st.get("per_quantity")) or 0) > 0:
@@ -268,6 +268,10 @@ def new_format(p):
         else:
             continue
         nutrients = st.get("nutrients") or {}
+
+        # values from the label or the maker only, not estimates from the ingredients
+        nutrients = {k: v for k, v in nutrients.items()
+                     if not (isinstance(v, dict) and (v.get("source") or st.get("source")) == "estimate")}
 
         def grams(key):
             n = nutrients.get(key)

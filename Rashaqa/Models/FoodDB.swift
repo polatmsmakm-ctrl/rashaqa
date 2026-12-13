@@ -76,8 +76,8 @@ final class FoodDB {
         var scored: [(Food, Int)] = []
         for f in pool {
             let name = norm(f.name)
-            let hay = [name, norm(f.en), norm(f.syn ?? ""), norm(f.brand ?? "")].joined(separator: " ")
-            guard tokens.allSatisfy({ hay.contains($0) }) else { continue }
+            let hay = " " + [name, norm(f.en), norm(f.syn ?? ""), norm(f.brand ?? "")].joined(separator: " ") + " "
+            guard matchesAll(hay, tokens) else { continue }
             var score = 0
             if name == q { score += 100 } else if name.hasPrefix(q) { score += 50 } else if name.contains(q) { score += 25 }
             if let first = tokens.first, name.hasPrefix(first) { score += 10 }
@@ -94,6 +94,23 @@ extension FoodDB {
     /// Category id of the packaged products (Resources/products.json).
     static let market = "market"
 
+    /// `hay` starts and ends with a space. Short tokens ("كي", "دي") must be whole words, so
+    /// "كي دي دي" doesn't find "ديك رومي"; the last one may still be the start of a word being typed.
+    static func matchesAll(_ hay: String, _ tokens: [String]) -> Bool {
+        for (i, t) in tokens.enumerated() {
+            let found: Bool
+            if t.count > 2 {
+                found = hay.contains(t)
+            } else if i == tokens.count - 1 {
+                found = hay.contains(" " + t) || hay.contains(" ال" + t)
+            } else {
+                found = hay.contains(" " + t + " ") || hay.contains(" ال" + t + " ")
+            }
+            if !found { return false }
+        }
+        return true
+    }
+
     static func tokens(_ normalizedQuery: String) -> [String] {
         normalizedQuery.split(separator: " ").map { t in
             var s = String(t)
@@ -104,7 +121,7 @@ extension FoodDB {
 }
 
 /// The packaged products with their search keys, built once off the main thread.
-final class ProductIndex {
+final class ProductIndex: @unchecked Sendable {   // never changes after init
     let items: [Food]
     private let keys: [String]
     private let names: [String]
@@ -121,7 +138,9 @@ final class ProductIndex {
         for f in items {
             let n = FoodDB.norm(f.name)
             names.append(n)
-            keys.append([n, FoodDB.norm(f.en), FoodDB.norm(f.syn ?? ""), FoodDB.norm(f.brand ?? "")].joined(separator: " "))
+            // padded with spaces so whole words can be found with " word "
+            let all = [n, FoodDB.norm(f.en), FoodDB.norm(f.syn ?? ""), FoodDB.norm(f.brand ?? "")]
+            keys.append(" " + all.joined(separator: " ") + " ")
             byId[f.id] = f
         }
         self.keys = keys
@@ -143,11 +162,14 @@ final class ProductIndex {
         var hits: [(index: Int, score: Int)] = []
         for i in keys.indices {
             let key = keys[i]
-            guard tokens.allSatisfy({ key.contains($0) }) else { continue }
+            guard FoodDB.matchesAll(key, tokens) else { continue }
             let name = names[i]
             var score = 0
             if name == q { score += 100 } else if name.hasPrefix(q) { score += 50 } else if name.contains(q) { score += 25 }
             if let first = tokens.first, name.hasPrefix(first) { score += 10 }
+            if key.contains(" " + q + " ") { score += 20 }
+            // whole words count more than parts of words ("كي دي دي" is KDD, not "كيك زبادي")
+            for t in tokens where key.contains(" " + t + " ") || key.contains(" ال" + t + " ") { score += 5 }
             hits.append((i, score))
         }
         hits.sort { a, b in a.score != b.score ? a.score > b.score : a.index < b.index }

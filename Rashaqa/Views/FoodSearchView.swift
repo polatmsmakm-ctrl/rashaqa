@@ -43,12 +43,6 @@ struct FoodSearchView: View {
     var body: some View {
         NavigationStack {
             List {
-                Section {
-                    CategoryChips(selected: $category)
-                }
-                .listRowInsets(EdgeInsets())
-                .listRowBackground(Color.clear)
-
                 if query.isEmpty && category == nil {
                     shortcuts
                     homeSections
@@ -57,6 +51,11 @@ struct FoodSearchView: View {
                 }
             }
             .listStyle(.insetGrouped)
+            .safeAreaInset(edge: .top, spacing: 0) {
+                CategoryChips(selected: $category)
+                    .padding(.top, 4)
+                    .background(Color(.systemGroupedBackground))
+            }
             .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always),
                         prompt: "ابحثي: كبسة، بيض، لاتيه، تمر…")
             .autocorrectionDisabled()
