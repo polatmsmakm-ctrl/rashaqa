@@ -24,6 +24,8 @@ enum AssistantImage {
 
 /// The system camera, for a photo of a nutrition label or a product.
 struct AssistantCameraPicker: UIViewControllerRepresentable {
+    /// The camera, or the photo library (also used when there is no camera).
+    var source: UIImagePickerController.SourceType = .camera
     /// Called with the photo, or nil when she cancels.
     var onFinish: (UIImage?) -> Void
 
@@ -33,7 +35,8 @@ struct AssistantCameraPicker: UIViewControllerRepresentable {
 
     func makeUIViewController(context: Context) -> UIImagePickerController {
         let picker = UIImagePickerController()
-        picker.sourceType = UIImagePickerController.isSourceTypeAvailable(.camera) ? .camera : .photoLibrary
+        let camera = source == .camera && UIImagePickerController.isSourceTypeAvailable(.camera)
+        picker.sourceType = camera ? .camera : .photoLibrary
         picker.delegate = context.coordinator
         return picker
     }

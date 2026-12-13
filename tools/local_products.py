@@ -20,8 +20,8 @@ OUT = ROOT / "Rashaqa" / "Resources" / "products.json"
 # ------------------------------------------------------------------ drinks
 AR = "ء-ي"  # Arabic letters, for word edges
 STRONG = re.compile(
-    r"\b(drink|drinks|beverage|juice|nectar|laban|ayran|kefir|lemonade|iced tea|soft drink|chocolate milk)\b"
-    rf"|(?<![{AR}])(عصير|نكتار|مشروب|شراب|لبن|عيران|كفير|رايب|شاي مثلج|حليب بال\w+|حليب بنكهة)(?![{AR}])", re.I)
+    r"\b(drink|drinks|beverage|juice|nectar|laban|ayran|kefir|lemonade|iced tea|soft drink|chocolate milk|protein milk|lemon juice)\b"
+    rf"|(?<![{AR}])(عصير|نكتار|مشروب|شراب|لبن|عيران|كفير|رايب|شاي مثلج|حليب بال\w+|حليب بنكهة|حليب بروتين|حليب قليل الدسم|حليب كامل الدسم|حليب خالي الدسم)(?![{AR}])", re.I)
 WEAK = re.compile(
     r"\b(milk|water|soda|cola|pepsi|latte|shake|milkshake|smoothie|cappuccino)\b"
     rf"|(?<![{AR}])(حليب|ماء|مياه|كولا|بيبسي|لاتيه|ميلك شيك)(?![{AR}])", re.I)

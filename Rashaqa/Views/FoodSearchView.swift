@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /// What happens to the food picked in the search.
 enum PickMode {
@@ -26,6 +27,9 @@ struct FoodSearchView: View {
     @State private var lookingUp = false
     @State private var notFound: String?
     @State private var customBarcode: String?
+    /// The product's name when Open Food Facts knows the barcode but not its values.
+    @State private var notFoundName: String?
+    @State private var customName: String?
     @State private var didStart = false
     @State private var productHits: [Food] = []
     @State private var searchingProducts = false
@@ -74,7 +78,7 @@ struct FoodSearchView: View {
                 AmountSheet(food: f, mode: mode, onAdded: { added = true })
             }
             .sheet(isPresented: $custom) {
-                CustomFoodView(initialName: query, barcode: customBarcode) { f in
+                CustomFoodView(initialName: customName ?? query, barcode: customBarcode) { f in
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { picked = f }
                 }
             }
@@ -91,14 +95,15 @@ struct FoodSearchView: View {
                         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 18))
                 }
             }
-            .alert("ما لقينا هذا المنتج", isPresented: Binding(get: { notFound != nil }, set: { if !$0 { notFound = nil } })) {
-                Button("إضافته يدوياً") {
+            .alert(notFoundTitle, isPresented: Binding(get: { notFound != nil }, set: { if !$0 { notFound = nil } })) {
+                Button("إضافته من صورة الملصق") {
                     customBarcode = notFound
+                    customName = notFoundName
                     custom = true
                 }
                 Button("إلغاء", role: .cancel) {}
             } message: {
-                Text("الباركود غير موجود في قاعدة المنتجات. تقدرين تضيفينه بالقيم المكتوبة على الملصق، ويبقى محفوظ عندك.")
+                Text(notFoundMessage)
             }
             .onAppear {
                 guard !didStart else { return }
@@ -145,6 +150,7 @@ struct FoodSearchView: View {
                 ShortcutButton(title: "سوبرماركت", icon: "cart.fill") { category = FoodDB.market }
                 ShortcutButton(title: "أكلة جديدة", icon: "square.and.pencil") {
                     customBarcode = nil
+                    customName = nil
                     custom = true
                 }
             }
@@ -188,6 +194,7 @@ struct FoodSearchView: View {
                 }
                 Button {
                     customBarcode = nil
+                    customName = nil
                     custom = true
                 } label: {
                     Label("إضافة «" + query + "» كأكلة جديدة", systemImage: "square.and.pencil")
@@ -245,24 +252,51 @@ struct FoodSearchView: View {
     }
 
     private func lookup(_ code: String) {
+        // a product she added herself with this barcode comes first
+        if let mine = Self.customProduct(code, in: store.d.customFoods) {
+            picked = mine
+            return
+        }
         lookingUp = true
         Task {
             let found = await findProduct(code)
             await MainActor.run {
                 lookingUp = false
-                if let found {
-                    picked = found
+                if let food = found.food {
+                    picked = food
                 } else {
+                    notFoundName = found.name
                     notFound = code
                 }
             }
         }
     }
 
-    /// The bundled supermarket list first (works offline), then Open Food Facts.
-    private func findProduct(_ code: String) async -> Food? {
-        if let local = await ProductDB.shared.product(barcode: code) { return local }
-        return try? await OFF.product(barcode: code)
+    private var notFoundTitle: String {
+        notFoundName == nil ? "ما لقينا هذا المنتج" : "المنتج ما عليه قيم غذائية"
+    }
+
+    private var notFoundMessage: String {
+        var s = notFoundName.map { "لقينا «" + $0 + "» بس بدون قيم غذائية. " } ?? "الباركود مو موجود في قاعدة المنتجات. "
+        s += "صوري جدول القيم الغذائية ويعبيها لك المساعد، أو اكتبيها بنفسك. وبعدها كل ما تمسحين الباركود يطلع لك على طول."
+        return s
+    }
+
+    /// A food she saved with this barcode, whatever leading zeros the scanner added.
+    static func customProduct(_ code: String, in foods: [Food]) -> Food? {
+        let digits = String(code.filter { $0.isNumber }.drop(while: { $0 == "0" }))
+        guard !digits.isEmpty else { return nil }
+        return foods.first { f in
+            f.id.hasPrefix("off-") && String(f.id.dropFirst(4).drop(while: { $0 == "0" })) == digits
+        }
+    }
+
+    /// The bundled supermarket list first (works offline), then Open Food Facts. When Open
+    /// Food Facts knows the product but has no values, its name comes back alone.
+    private func findProduct(_ code: String) async -> (food: Food?, name: String?) {
+        if let local = await ProductDB.shared.product(barcode: code) { return (local, nil) }
+        guard let p = try? await OFF.raw(barcode: code) else { return (nil, nil) }
+        return (OFF.food(from: p, code: code.filter { $0.isNumber }), OFF.displayName(p))
     }
 }
 
@@ -590,10 +624,35 @@ struct CustomFoodView: View {
     @State private var p = 0.0
     @State private var c = 0.0
     @State private var f = 0.0
+    @State private var choosingPhoto = false
+    @State private var photoSource: UIImagePickerController.SourceType = .camera
+    @State private var reading = false
+    @State private var readNote: String?
+    @State private var readFailed = false
 
     var body: some View {
         NavigationStack {
             Form {
+                Section {
+                    Menu {
+                        Button { choosePhoto(.camera) } label: { Label("تصوير الملصق", systemImage: "camera") }
+                        Button { choosePhoto(.photoLibrary) } label: { Label("اختيار صورة", systemImage: "photo") }
+                    } label: {
+                        HStack {
+                            Label(reading ? "أقرأ الملصق…" : "اقرئي القيم من صورة الملصق", systemImage: "text.viewfinder")
+                            Spacer()
+                            if reading { ProgressView() }
+                        }
+                    }
+                    .disabled(reading)
+                    if let readNote {
+                        Text(readNote)
+                            .font(.footnote)
+                            .foregroundStyle(readFailed ? Color.red : Color.secondary)
+                    }
+                } footer: {
+                    Text("صوري جدول القيم الغذائية، ويعبي المساعد القيم لكل 100 غ أو 100 مل. راجعيها قبل الحفظ.")
+                }
                 Section("الاسم") {
                     TextField("مثال: سلطة الجرجير من المطعم", text: $name)
                     Toggle("مشروب (بالمل)", isOn: $liquid)
@@ -627,7 +686,7 @@ struct CustomFoodView: View {
                 ToolbarItem(placement: .cancellationAction) { Button("إلغاء") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("حفظ", action: save)
-                        .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty || kcal <= 0 || (perServing && serving <= 0))
+                        .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty || kcal < 0 || (perServing && serving <= 0))
                 }
                 ToolbarItemGroup(placement: .keyboard) {
                     Spacer()
@@ -635,6 +694,52 @@ struct CustomFoodView: View {
                 }
             }
             .onAppear { if name.isEmpty { name = initialName } }
+            .sheet(isPresented: $choosingPhoto) {
+                AssistantCameraPicker(source: photoSource) { image in
+                    choosingPhoto = false
+                    if let image { readLabel(image) }
+                }
+                .ignoresSafeArea()
+            }
+        }
+    }
+
+    private func choosePhoto(_ source: UIImagePickerController.SourceType) {
+        guard LabelReader.hasKey else {
+            readFailed = true
+            readNote = "قراءة الملصق تحتاج مفتاح Gemini: افتحي المساعد ✨ ثم رمز الترس وضيفي المفتاح. أو اكتبي القيم بنفسك."
+            return
+        }
+        photoSource = source
+        choosingPhoto = true
+    }
+
+    private func readLabel(_ image: UIImage) {
+        reading = true
+        readNote = nil
+        readFailed = false
+        Task {
+            do {
+                let v = try await LabelReader.read(image)
+                await MainActor.run {
+                    if name.trimmingCharacters(in: .whitespaces).isEmpty, !v.name.isEmpty { name = v.name }
+                    liquid = v.liquid
+                    perServing = false
+                    kcal = v.kcal
+                    p = v.p
+                    c = v.c
+                    f = v.f
+                    reading = false
+                    readFailed = false
+                    readNote = "عبّيت القيم من الملصق (لكل 100 " + (v.liquid ? "مل" : "غ") + "). راجعيها واضغطي حفظ."
+                }
+            } catch {
+                await MainActor.run {
+                    reading = false
+                    readFailed = true
+                    readNote = LabelReader.message(for: error)
+                }
+            }
         }
     }
 

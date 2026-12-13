@@ -126,6 +126,7 @@ enum OFF {
         guard let n = p.nutriments else { return nil }
         var kcal = n.kcal?.v
         if kcal == nil, let kj = n.kj?.v { kcal = kj / 4.184 }
+        if kcal == nil, let pp = n.p?.v, let cc = n.c?.v, let ff = n.f?.v { kcal = pp * 4 + cc * 4 + ff * 9 }
         guard let k = kcal, k >= 0, k < 1000 else { return nil }
         let names = [p.product_name_ar, p.product_name].compactMap { $0?.trimmingCharacters(in: .whitespacesAndNewlines) }
         guard let name = names.first(where: { !$0.isEmpty }) else { return nil }
@@ -199,14 +200,28 @@ enum OFF {
     }
 
     static func product(barcode: String) async throws -> Food? {
+        guard let p = try await raw(barcode: barcode) else { return nil }
+        return food(from: p, code: barcode.filter { $0.isNumber })
+    }
+
+    /// The product as Open Food Facts has it, even without nutrition values.
+    static func raw(barcode: String) async throws -> Product? {
         let clean = barcode.filter { $0.isNumber }
         guard !clean.isEmpty,
               let url = URL(string: "https://world.openfoodfacts.org/api/v2/product/\(clean).json?fields=\(fields)")
         else { return nil }
         struct Reply: Decodable { let product: Product? }
         let (data, _) = try await session.data(from: url)
-        guard let p = try JSONDecoder().decode(Reply.self, from: data).product else { return nil }
-        return food(from: p, code: clean)
+        return try JSONDecoder().decode(Reply.self, from: data).product
+    }
+
+    /// "عصير ليمون · Yamama": the product's name with its brand, when it has a name.
+    static func displayName(_ p: Product) -> String? {
+        let names = [p.product_name_ar, p.product_name].compactMap { $0?.trimmingCharacters(in: .whitespacesAndNewlines) }
+        guard let name = names.first(where: { !$0.isEmpty }) else { return nil }
+        let brand = (p.brands ?? "").split(separator: ",").first.map { $0.trimmingCharacters(in: .whitespaces) } ?? ""
+        if brand.isEmpty || name.localizedCaseInsensitiveContains(brand) { return name }
+        return name + " · " + brand
     }
 
     static func search(_ query: String) async throws -> [Food] {
