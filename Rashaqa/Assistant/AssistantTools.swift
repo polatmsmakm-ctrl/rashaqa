@@ -1110,16 +1110,16 @@ enum AssistantToolSpec {
         case "log_food", "log_plan_meal": return "أسجّل…"
         case "add_custom_food": return "أضيف الأكلة…"
         case "delete_log_entry": return "أحذف…"
-        case "get_day_summary": return "أراجع يومكِ…"
-        case "get_meal_plan": return "أراجع جدولكِ…"
+        case "get_day_summary": return gw("أراجع يومكِ…", "أراجع يومك…")
+        case "get_meal_plan": return gw("أراجع جدولكِ…", "أراجع جدولك…")
         case "update_meal_plan_item", "switch_plan": return "أعدّل الجدول…"
         case "shopping_list": return "أُعدّ قائمة المشتريات…"
-        case "get_workout_schedule", "get_workout": return "أراجع تمارينكِ…"
+        case "get_workout_schedule", "get_workout": return gw("أراجع تمارينكِ…", "أراجع تمارينك…")
         case "set_workout_day", "set_training_place": return "أعدّل التمارين…"
         case "log_weight": return "أسجّل الوزن…"
         case "set_water", "add_water": return "أسجّل الماء…"
         case "add_measurement": return "أسجّل القياسات…"
-        case "get_progress": return "أراجع تقدّمكِ…"
+        case "get_progress": return gw("أراجع تقدّمكِ…", "أراجع تقدّمك…")
         default: return "أفكر…"
         }
     }

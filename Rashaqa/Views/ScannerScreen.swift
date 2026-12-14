@@ -26,7 +26,7 @@ struct ScannerScreen: View {
                     .stroke(.white, lineWidth: 3)
                     .frame(width: 280, height: 170)
                 Spacer()
-                Text("وجّهي الكاميرا إلى باركود المنتج")
+                Text(gw("وجّهي الكاميرا إلى باركود المنتج", "وجّه الكاميرا إلى باركود المنتج"))
                     .font(.headline)
                     .foregroundStyle(.white)
                     .padding(.horizontal, 20)
@@ -62,7 +62,7 @@ final class ScannerController: UIViewController, AVCaptureMetadataOutputObjectsD
         view.backgroundColor = .black
         AVCaptureDevice.requestAccess(for: .video) { [weak self] ok in
             DispatchQueue.main.async {
-                if ok { self?.setUp() } else { self?.showMessage("اسمحي لرشاقة باستخدام الكاميرا من الإعدادات ← رشاقة ← الكاميرا.") }
+                if ok { self?.setUp() } else { self?.showMessage(gw("اسمحي لرشاقة باستخدام الكاميرا من الإعدادات ← رشاقة ← الكاميرا.", "اسمح لرشاقة باستخدام الكاميرا من الإعدادات ← رشاقة ← الكاميرا.")) }
             }
         }
     }

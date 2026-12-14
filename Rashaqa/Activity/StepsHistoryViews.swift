@@ -139,7 +139,7 @@ private struct StepsWeekSummary: View {
             }
             HStack(spacing: 8) {
                 StepsSummaryStat(title: "أفضل يوم", value: bestValue, note: bestName)
-                StepsSummaryStat(title: "بلغتِ الهدف", value: String(reached), note: "من 7 أيام")
+                StepsSummaryStat(title: gw("بلغتِ الهدف", "بلغت الهدف"), value: String(reached), note: "من 7 أيام")
             }
         }
     }

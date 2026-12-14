@@ -17,7 +17,7 @@ struct StretchRoutineView: View {
                 }
                 if !items.isEmpty {
                     Button { running = true } label: {
-                        Label("ابدئي الإطالة", systemImage: "play.fill")
+                        Label(gw("ابدئي الإطالة", "ابدأ الإطالة"), systemImage: "play.fill")
                     }
                     .buttonStyle(FilledButton(color: Theme.upper))
                     .padding(.top, 4)
@@ -84,7 +84,7 @@ private struct StretchRoutineHeader: View {
                 .foregroundStyle(.secondary)
             if !stretches.isEmpty {
                 Button(action: onStart) {
-                    Label("ابدئي", systemImage: "play.fill")
+                    Label(gw("ابدئي", "ابدأ"), systemImage: "play.fill")
                 }
                 .buttonStyle(SoftButton(color: Theme.upper))
             }

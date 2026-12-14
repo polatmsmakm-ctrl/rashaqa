@@ -177,7 +177,7 @@ private struct DaySummary: View {
                 .frame(width: 92, height: 92)
                 VStack(alignment: .leading, spacing: 6) {
                     Text("الهدف " + Fmt.n(target) + " سعرة").font(.subheadline.weight(.semibold))
-                    Text(left >= 0 ? "تبقّى لكِ " + Fmt.n(left) + " سعرة" : "زدتِ " + Fmt.n(-left) + " سعرة عن هدفكِ")
+                    Text(left >= 0 ? gw("تبقّى لكِ ", "تبقّى لك ") + Fmt.n(left) + " سعرة" : gw("زدتِ ", "زدت ") + Fmt.n(-left) + gw(" سعرة عن هدفكِ", " سعرة عن هدفك"))
                         .font(.subheadline)
                         .foregroundStyle(left >= 0 ? Theme.good : Theme.carbs)
                 }

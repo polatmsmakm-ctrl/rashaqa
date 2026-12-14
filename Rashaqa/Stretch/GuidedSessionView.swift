@@ -403,7 +403,7 @@ private struct GuidedNow: View {
             }
             if YouTube.id(step.video) != nil {
                 Button(action: onVideo) {
-                    Label("شاهدي الفيديو", systemImage: "play.rectangle.fill")
+                    Label(gw("شاهدي الفيديو", "شاهد الفيديو"), systemImage: "play.rectangle.fill")
                 }
                 .buttonStyle(SoftButton(color: Theme.youtube))
             }
@@ -422,8 +422,8 @@ private struct GuidedNow: View {
         if paused { return "متوقف مؤقتًا" }
         switch phase {
         case .rest: return "راحة"
-        case .prep: return "استعدّي"
-        case .work: return step.isTimed ? workLabel : "بإيقاعك، ثم اضغطي «تم»"
+        case .prep: return gw("استعدّي", "استعدّ")
+        case .work: return step.isTimed ? workLabel : gw("بإيقاعك، ثم اضغطي «تم»", "بإيقاعك، ثم اضغط «تم»")
         case .done: return ""
         }
     }
@@ -495,7 +495,7 @@ private struct GuidedDone: View {
             Image(systemName: "checkmark.seal.fill")
                 .font(.system(size: 72))
                 .foregroundStyle(Theme.good)
-            Text("أحسنتِ، انتهيتِ! 👏")
+            Text(gw("أحسنتِ، انتهيتِ! 👏", "أحسنت، انتهيت! 👏"))
                 .font(.title.bold())
             ForEach(Array(summary.enumerated()), id: \.offset) { _, line in
                 Text(line)

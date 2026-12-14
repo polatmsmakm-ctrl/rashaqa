@@ -127,7 +127,7 @@ private struct PilatesIntroCard: View {
                 .foregroundStyle(PilatesStyle.color)
             Text("البيلاتيس اختياري: يقوّي البطن والأرداف ويحسّن القوام والتحكم، ويناسب أيام الراحة أو يومًا خفيفًا. لا يُغني عن أيام القوة الأربعة، فهي الأساس لبناء الأرداف.")
                 .font(.subheadline)
-            Text("ركّزي على التنفس والتحكم لا على السرعة، وأبقي أسفل ظهرك آمنًا، وتوقفي عند أي ألم.")
+            Text(gw("ركّزي على التنفس والتحكم لا على السرعة، وأبقي أسفل ظهرك آمنًا، وتوقفي عند أي ألم.", "ركّز على التنفس والتحكم لا على السرعة، وأبقِ أسفل ظهرك آمنًا، وتوقف عند أي ألم."))
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
@@ -310,7 +310,7 @@ struct PilatesRoutineView: View {
                 }
                 if !items.isEmpty {
                     Button { running = true } label: {
-                        Label("ابدئي البيلاتيس", systemImage: "play.fill")
+                        Label(gw("ابدئي البيلاتيس", "ابدأ البيلاتيس"), systemImage: "play.fill")
                     }
                     .buttonStyle(FilledButton(color: PilatesStyle.color))
                     .padding(.top, 4)
@@ -353,12 +353,12 @@ private struct PilatesRoutineHeader: View {
                 }
                 Spacer(minLength: 0)
             }
-            Text("في الوضع الموجَّه: التمارين المؤقتة يُعدّ وقتها تلقائيًا، وتمارين التكرارات تؤدّينها بإيقاعك ثم تضغطين «تم»، مع راحة قصيرة بين التمارين.")
+            Text(gw("في الوضع الموجَّه: التمارين المؤقتة يُعدّ وقتها تلقائيًا، وتمارين التكرارات تؤدّينها بإيقاعك ثم تضغطين «تم»، مع راحة قصيرة بين التمارين.", "في الوضع الموجَّه: التمارين المؤقتة يُعدّ وقتها تلقائيًا، وتمارين التكرارات تؤدّيها بإيقاعك ثم تضغط «تم»، مع راحة قصيرة بين التمارين."))
                 .font(.caption)
                 .foregroundStyle(.secondary)
             if !exercises.isEmpty {
                 Button(action: onStart) {
-                    Label("ابدئي", systemImage: "play.fill")
+                    Label(gw("ابدئي", "ابدأ"), systemImage: "play.fill")
                 }
                 .buttonStyle(SoftButton(color: PilatesStyle.color))
             }
@@ -397,17 +397,17 @@ struct PilatesSessionView: View {
 
     var body: some View {
         GuidedSessionView(title: title, steps: PilatesLibrary.steps(exercises), color: PilatesStyle.color,
-                          workLabel: "استمري وتنفسي", summary: summary,
+                          workLabel: gw("استمري وتنفسي", "استمر وتنفس"), summary: summary,
                           prepSeconds: PilatesLibrary.prepSeconds)
     }
 
     private var summary: [String] {
         var lines: [String] = []
         if !exercises.isEmpty {
-            lines.append("أنهيتِ " + PilatesLibrary.countText(exercises.count) + " في نحو "
+            lines.append(gw("أنهيتِ ", "أنهيت ") + PilatesLibrary.countText(exercises.count) + " في نحو "
                          + StretchLibrary.minutesText(PilatesLibrary.minutes(exercises)) + ".")
         }
-        lines.append("اشربي ماءً، ولا تنسي أن تمارين القوة هي الأساس.")
+        lines.append(gw("اشربي ماءً، ولا تنسي أن تمارين القوة هي الأساس.", "اشرب ماءً، ولا تنسَ أن تمارين القوة هي الأساس."))
         return lines
     }
 }

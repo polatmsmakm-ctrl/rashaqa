@@ -180,7 +180,7 @@ struct AssistantView: View {
             }
             HStack(alignment: .bottom, spacing: 8) {
                 photoMenu
-                TextField("اكتبي رسالتكِ…", text: $input, axis: .vertical)
+                TextField(gw("اكتبي رسالتكِ…", "اكتب رسالتك…"), text: $input, axis: .vertical)
                     .lineLimit(1...5)
                     .padding(.horizontal, 14)
                     .padding(.vertical, 10)
@@ -283,9 +283,9 @@ struct AssistantWelcome: View {
                 .frame(width: 70, height: 70)
                 .background(Theme.soft, in: Circle())
                 .padding(.top, 12)
-            Text("مرحبًا! أنا مساعدتكِ في رشاقة")
+            Text(gw("مرحبًا! أنا مساعدتكِ في رشاقة", "مرحبًا! أنا مساعدتك في رشاقة"))
                 .font(.title3.bold())
-            Text("أسجّل طعامكِ، وأبحث لكِ عن منتجات السوبرماركت، وأرتّب جدولكِ وقائمة مشترياتكِ، وأخبركِ بتمرين اليوم.")
+            Text(gw("أسجّل طعامكِ، وأبحث لكِ عن منتجات السوبرماركت، وأرتّب جدولكِ وقائمة مشترياتكِ، وأخبركِ بتمرين اليوم.", "أسجّل طعامك، وأبحث لك عن منتجات السوبرماركت، وأرتّب جدولك وقائمة مشترياتك، وأخبرك بتمرين اليوم."))
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
@@ -319,10 +319,10 @@ struct AssistantSetupCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Label("فعّلي المساعدة", systemImage: "key.fill")
+            Label(gw("فعّلي المساعدة", "فعّل المساعدة"), systemImage: "key.fill")
                 .font(.headline)
                 .foregroundStyle(Theme.primary)
-            Text("تعمل المساعدة بـ Google Gemini، وتحتاجين إلى مفتاح مجاني يستغرق دقيقة واحدة.")
+            Text(gw("تعمل المساعدة بـ Google Gemini، وتحتاجين إلى مفتاح مجاني يستغرق دقيقة واحدة.", "تعمل المساعدة بـ Google Gemini، وتحتاج إلى مفتاح مجاني يستغرق دقيقة واحدة."))
                 .font(.subheadline)
             Button(action: openSettings) {
                 Text("إضافة المفتاح")

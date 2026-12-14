@@ -75,7 +75,7 @@ private struct HeroCard: View {
 
                 VStack(alignment: .leading, spacing: 12) {
                     HeroStat(title: "هدف اليوم", value: Fmt.n(target) + " سعرة")
-                    HeroStat(title: "أكلتِ", value: Fmt.n(eaten.kcal) + " سعرة")
+                    HeroStat(title: gw("أكلتِ", "أكلت"), value: Fmt.n(eaten.kcal) + " سعرة")
                     HeroStat(title: "تمرين اليوم", value: store.workout(on: Date())?.title ?? "راحة")
                 }
                 Spacer(minLength: 0)
@@ -248,7 +248,7 @@ private struct NextMealCard: View {
 
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Label("وجبتكِ التالية", systemImage: "fork.knife")
+                Label(gw("وجبتكِ التالية", "وجبتك التالية"), systemImage: "fork.knife")
                     .font(.headline)
                     .foregroundStyle(Theme.primary)
                 Spacer()
@@ -278,7 +278,7 @@ private struct NextMealCard: View {
                     store.logPlanMeal(m, day: day)
                     UINotificationFeedbackGenerator().notificationOccurred(.success)
                 } label: {
-                    Label("أكلتها، سجّليها", systemImage: "checkmark.circle.fill")
+                    Label(gw("أكلتها، سجّليها", "أكلتها، سجّلها"), systemImage: "checkmark.circle.fill")
                 }
                 .buttonStyle(FilledButton())
             } else if meals.isEmpty {
@@ -286,7 +286,7 @@ private struct NextMealCard: View {
             } else {
                 HStack(spacing: 10) {
                     Image(systemName: "checkmark.seal.fill").foregroundStyle(Theme.good).font(.title2)
-                    Text("سجّلتِ كل وجبات اليوم. أحسنتِ!").font(.subheadline.weight(.semibold))
+                    Text(gw("سجّلتِ كل وجبات اليوم. أحسنتِ!", "سجّلت كل وجبات اليوم. أحسنت!")).font(.subheadline.weight(.semibold))
                 }
             }
         }

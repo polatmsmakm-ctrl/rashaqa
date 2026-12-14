@@ -12,7 +12,7 @@ struct ProgressPhotosSection: View {
                 ProgressLatestSet(day: day)
                     .id("photos")
             } else {
-                Text("صوّري نفسكِ من الأمام ومن الجانب ومن الخلف كل أسبوعين. تُظهر الصور تغيّر شكل الأرداف والخصر بوضوح أكبر من الميزان.")
+                Text(gw("صوّري نفسكِ من الأمام ومن الجانب ومن الخلف كل أسبوعين. تُظهر الصور تغيّر شكل الأرداف والخصر بوضوح أكبر من الميزان.", "صوّر نفسك من الأمام ومن الجانب ومن الخلف كل أسبوعين. تُظهر الصور تغيّر شكل الأرداف والخصر بوضوح أكبر من الميزان."))
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .padding(.vertical, 4)
@@ -36,13 +36,13 @@ struct ProgressPhotosSection: View {
                 NavigationLink {
                     ProgressPhotoCompare()
                 } label: {
-                    Label("قارني قبل وبعد", systemImage: "rectangle.split.2x1")
+                    Label(gw("قارني قبل وبعد", "قارن قبل وبعد"), systemImage: "rectangle.split.2x1")
                 }
             }
         } header: {
             Text("صور التقدم")
         } footer: {
-            Text("تُحفظ الصور على جهازكِ فقط، ولا تُرسَل إلى أي مكان.")
+            Text(gw("تُحفظ الصور على جهازكِ فقط، ولا تُرسَل إلى أي مكان.", "تُحفظ الصور على جهازك فقط، ولا تُرسَل إلى أي مكان."))
         }
     }
 }

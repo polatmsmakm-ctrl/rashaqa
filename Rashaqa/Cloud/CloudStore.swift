@@ -186,7 +186,7 @@ enum CloudStore {
         do {
             url = try documentURL(uid: "connection-test", projectId: projectId)
         } catch {
-            return CloudCheck(ok: false, text: "اكتبي رقم المشروع (projectId).")
+            return CloudCheck(ok: false, text: gw("اكتبي رقم المشروع (projectId).", "اكتب رقم المشروع (projectId)."))
         }
         var req = URLRequest(url: url)
         req.httpMethod = "GET"
@@ -195,10 +195,10 @@ enum CloudStore {
             let g = CloudHTTP.parseError(data, status: status)
             let m = g.message.lowercased()
             if (200..<300).contains(status) || (status == 404 && m.contains("document") && m.contains("not found")) {
-                return CloudCheck(ok: false, text: "قاعدة البيانات تعمل، لكن القواعد مفتوحة للجميع! ضعي قواعد تسمح لكل مستخدمة بقراءة ملفها فقط.")
+                return CloudCheck(ok: false, text: gw("قاعدة البيانات تعمل، لكن القواعد مفتوحة للجميع! ضعي قواعد تسمح لكل مستخدمة بقراءة ملفها فقط.", "قاعدة البيانات تعمل، لكن القواعد مفتوحة للجميع! ضع قواعد تسمح لكل مستخدمة بقراءة ملفها فقط."))
             }
             if m.contains("insufficient permissions") {
-                return CloudCheck(ok: true, text: "قاعدة البيانات تعمل ومحمية: من لم يسجّل الدخول لا يستطيع القراءة. تأكدي أن القواعد تسمح لكل مستخدمة بملفها users/{uid} فقط.")
+                return CloudCheck(ok: true, text: gw("قاعدة البيانات تعمل ومحمية: من لم يسجّل الدخول لا يستطيع القراءة. تأكدي أن القواعد تسمح لكل مستخدمة بملفها users/{uid} فقط.", "قاعدة البيانات تعمل ومحمية: من لم يسجّل الدخول لا يستطيع القراءة. تأكد أن القواعد تسمح لكل مستخدمة بملفها users/{uid} فقط."))
             }
             return CloudCheck(ok: false, text: CloudError.firestore(g).message
                               + (g.message.isEmpty ? "" : "\n" + g.message))
@@ -220,7 +220,7 @@ enum CloudDiagnostics {
     static func run(apiKey: String, projectId: String) async -> [CloudCheck] {
         var out: [CloudCheck] = []
         if apiKey.isEmpty {
-            out.append(CloudCheck(ok: false, text: "اكتبي مفتاح API (apiKey)."))
+            out.append(CloudCheck(ok: false, text: gw("اكتبي مفتاح API (apiKey).", "اكتب مفتاح API (apiKey).")))
         } else {
             do {
                 _ = try await FirebaseAuth.signIn(email: "connection-test@example.com",

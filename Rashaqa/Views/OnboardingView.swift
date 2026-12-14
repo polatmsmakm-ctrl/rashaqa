@@ -55,7 +55,7 @@ struct OnboardingView: View {
             .onAppear { Gender.isMale = p.sex == .male }
 
             Button(action: next) {
-                Text(step == 0 ? "هيا نبدأ" : (step == last ? "ابدئي رحلتك" : "التالي"))
+                Text(step == 0 ? "هيا نبدأ" : (step == last ? gw("ابدئي رحلتك", "ابدأ رحلتك") : "التالي"))
             }
             .buttonStyle(FilledButton())
             .disabled(step == 2 && !bodyValid)
@@ -120,14 +120,14 @@ private struct Welcome: View {
             .padding(.top, 16)
             VStack(spacing: 10) {
                 Text("رشاقة").font(.system(size: 46, weight: .heavy))
-                Text("جدولكِ الغذائي، وحاسبة سعراتكِ، وتمارينكِ مع فيديو لكل تمرين. كلها في مكان واحد.")
+                Text(gw("جدولكِ الغذائي، وحاسبة سعراتكِ، وتمارينكِ مع فيديو لكل تمرين. كلها في مكان واحد.", "جدولك الغذائي، وحاسبة سعراتك، وتمارينك مع فيديو لكل تمرين. كلها في مكان واحد."))
                     .font(.title3)
                     .multilineTextAlignment(.center)
                     .foregroundStyle(.secondary)
             }
             VStack(alignment: .leading, spacing: 16) {
                 feature("flame.fill", Theme.primary, "حاسبة سعرات", "أكثر من 380 أكلة خليجية وعربية ومن المطاعم، وباركود للمنتجات.")
-                feature("fork.knife", Theme.carbs, "جدول غذائي أسبوعي", "وجبات بكميات محسوبة على هدفكِ، ويمكنكِ تعديلها.")
+                feature("fork.knife", Theme.carbs, "جدول غذائي أسبوعي", gw("وجبات بكميات محسوبة على هدفكِ، ويمكنكِ تعديلها.", "وجبات بكميات محسوبة على هدفك، ويمكنك تعديلها."))
                 feature("dumbbell.fill", Theme.upper, "تمارين علوية وسفلية", "4 أيام في الأسبوع، ولكل تمرين فيديو على يوتيوب.")
             }
             .card(18)
@@ -153,7 +153,7 @@ private struct AboutStep: View {
     @Binding var p: Profile
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
-            StepTitle(title: "دعينا نتعرّف عليكِ", subtitle: "نحسب احتياجكِ من السعرات بناءً على بياناتكِ.")
+            StepTitle(title: gw("دعينا نتعرّف عليكِ", "دعنا نتعرّف عليك"), subtitle: gw("نحسب احتياجكِ من السعرات بناءً على بياناتكِ.", "نحسب احتياجك من السعرات بناءً على بياناتك."))
             VStack(alignment: .leading, spacing: 8) {
                 Text("الاسم").font(.subheadline.weight(.semibold))
                 TextField("اسمك", text: $p.name)
@@ -178,7 +178,7 @@ private struct BodyStep: View {
     @Binding var p: Profile
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
-            StepTitle(title: "طولك ووزنك", subtitle: "اضغطي على الرقم لكتابته، أو استخدمي + و −.")
+            StepTitle(title: "طولك ووزنك", subtitle: gw("اضغطي على الرقم لكتابته، أو استخدمي + و −.", "اضغط على الرقم لكتابته، أو استخدم + و −."))
             ValueRow(title: "الطول", unit: "سم", value: $p.height, step: 1, range: 120...230, digits: 0)
             ValueRow(title: "الوزن الحالي", unit: "كغ", value: $p.weight, step: 0.5, range: 30...300, digits: 1)
             ValueRow(title: "الوزن المستهدف", unit: "كغ", value: $p.goalWeight, step: 0.5, range: 30...300, digits: 1)
@@ -231,7 +231,7 @@ private struct ActivityStep: View {
     @Binding var p: Profile
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            StepTitle(title: "نشاطك اليومي", subtitle: "اختاري الأقرب إلى أسبوعكِ المعتاد مع التمارين الجديدة.")
+            StepTitle(title: "نشاطك اليومي", subtitle: gw("اختاري الأقرب إلى أسبوعكِ المعتاد مع التمارين الجديدة.", "اختر الأقرب إلى أسبوعك المعتاد مع التمارين الجديدة."))
             ForEach(Activity.allCases) { a in
                 OptionCard(title: a.title, detail: a.detail, icon: icon(a), selected: p.activity == a) {
                     p.activity = a
@@ -255,7 +255,7 @@ private struct GoalStep: View {
     @Binding var p: Profile
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            StepTitle(title: "ما هدفكِ؟", subtitle: "نضبط السعرات والبروتين وفق هدفكِ، ويمكنكِ تغييره في أي وقت.")
+            StepTitle(title: gw("ما هدفكِ؟", "ما هدفك؟"), subtitle: gw("نضبط السعرات والبروتين وفق هدفكِ، ويمكنكِ تغييره في أي وقت.", "نضبط السعرات والبروتين وفق هدفك، ويمكنك تغييره في أي وقت."))
             ForEach(Goal.allCases) { g in
                 OptionCard(title: g.title, detail: g.detail, icon: g.icon, selected: p.goal == g) {
                     p.goal = g
@@ -306,7 +306,7 @@ private struct ResultStep: View {
         let t = Nutrition.targets(p)
         VStack(alignment: .leading, spacing: 16) {
             StepTitle(title: "خطتك جاهزة" + (p.name.isEmpty ? "" : " يا " + p.name),
-                      subtitle: "هذا احتياجكِ اليومي. ضُبط جدول الوجبات عليه، ويمكنكِ تعديل كل شيء من «حسابي».")
+                      subtitle: gw("هذا احتياجكِ اليومي. ضُبط جدول الوجبات عليه، ويمكنكِ تعديل كل شيء من «حسابي».", "هذا احتياجك اليومي. ضُبط جدول الوجبات عليه، ويمكنك تعديل كل شيء من «حسابي»."))
             VStack(spacing: 6) {
                 Text(Fmt.n(t.kcal))
                     .font(.system(size: 64, weight: .heavy, design: .rounded))

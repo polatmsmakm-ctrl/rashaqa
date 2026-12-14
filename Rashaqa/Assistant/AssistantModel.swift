@@ -140,14 +140,14 @@ final class AssistantModel: ObservableObject {
               let u = messages[mi].actions[ai].undo else { return }
         store.assistantUndo(u)
         messages[mi].actions[ai].undone = true
-        notes.append("المستخدمة ضغطت «تراجع» عن: " + messages[mi].actions[ai].title)
+        notes.append(gw("المستخدمة ضغطت «تراجع» عن: ", "المستخدم ضغط «تراجع» عن: ") + messages[mi].actions[ai].title)
         UIImpactFeedbackGenerator(style: .light).impactOccurred()
     }
 
     private func start(_ request: PendingRequest, upload: Data?, store: Store) {
         if store.demo {
             messages.append(ChatMessage(role: .assistant,
-                                        text: "هذه نسخة العرض، لذا لا أتصل بالإنترنت هنا. في التطبيق أردّ عليكِ وأنفّذ لكِ ما تريدين."))
+                                        text: gw("هذه نسخة العرض، لذا لا أتصل بالإنترنت هنا. في التطبيق أردّ عليكِ وأنفّذ لكِ ما تريدين.", "هذه نسخة العرض، لذا لا أتصل بالإنترنت هنا. في التطبيق أردّ عليك وأنفّذ لك ما تريد.")))
             return
         }
         guard let key = Keychain.get(Self.keyName), !key.isEmpty else {
@@ -301,7 +301,7 @@ final class AssistantModel: ObservableObject {
             return
         }
 
-        let reason = cancelled ? "أوقفتِ الرد." : (failure ?? GeminiError.badReply).message
+        let reason = cancelled ? gw("أوقفتِ الرد.", "أوقفت الرد.") : (failure ?? GeminiError.badReply).message
         if !actions.isEmpty {
             // Changes were made: keep them in the conversation so the model knows about them.
             if h.last?["role"]?.stringValue != "model" {
@@ -410,12 +410,17 @@ final class AssistantModel: ObservableObject {
         let proteinLeft = max(0, proteinTarget - eaten.p)
 
         messages.append(ChatMessage(role: .user, text: "كم تبقّى لي من السعرات اليوم؟"))
-        let first = """
+        let first = gw("""
         تبقّى لكِ **\(Fmt.n(left)) سعرة** من هدفكِ \(Fmt.n(target)) اليوم.
         - أكلتِ حتى الآن \(Fmt.n(eaten.kcal)) سعرة
         - تبقّى لكِ من البروتين \(Fmt.n(proteinLeft)) غ، اجعلي في عشائكِ دجاجًا أو سمكًا
         - شربتِ \(store.water(today)) مل ماء من \(Fmt.n(waterTarget))
-        """
+        """, """
+        تبقّى لك **\(Fmt.n(left)) سعرة** من هدفك \(Fmt.n(target)) اليوم.
+        - أكلت حتى الآن \(Fmt.n(eaten.kcal)) سعرة
+        - تبقّى لك من البروتين \(Fmt.n(proteinLeft)) غ، اجعل في عشائك دجاجًا أو سمكًا
+        - شربت \(store.water(today)) مل ماء من \(Fmt.n(waterTarget))
+        """)
         messages.append(ChatMessage(role: .assistant, text: first))
 
         guard let milk = store.food("whole-milk") else { return }
@@ -424,7 +429,7 @@ final class AssistantModel: ObservableObject {
         let leftAfter = max(0, target - store.totals(today).kcal)
         let amount = assistantAmountText(milk, 250)
         let title = "تسجيل: \(milk.name) \(amount) · \(Meal.breakfast.title) · \(Fmt.n(entry.kcal)) سعرة"
-        let second = "تم ✓ سجّلتُ لكِ \(milk.name) \(amount) في الفطور.\nتبقّى لكِ الآن **\(Fmt.n(leftAfter)) سعرة**."
+        let second = gw("تم ✓ سجّلتُ لكِ \(milk.name) \(amount) في الفطور.\nتبقّى لكِ الآن **\(Fmt.n(leftAfter)) سعرة**.", "تم ✓ سجّلتُ لك \(milk.name) \(amount) في الفطور.\nتبقّى لك الآن **\(Fmt.n(leftAfter)) سعرة**.")
         messages.append(ChatMessage(role: .assistant, text: second,
                                     actions: [AssistantAction(title: title, undo: .deleteLog(entry.id))]))
     }

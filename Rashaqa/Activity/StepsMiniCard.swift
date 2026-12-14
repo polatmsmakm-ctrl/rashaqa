@@ -76,7 +76,7 @@ private struct StepsMiniContent: View {
 
     private var detail: String {
         switch counter.status {
-        case .denied: return "فعّلي «الحركة واللياقة» لعرض خطواتك"
+        case .denied: return gw("فعّلي «الحركة واللياقة» لعرض خطواتك", "فعّل «الحركة واللياقة» لعرض خطواتك")
         case .unavailable: return "هاتفك لا يدعم عدّ الخطوات"
         case .waiting: return "نقرأ خطواتك من الهاتف…"
         case .ready:

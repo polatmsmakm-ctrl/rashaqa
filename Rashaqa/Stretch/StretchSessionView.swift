@@ -13,17 +13,17 @@ struct StretchSessionView: View {
 
     var body: some View {
         GuidedSessionView(title: title, steps: StretchSessionView.steps(stretches), color: Theme.upper,
-                          workLabel: "اثبتي وتنفسي", summary: summary,
+                          workLabel: gw("اثبتي وتنفسي", "اثبت وتنفس"), summary: summary,
                           prepSeconds: StretchLibrary.prepSeconds)
     }
 
     private var summary: [String] {
         var lines: [String] = []
         if !stretches.isEmpty {
-            lines.append("أنهيتِ " + StretchLibrary.countText(stretches.count) + " في نحو "
+            lines.append(gw("أنهيتِ ", "أنهيت ") + StretchLibrary.countText(stretches.count) + " في نحو "
                          + StretchLibrary.minutesText(StretchLibrary.minutes(stretches)) + ".")
         }
-        lines.append("اشربي ماءً، وكرريها متى شعرتِ بالشد.")
+        lines.append(gw("اشربي ماءً، وكرريها متى شعرتِ بالشد.", "اشرب ماءً، وكرّرها متى شعرت بالشد."))
         return lines
     }
 

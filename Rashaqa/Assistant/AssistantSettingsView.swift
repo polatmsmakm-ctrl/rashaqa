@@ -28,7 +28,7 @@ struct AssistantSettingsView: View {
                         Image(systemName: "lock.shield.fill").foregroundStyle(Theme.primary)
                     }
                     Label {
-                        Text("لا تُحفظ المحادثة في التطبيق: تُمسح عندما تغلقين التطبيق أو تبدئين محادثة جديدة.")
+                        Text(gw("لا تُحفظ المحادثة في التطبيق: تُمسح عندما تغلقين التطبيق أو تبدئين محادثة جديدة.", "لا تُحفظ المحادثة في التطبيق: تُمسح عندما تغلق التطبيق أو تبدأ محادثة جديدة."))
                     } icon: {
                         Image(systemName: "bubble.left.and.bubble.right.fill").foregroundStyle(Theme.primary)
                     }
@@ -69,7 +69,7 @@ struct AssistantSettingsView: View {
                         .foregroundStyle(.secondary)
                 }
             }
-            SecureField(model.hasKey ? "الصقي مفتاح جديد لتغييره" : "الصقي المفتاح هنا", text: $keyInput)
+            SecureField(model.hasKey ? gw("الصقي مفتاح جديد لتغييره", "الصق مفتاحًا جديدًا لتغييره") : gw("الصقي المفتاح هنا", "الصق المفتاح هنا"), text: $keyInput)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
             HStack {
@@ -102,15 +102,15 @@ struct AssistantSettingsView: View {
         } header: {
             Text("مفتاح Gemini")
         } footer: {
-            Text("يُحفظ المفتاح في Keychain على جهازكِ فقط، ولا يُرسَل إلا إلى Google.")
+            Text(gw("يُحفظ المفتاح في Keychain على جهازكِ فقط، ولا يُرسَل إلا إلى Google.", "يُحفظ المفتاح في Keychain على جهازك فقط، ولا يُرسَل إلا إلى Google."))
         }
     }
 
     private var stepsSection: some View {
         Section {
-            step(1, "افتحي Google AI Studio من الرابط أدناه، وسجّلي الدخول بحساب Google.")
-            step(2, "اضغطي «Create API key» (إنشاء مفتاح).")
-            step(3, "انسخي المفتاح (يبدأ بـ AIza)، ثم عودي إلى هنا والصقيه واضغطي «حفظ».")
+            step(1, gw("افتحي Google AI Studio من الرابط أدناه، وسجّلي الدخول بحساب Google.", "افتح Google AI Studio من الرابط أدناه، وسجّل الدخول بحساب Google."))
+            step(2, gw("اضغطي «Create API key» (إنشاء مفتاح).", "اضغط «Create API key» (إنشاء مفتاح)."))
+            step(3, gw("انسخي المفتاح (يبدأ بـ AIza)، ثم عودي إلى هنا والصقيه واضغطي «حفظ».", "انسخ المفتاح (يبدأ بـ AIza)، ثم عد إلى هنا والصقه واضغط «حفظ»."))
             if let url = URL(string: "https://aistudio.google.com/apikey") {
                 Link(destination: url) {
                     Label("فتح Google AI Studio", systemImage: "arrow.up.forward.square")
@@ -119,7 +119,7 @@ struct AssistantSettingsView: View {
         } header: {
             Text("طريقة الحصول على مفتاح مجاني")
         } footer: {
-            Text("المفتاح مجاني، لكن له حد يومي للاستخدام. إذا بلغتِه، فحاولي بعد قليل أو غدًا.")
+            Text(gw("المفتاح مجاني، لكن له حد يومي للاستخدام. إذا بلغتِه، فحاولي بعد قليل أو غدًا.", "المفتاح مجاني، لكن له حد يومي للاستخدام. إذا بلغته، فحاول بعد قليل أو غدًا."))
         }
     }
 

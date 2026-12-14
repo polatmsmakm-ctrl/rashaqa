@@ -63,7 +63,7 @@ struct FoodSearchView: View {
                     .background(Color(.systemGroupedBackground))
             }
             .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always),
-                        prompt: "ابحثي: كبسة، بيض، لاتيه، تمر…")
+                        prompt: gw("ابحثي: كبسة، بيض، لاتيه، تمر…", "ابحث: كبسة، بيض، لاتيه، تمر…"))
             .autocorrectionDisabled()
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
@@ -182,7 +182,7 @@ struct FoodSearchView: View {
             Section("المفضلة") { rows(favorites) }
         }
         if !recents.isEmpty {
-            Section("آخر ما سجّلتِه") { rows(Array(recents.prefix(12))) }
+            Section(gw("آخر ما سجّلتِه", "آخر ما سجّلته")) { rows(Array(recents.prefix(12))) }
         }
         if !store.d.customFoods.isEmpty {
             Section("أكلاتي") { rows(store.d.customFoods) }
@@ -213,7 +213,7 @@ struct FoodSearchView: View {
         if !query.isEmpty {
             Section {
                 Button { online = true } label: {
-                    Label("ابحثي عن «" + query + "» في المنتجات المعلبة", systemImage: "globe")
+                    Label(gw("ابحثي عن «", "ابحث عن «") + query + "» في المنتجات المعلبة", systemImage: "globe")
                 }
                 Button {
                     customBarcode = nil
@@ -237,7 +237,7 @@ struct FoodSearchView: View {
                         Text("نبحث في منتجات السوبرماركت…").foregroundStyle(.secondary)
                     }
                 } else {
-                    Text("لم نجد منتجًا بهذا الاسم. جرّبي اسم العلامة التجارية، أو امسحي الباركود.")
+                    Text(gw("لم نجد منتجًا بهذا الاسم. جرّبي اسم العلامة التجارية، أو امسحي الباركود.", "لم نجد منتجًا بهذا الاسم. جرّب اسم العلامة التجارية، أو امسح الباركود."))
                         .foregroundStyle(.secondary)
                 }
             }
@@ -245,7 +245,7 @@ struct FoodSearchView: View {
         } header: {
             Text(productsTitle)
         } footer: {
-            Text("القيم من ملصقات المنتجات في قاعدة Open Food Facts، إلا ما كُتب عليه «قيم تقديرية». المشروبات بالمل. تأكدي من الملصق إذا بدا الرقم غريبًا.")
+            Text(gw("القيم من ملصقات المنتجات في قاعدة Open Food Facts، إلا ما كُتب عليه «قيم تقديرية». المشروبات بالمل. تأكدي من الملصق إذا بدا الرقم غريبًا.", "القيم من ملصقات المنتجات في قاعدة Open Food Facts، إلا ما كُتب عليه «قيم تقديرية». المشروبات بالمل. تأكد من الملصق إذا بدا الرقم غريبًا."))
         }
     }
 
@@ -301,7 +301,7 @@ struct FoodSearchView: View {
 
     private var notFoundMessage: String {
         var s = notFoundName.map { "وجدنا «" + $0 + "» لكن دون قيم غذائية. " } ?? "الباركود غير موجود في قاعدة المنتجات. "
-        s += "صوّري جدول القيم الغذائية ليملأها المساعد، أو اكتبيها بنفسكِ. بعدها سيظهر لكِ المنتج مباشرةً كلما مسحتِ الباركود."
+        s += gw("صوّري جدول القيم الغذائية ليملأها المساعد، أو اكتبيها بنفسكِ. بعدها سيظهر لكِ المنتج مباشرةً كلما مسحتِ الباركود.", "صوّر جدول القيم الغذائية ليملأها المساعد، أو اكتبها بنفسك. بعدها سيظهر لك المنتج مباشرةً كلما مسحت الباركود.")
         return s
     }
 
@@ -662,7 +662,7 @@ struct CustomFoodView: View {
                         Button { choosePhoto(.photoLibrary) } label: { Label("اختيار صورة", systemImage: "photo") }
                     } label: {
                         HStack {
-                            Label(reading ? "أقرأ الملصق…" : "اقرئي القيم من صورة الملصق", systemImage: "text.viewfinder")
+                            Label(reading ? "أقرأ الملصق…" : gw("اقرئي القيم من صورة الملصق", "اقرأ القيم من صورة الملصق"), systemImage: "text.viewfinder")
                             Spacer()
                             if reading { ProgressView() }
                         }
@@ -674,7 +674,7 @@ struct CustomFoodView: View {
                             .foregroundStyle(readFailed ? Color.red : Color.secondary)
                     }
                 } footer: {
-                    Text("صوّري جدول القيم الغذائية، وسيملأ المساعد القيم لكل 100 غ أو 100 مل. راجعيها قبل الحفظ.")
+                    Text(gw("صوّري جدول القيم الغذائية، وسيملأ المساعد القيم لكل 100 غ أو 100 مل. راجعيها قبل الحفظ.", "صوّر جدول القيم الغذائية، وسيملأ المساعد القيم لكل 100 غ أو 100 مل. راجعها قبل الحفظ."))
                 }
                 Section("الاسم") {
                     TextField("مثال: سلطة الجرجير من المطعم", text: $name)
@@ -700,7 +700,7 @@ struct CustomFoodView: View {
                 } header: {
                     Text("القيم الغذائية")
                 } footer: {
-                    Text("تجدينها في جدول القيم الغذائية على الملصق. تُحفظ الأكلة في «أكلاتي» ويمكنكِ استخدامها في كل مرة.")
+                    Text(gw("تجدينها في جدول القيم الغذائية على الملصق. تُحفظ الأكلة في «أكلاتي» ويمكنكِ استخدامها في كل مرة.", "تجدها في جدول القيم الغذائية على الملصق. تُحفظ الأكلة في «أكلاتي» ويمكنك استخدامها في كل مرة."))
                 }
             }
             .navigationTitle("أكلة جديدة")
@@ -730,7 +730,7 @@ struct CustomFoodView: View {
     private func choosePhoto(_ source: UIImagePickerController.SourceType) {
         guard LabelReader.hasKey else {
             readFailed = true
-            readNote = "قراءة الملصق تحتاج إلى مفتاح Gemini: افتحي المساعد ✨ ثم رمز الترس وأضيفي المفتاح، أو اكتبي القيم بنفسكِ."
+            readNote = gw("قراءة الملصق تحتاج إلى مفتاح Gemini: افتحي المساعد ✨ ثم رمز الترس وأضيفي المفتاح، أو اكتبي القيم بنفسكِ.", "قراءة الملصق تحتاج إلى مفتاح Gemini: افتح المساعد ✨ ثم رمز الترس وأضف المفتاح، أو اكتب القيم بنفسك.")
             return
         }
         photoSource = source
@@ -754,7 +754,7 @@ struct CustomFoodView: View {
                     f = v.f
                     reading = false
                     readFailed = false
-                    readNote = "ملأتُ القيم من الملصق (لكل 100 " + (v.liquid ? "مل" : "غ") + "). راجعيها واضغطي حفظ."
+                    readNote = "ملأتُ القيم من الملصق (لكل 100 " + (v.liquid ? "مل" : "غ") + gw("). راجعيها واضغطي حفظ.", "). راجعها واضغط حفظ.")
                 }
             } catch {
                 await MainActor.run {
@@ -810,10 +810,10 @@ struct OnlineSearchView: View {
                     Text("نبحث في المنتجات…").foregroundStyle(.secondary)
                 }
             } else if failed {
-                Text("تعذّر الوصول إلى القاعدة. تأكدي من اتصال الإنترنت وحاولي مرة أخرى.").foregroundStyle(.secondary)
+                Text(gw("تعذّر الوصول إلى القاعدة. تأكدي من اتصال الإنترنت وحاولي مرة أخرى.", "تعذّر الوصول إلى القاعدة. تأكد من اتصال الإنترنت وحاول مرة أخرى.")).foregroundStyle(.secondary)
                 Button("إعادة المحاولة") { Task { await load() } }
             } else if results.isEmpty {
-                Text("لا توجد منتجات بهذا الاسم. جرّبي الاسم بالإنجليزية أو اسم العلامة التجارية، أو امسحي الباركود.")
+                Text(gw("لا توجد منتجات بهذا الاسم. جرّبي الاسم بالإنجليزية أو اسم العلامة التجارية، أو امسحي الباركود.", "لا توجد منتجات بهذا الاسم. جرّب الاسم بالإنجليزية أو اسم العلامة التجارية، أو امسح الباركود."))
                     .foregroundStyle(.secondary)
             } else {
                 Section {

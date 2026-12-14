@@ -31,7 +31,7 @@ struct WeeklyReportView: View {
             .alert("تعذّر تجهيز الصورة", isPresented: $failed) {
                 Button("حسنًا", role: .cancel) {}
             } message: {
-                Text("حاولي مرة أخرى، أو شاركي التقرير نصًّا.")
+                Text(gw("حاولي مرة أخرى، أو شاركي التقرير نصًّا.", "حاول مرة أخرى، أو شارك التقرير نصًّا."))
             }
         }
     }
@@ -51,7 +51,7 @@ struct WeeklyReportView: View {
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(SoftButton())
-            Text("أرسليه إلى المدربة عبر واتساب لكي تتابع معكِ أسبوعًا بأسبوع.")
+            Text(gw("أرسليه إلى المدربة عبر واتساب لكي تتابع معكِ أسبوعًا بأسبوع.", "أرسله إلى المدربة عبر واتساب لكي تتابع معك أسبوعًا بأسبوع."))
                 .font(.footnote)
                 .foregroundStyle(.secondary)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -245,13 +245,13 @@ private struct WeeklyReportTiles: View {
     }
 
     private var weightTile: some View {
-        var detail: String = "لم تسجّلي وزنًا هذا الأسبوع"
+        var detail: String = gw("لم تسجّلي وزنًا هذا الأسبوع", "لم تسجّل وزنًا هذا الأسبوع")
         var color: Color = Color.secondary
         if let c = report.weightChange {
             detail = "هذا الأسبوع " + WeeklyReport.kgText(c)
             color = Self.tone(report.weightGood(c))
         } else if report.weightTo != nil {
-            detail = "أول وزن تسجّلينه"
+            detail = gw("أول وزن تسجّلينه", "أول وزن تسجّله")
         }
         if let all = report.sinceStart {
             detail += "\nمن البداية " + WeeklyReport.kgText(all)
@@ -273,7 +273,7 @@ private struct WeeklyReportTiles: View {
         } else if planned > done {
             detail = "تبقّى " + WeeklyReport.workoutsText(planned - done)
         } else {
-            detail = "تمارين أنجزتِها"
+            detail = gw("تمارين أنجزتِها", "تمارين أنجزتها")
         }
         return WeeklyReportTile(icon: "dumbbell.fill", title: "التمارين", value: value, detail: detail,
                                 detailColor: Self.tone(report.workoutsOnTrack), tint: Theme.good, background: tileColor)
@@ -319,7 +319,7 @@ private struct WeeklyReportTiles: View {
         let good: Bool = report.daysLogged >= 5
         let value: String = Fmt.int(report.daysLogged) + " من 7"
         return WeeklyReportTile(icon: "calendar", title: "أيام التسجيل", value: value,
-                                detail: "أيام سجّلتِ فيها أكلكِ",
+                                detail: gw("أيام سجّلتِ فيها أكلكِ", "أيام سجّلت فيها أكلك"),
                                 detailColor: Self.tone(good), tint: Theme.fat, background: tileColor)
     }
 }

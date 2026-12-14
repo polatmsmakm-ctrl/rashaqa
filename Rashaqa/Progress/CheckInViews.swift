@@ -63,9 +63,9 @@ private struct CheckInCardContent: View {
     @ViewBuilder private var buttons: some View {
         if result.kind == .change {
             HStack(spacing: 10) {
-                Button { answer(true) } label: { Text("طبّقي التعديل") }
+                Button { answer(true) } label: { Text(gw("طبّقي التعديل", "طبّق التعديل")) }
                     .buttonStyle(FilledButton())
-                Button { answer(false) } label: { Text("أبقيه كما هو") }
+                Button { answer(false) } label: { Text(gw("أبقيه كما هو", "أبقِه كما هو")) }
                     .buttonStyle(SoftButton())
             }
         } else {
@@ -220,7 +220,7 @@ private struct CheckInSummaryRows: View {
     @EnvironmentObject var store: Store
 
     var body: some View {
-        row("هدفكِ الآن", store.targets.map { Fmt.n($0.kcal) + " سعرة" } ?? "—")
+        row(gw("هدفكِ الآن", "هدفك الآن"), store.targets.map { Fmt.n($0.kcal) + " سعرة" } ?? "—")
         if store.coachSetsKcal {
             row("السعرات", "محددة من المدربة")
         } else {
@@ -326,7 +326,7 @@ struct CheckInSettingsSection: View {
         VStack(alignment: .leading, spacing: 4) {
             Label("السعرات محددة من المدربة", systemImage: "person.fill.checkmark")
                 .font(.subheadline.weight(.semibold))
-            Text("المراجعة الأسبوعية لا تغيّر رقم المدربة. إذا حذفتِه من «تعديل بياناتي» تعود إلى العمل.")
+            Text(gw("المراجعة الأسبوعية لا تغيّر رقم المدربة. إذا حذفتِه من «تعديل بياناتي» تعود إلى العمل.", "المراجعة الأسبوعية لا تغيّر رقم المدربة. إذا حذفته من «تعديل بياناتي» تعود إلى العمل."))
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
@@ -366,7 +366,7 @@ struct CheckInSettingsSection: View {
         Button(role: .destructive) { confirmReset = true } label: {
             Label("العودة إلى الحساب الأصلي", systemImage: "arrow.uturn.backward")
         }
-        .confirmationDialog("هل تعودين إلى الحساب الأصلي؟", isPresented: $confirmReset, titleVisibility: .visible) {
+        .confirmationDialog(gw("هل تعودين إلى الحساب الأصلي؟", "هل تعود إلى الحساب الأصلي؟"), isPresented: $confirmReset, titleVisibility: .visible) {
             Button("العودة إلى الحساب الأصلي", role: .destructive) { store.resetKcalAdjust() }
         } message: {
             Text(resetMessage)
@@ -389,7 +389,7 @@ struct CheckInSettingsSection: View {
 
     private var resetMessage: String {
         let base = store.baseKcal.map { Fmt.n($0) } ?? ""
-        return "يعود هدفكِ إلى " + base + " سعرة في اليوم، دون تعديلات المراجعات."
+        return gw("يعود هدفكِ إلى ", "يعود هدفك إلى ") + base + " سعرة في اليوم، دون تعديلات المراجعات."
     }
 
     private var footer: String {

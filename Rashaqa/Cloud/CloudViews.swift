@@ -45,7 +45,7 @@ struct CloudAccountSection: View {
         .id("account")
         if cloud.offer != nil && !cloud.offerOnPage && !cloud.offerInSheet {
             Button { cloud.offerOnPage = true } label: {
-                Label("لديكِ نسخة محفوظة في حسابكِ تنتظر قراركِ", systemImage: "exclamationmark.icloud.fill")
+                Label(gw("لديكِ نسخة محفوظة في حسابكِ تنتظر قراركِ", "لديك نسخة محفوظة في حسابك تنتظر قرارك"), systemImage: "exclamationmark.icloud.fill")
                     .foregroundStyle(Theme.carbs)
             }
         }
@@ -80,11 +80,11 @@ struct CloudAccountSection: View {
     private var signedOut: some View {
         VStack(alignment: .leading, spacing: 8) {
             Label {
-                Text("احفظي تقدّمكِ في حساب").font(.headline)
+                Text(gw("احفظي تقدّمكِ في حساب", "احفظ تقدّمك في حساب")).font(.headline)
             } icon: {
                 Image(systemName: "icloud.and.arrow.up").foregroundStyle(Theme.primary)
             }
-            Text("أنشئي حسابًا لكي يُحفظ تقدّمكِ كله: الأكل والأوزان والتمارين والقياسات، وتستعيديه على أي جهاز.")
+            Text(gw("أنشئي حسابًا لكي يُحفظ تقدّمكِ كله: الأكل والأوزان والتمارين والقياسات، وتستعيديه على أي جهاز.", "أنشئ حسابًا لكي يُحفظ تقدّمك كله: الأكل والأوزان والتمارين والقياسات، وتستعيده على أي جهاز."))
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
         }
@@ -107,7 +107,7 @@ struct CloudAccountSection: View {
                 .frame(width: 34)
             VStack(alignment: .leading, spacing: 3) {
                 Text("الحساب غير مفعّل بعد").font(.headline)
-                Text("يعمل حفظ تقدّمكِ في حساب بمجرد ربط التطبيق بالخادم.")
+                Text(gw("يعمل حفظ تقدّمكِ في حساب بمجرد ربط التطبيق بالخادم.", "يعمل حفظ تقدّمك في حساب بمجرد ربط التطبيق بالخادم."))
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -151,7 +151,7 @@ struct CloudAccountSection: View {
         if cloud.isAvailable {
             VStack(alignment: .leading, spacing: 6) {
                 if cloud.isSignedIn {
-                    Text("يُحفظ تلقائيًا بعد كل تعديل، وكلما خرجتِ من التطبيق.")
+                    Text(gw("يُحفظ تلقائيًا بعد كل تعديل، وكلما خرجتِ من التطبيق.", "يُحفظ تلقائيًا بعد كل تعديل، وكلما خرجت من التطبيق."))
                 }
                 Button("إعدادات الخادم") { cloud.sheet = .server }
                     .font(.caption)
@@ -183,7 +183,7 @@ struct CloudPresenter: ViewModifier {
                     CloudServerView(cloud: cloud)
                 }
             }
-            .alert("نسخة محفوظة في حسابكِ", isPresented: $cloud.offerOnPage, presenting: cloud.offer) { offer in
+            .alert(gw("نسخة محفوظة في حسابكِ", "نسخة محفوظة في حسابك"), isPresented: $cloud.offerOnPage, presenting: cloud.offer) { offer in
                 CloudPrompts.offerButtons(offer, cloud: cloud)
             } message: { offer in
                 Text(CloudPrompts.offerMessage(offer))
@@ -191,7 +191,7 @@ struct CloudPresenter: ViewModifier {
             .confirmationDialog("تسجيل الخروج؟", isPresented: $cloud.confirmSignOut, titleVisibility: .visible) {
                 Button("تسجيل الخروج", role: .destructive) { cloud.finishAndSignOut() }
             } message: {
-                Text("تبقى بياناتكِ على هذا الجهاز، لكن لن تُحفظ نسخ جديدة حتى تسجّلي الدخول مرة أخرى.")
+                Text(gw("تبقى بياناتكِ على هذا الجهاز، لكن لن تُحفظ نسخ جديدة حتى تسجّلي الدخول مرة أخرى.", "تبقى بياناتك على هذا الجهاز، لكن لن تُحفظ نسخ جديدة حتى تسجّل الدخول مرة أخرى."))
             }
             .alert("حذف الحساب نهائيًا؟", isPresented: $cloud.confirmDelete) {
                 SecureField("كلمة السر", text: $deletePassword)
@@ -202,7 +202,7 @@ struct CloudPresenter: ViewModifier {
                 }
                 Button("إلغاء", role: .cancel) { deletePassword = "" }
             } message: {
-                Text("سيُحذف حسابكِ ونسختكِ المحفوظة من الخادم نهائيًا، وتبقى البيانات التي على هذا الجهاز. اكتبي كلمة السر للتأكيد.")
+                Text(gw("سيُحذف حسابكِ ونسختكِ المحفوظة من الخادم نهائيًا، وتبقى البيانات التي على هذا الجهاز. اكتبي كلمة السر للتأكيد.", "سيُحذف حسابك ونسختك المحفوظة من الخادم نهائيًا، وتبقى البيانات التي على هذا الجهاز. اكتب كلمة السر للتأكيد."))
             }
     }
 }
@@ -268,7 +268,7 @@ struct CloudServerView: View {
                 } header: {
                     Text("مشروع Firebase")
                 } footer: {
-                    Text("من Firebase console ← Project settings ← General ← Your apps ← تطبيق الويب: انسخي قيمة apiKey وقيمة projectId. القيمتان ليستا سرّيتين، والحماية تأتي من قواعد Firestore.")
+                    Text(gw("من Firebase console ← Project settings ← General ← Your apps ← تطبيق الويب: انسخي قيمة apiKey وقيمة projectId. القيمتان ليستا سرّيتين، والحماية تأتي من قواعد Firestore.", "من Firebase console ← Project settings ← General ← Your apps ← تطبيق الويب: انسخ قيمة apiKey وقيمة projectId. القيمتان ليستا سرّيتين، والحماية تأتي من قواعد Firestore."))
                 }
                 Section {
                     Button { test() } label: {

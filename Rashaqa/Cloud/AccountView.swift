@@ -47,7 +47,7 @@ struct AccountView: View {
                     Button("تم") { hideKeyboard() }
                 }
             }
-            .alert("نسخة محفوظة في حسابكِ", isPresented: $cloud.offerInSheet, presenting: cloud.offer) { offer in
+            .alert(gw("نسخة محفوظة في حسابكِ", "نسخة محفوظة في حسابك"), isPresented: $cloud.offerInSheet, presenting: cloud.offer) { offer in
                 CloudPrompts.offerButtons(offer, cloud: cloud)
             } message: { offer in
                 Text(CloudPrompts.offerMessage(offer))
@@ -66,8 +66,8 @@ struct AccountView: View {
                     .font(.system(size: 40))
                     .foregroundStyle(Theme.primary)
                 Text(signUp
-                     ? "أنشئي حسابكِ ببريدكِ الإلكتروني وكلمة سر، وسيُحفظ تقدّمكِ كله تلقائيًا: الأكل والأوزان والتمارين والقياسات."
-                     : "سجّلي الدخول بحسابكِ لنستعيد بياناتكِ المحفوظة على هذا الجهاز.")
+                     ? gw("أنشئي حسابكِ ببريدكِ الإلكتروني وكلمة سر، وسيُحفظ تقدّمكِ كله تلقائيًا: الأكل والأوزان والتمارين والقياسات.", "أنشئ حسابك ببريدك الإلكتروني وكلمة سر، وسيُحفظ تقدّمك كله تلقائيًا: الأكل والأوزان والتمارين والقياسات.")
+                     : gw("سجّلي الدخول بحسابكِ لنستعيد بياناتكِ المحفوظة على هذا الجهاز.", "سجّل الدخول بحسابك لنستعيد بياناتك المحفوظة على هذا الجهاز."))
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
             }
@@ -171,10 +171,10 @@ struct AccountView: View {
 
         Section {
             if !signUp {
-                Button("نسيتِ كلمة السر؟") { forgot() }
+                Button(gw("نسيتِ كلمة السر؟", "نسيت كلمة السر؟")) { forgot() }
                     .disabled(working)
             }
-            Button(signUp ? "لديكِ حساب؟ سجّلي الدخول" : "ليس لديكِ حساب؟ أنشئي حسابًا جديدًا") {
+            Button(signUp ? gw("لديكِ حساب؟ سجّلي الدخول", "لديك حساب؟ سجّل الدخول") : gw("ليس لديكِ حساب؟ أنشئي حسابًا جديدًا", "ليس لديك حساب؟ أنشئ حسابًا جديدًا")) {
                 withAnimation { signUp.toggle() }
                 problem = nil
                 info = nil
@@ -218,7 +218,7 @@ struct AccountView: View {
         info = nil
         let mail = email.trimmingCharacters(in: .whitespacesAndNewlines)
         guard AccountView.looksLikeEmail(mail) else {
-            problem = "اكتبي بريدًا إلكترونيًا صحيحًا."
+            problem = gw("اكتبي بريدًا إلكترونيًا صحيحًا.", "اكتب بريدًا إلكترونيًا صحيحًا.")
             return
         }
         if signUp {
@@ -231,7 +231,7 @@ struct AccountView: View {
                 return
             }
         } else if password.isEmpty {
-            problem = "اكتبي كلمة السر."
+            problem = gw("اكتبي كلمة السر.", "اكتب كلمة السر.")
             return
         }
         working = true
@@ -266,11 +266,11 @@ struct AccountView: View {
         case .nothingYet:
             noticeOK = true
             notice = creating
-                ? "أُنشئ حسابكِ! أكملي التسجيل وسيُحفظ تقدّمكِ تلقائيًا."
-                : "دخلتِ إلى حسابكِ، لكن لا توجد فيه نسخة محفوظة بعد. أكملي التسجيل وسيُحفظ تقدّمكِ تلقائيًا."
+                ? gw("أُنشئ حسابكِ! أكملي التسجيل وسيُحفظ تقدّمكِ تلقائيًا.", "أُنشئ حسابك! أكمل التسجيل وسيُحفظ تقدّمك تلقائيًا.")
+                : gw("دخلتِ إلى حسابكِ، لكن لا توجد فيه نسخة محفوظة بعد. أكملي التسجيل وسيُحفظ تقدّمكِ تلقائيًا.", "دخلت إلى حسابك، لكن لا توجد فيه نسخة محفوظة بعد. أكمل التسجيل وسيُحفظ تقدّمك تلقائيًا.")
         case .failed(let message):
             noticeOK = false
-            notice = (creating ? "أُنشئ حسابكِ" : "دخلتِ إلى حسابكِ")
+            notice = (creating ? gw("أُنشئ حسابكِ", "أُنشئ حسابك") : gw("دخلتِ إلى حسابكِ", "دخلت إلى حسابك"))
                 + "، لكن تعذّر الوصول إلى النسخة الاحتياطية الآن:\n" + message
                 + "\nسنحاول مرة أخرى تلقائيًا."
         }
@@ -282,7 +282,7 @@ struct AccountView: View {
         info = nil
         let mail = email.trimmingCharacters(in: .whitespacesAndNewlines)
         guard AccountView.looksLikeEmail(mail) else {
-            problem = "اكتبي بريدكِ الإلكتروني في الأعلى أولًا، ثم اضغطي «نسيتِ كلمة السر؟»."
+            problem = gw("اكتبي بريدكِ الإلكتروني في الأعلى أولًا، ثم اضغطي «نسيتِ كلمة السر؟».", "اكتب بريدك الإلكتروني في الأعلى أولًا، ثم اضغط «نسيت كلمة السر؟».")
             return
         }
         working = true
@@ -291,7 +291,7 @@ struct AccountView: View {
             do {
                 try await c.resetPassword(email: mail)
                 working = false
-                info = "أرسلنا رابط تغيير كلمة السر إلى " + mail + ". تفقّدي بريدكِ، ومجلد Spam أيضًا."
+                info = "أرسلنا رابط تغيير كلمة السر إلى " + mail + gw(". تفقّدي بريدكِ، ومجلد Spam أيضًا.", ". تفقّد بريدك، ومجلد Spam أيضًا.")
             } catch {
                 working = false
                 problem = CloudError.text(error)
@@ -311,11 +311,11 @@ struct AccountView: View {
 @MainActor
 enum CloudPrompts {
     static func offerMessage(_ offer: CloudRestoreOffer) -> String {
-        var s = "لديكِ نسخة محفوظة"
+        var s = gw("لديكِ نسخة محفوظة", "لديك نسخة محفوظة")
         if let d = offer.backup.updated { s += " بتاريخ " + CloudFmt.stamp(d) }
-        s += "، هل تريدين استرجاعها؟ (ستُستبدل البيانات التي على الجهاز)"
+        s += gw("، هل تريدين استرجاعها؟ (ستُستبدل البيانات التي على الجهاز)", "، هل تريد استرجاعها؟ (ستُستبدل البيانات التي على الجهاز)")
         if offer.kind == .afterSignIn {
-            s += "\n\nوإذا أبقيتِ بيانات هذا الجهاز، فستُحفظ هي في حسابكِ بدلًا من النسخة القديمة."
+            s += gw("\n\nوإذا أبقيتِ بيانات هذا الجهاز، فستُحفظ هي في حسابكِ بدلًا من النسخة القديمة.", "\n\nوإذا أبقيت بيانات هذا الجهاز، فستُحفظ هي في حسابك بدلًا من النسخة القديمة.")
         }
         return s
     }

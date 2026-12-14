@@ -13,7 +13,7 @@ struct ProgressPhotoGallery: View {
             LazyVStack(spacing: 16) {
                 filterBar
                 if store.d.photos.isEmpty {
-                    Text("لا توجد صور بعد. من «صور جديدة» صوّري أول مجموعة.")
+                    Text(gw("لا توجد صور بعد. من «صور جديدة» صوّري أول مجموعة.", "لا توجد صور بعد. من «صور جديدة» صوّر أول مجموعة."))
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                         .card()
@@ -36,7 +36,7 @@ struct ProgressPhotoGallery: View {
         .confirmationDialog("حذف الصورة؟", isPresented: deletingShown, titleVisibility: .visible, presenting: deleting) { photo in
             Button("حذف", role: .destructive) { store.deletePhoto(photo) }
         } message: { _ in
-            Text("ستُحذف الصورة من جهازكِ ولا يمكن استرجاعها.")
+            Text(gw("ستُحذف الصورة من جهازكِ ولا يمكن استرجاعها.", "ستُحذف الصورة من جهازك ولا يمكن استرجاعها."))
         }
     }
 
@@ -192,7 +192,7 @@ struct ProgressPhotoViewer: View {
                 dismiss()
             }
         } message: {
-            Text("ستُحذف الصورة من جهازكِ ولا يمكن استرجاعها.")
+            Text(gw("ستُحذف الصورة من جهازكِ ولا يمكن استرجاعها.", "ستُحذف الصورة من جهازك ولا يمكن استرجاعها."))
         }
     }
 

@@ -33,7 +33,7 @@ struct ProfileView: View {
                         } header: {
                             Text("احتياجك اليومي")
                         } footer: {
-                            Text("محسوب بمعادلة Mifflin-St Jeor وفق وزنكِ وطولكِ وعمركِ ونشاطكِ. أي سعرات تحددها المدربة تُقدَّم على الحساب.")
+                            Text(gw("محسوب بمعادلة Mifflin-St Jeor وفق وزنكِ وطولكِ وعمركِ ونشاطكِ. أي سعرات تحددها المدربة تُقدَّم على الحساب.", "محسوب بمعادلة Mifflin-St Jeor وفق وزنك وطولك وعمرك ونشاطك. أي سعرات تحددها المدربة تُقدَّم على الحساب."))
                         }
                         Group {
                             GoalPaceSection()
@@ -73,7 +73,7 @@ struct ProfileView: View {
                         } header: {
                             Text("قياسات الجسم")
                         } footer: {
-                            Text("الوزن وحده لا يُظهر شكل الجسم. قيسي كل أسبوعين صباحًا قبل الأكل: الخصر من أضيق نقطة، والأرداف والفخذ والذراع من أعرض نقطة.")
+                            Text(gw("الوزن وحده لا يُظهر شكل الجسم. قيسي كل أسبوعين صباحًا قبل الأكل: الخصر من أضيق نقطة، والأرداف والفخذ والذراع من أعرض نقطة.", "الوزن وحده لا يُظهر شكل الجسم. قس كل أسبوعين صباحًا قبل الأكل: الخصر من أضيق نقطة، والأرداف والفخذ والذراع من أعرض نقطة."))
                         }
                         Group {
                             BodyFatSection()
@@ -154,7 +154,7 @@ struct ProfileView: View {
             .confirmationDialog("مسح كل البيانات؟", isPresented: $confirmReset, titleVisibility: .visible) {
                 Button("مسح كل شيء", role: .destructive) { store.resetAll() }
             } message: {
-                Text("سيُحذف سجل الأكل والوزن والتمارين، وتعودين إلى شاشة البداية.")
+                Text(gw("سيُحذف سجل الأكل والوزن والتمارين، وتعودين إلى شاشة البداية.", "سيُحذف سجل الأكل والوزن والتمارين، وتعود إلى شاشة البداية."))
             }
             .confirmationDialog("استرجاع الجدول الغذائي الأصلي؟", isPresented: $confirmPlan, titleVisibility: .visible) {
                 Button("استرجاع", role: .destructive) { store.resetPlan() }
@@ -274,8 +274,8 @@ struct WeightChart: View {
             let hi = (values.max() ?? 80) + 1
             let change = points.last!.kg - points.first!.kg
             VStack(alignment: .leading, spacing: 8) {
-                Text(change <= 0 ? "خسرتِ " + Fmt.n(-change, digits: 1) + " كغ منذ البداية"
-                                 : "زدتِ " + Fmt.n(change, digits: 1) + " كغ منذ البداية")
+                Text(change <= 0 ? gw("خسرتِ ", "خسرت ") + Fmt.n(-change, digits: 1) + " كغ منذ البداية"
+                                 : gw("زدتِ ", "زدت ") + Fmt.n(change, digits: 1) + " كغ منذ البداية")
                     .font(.headline)
                     .foregroundStyle(change <= 0 ? Theme.good : Theme.carbs)
                 Chart {
@@ -307,7 +307,7 @@ struct WeightChart: View {
                 .environment(\.layoutDirection, .leftToRight)
             }
         } else {
-            Text("سجّلي وزنكِ مرة في الأسبوع، في اليوم نفسه والوقت نفسه، ليظهر لكِ رسم تقدّمكِ هنا.")
+            Text(gw("سجّلي وزنكِ مرة في الأسبوع، في اليوم نفسه والوقت نفسه، ليظهر لكِ رسم تقدّمكِ هنا.", "سجّل وزنك مرة في الأسبوع، في اليوم نفسه والوقت نفسه، ليظهر لك رسم تقدّمك هنا."))
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
         }
@@ -336,7 +336,7 @@ private struct RemindersSection: View {
         TimedReminderRows(kind: .protein, value: reminder(.protein), on: switchFor(.protein))
         RamadanSettingsLink()
         if denied {
-            Text("الإشعارات معطّلة. فعّليها من الإعدادات ← رشاقة ← الإشعارات.")
+            Text(gw("الإشعارات معطّلة. فعّليها من الإعدادات ← رشاقة ← الإشعارات.", "الإشعارات معطّلة. فعّلها من الإعدادات ← رشاقة ← الإشعارات."))
                 .font(.footnote)
                 .foregroundStyle(Theme.carbs)
         }
@@ -437,7 +437,7 @@ private struct BodyMeasurementsCard: View {
 
     var body: some View {
         if store.d.measurements.isEmpty {
-            Text("لم تسجّلي أي قياسات بعد. سجّلي أول قياس لتري التغيّر مع الوقت.")
+            Text(gw("لم تسجّلي أي قياسات بعد. سجّلي أول قياس لتري التغيّر مع الوقت.", "لم تسجّل أي قياسات بعد. سجّل أول قياس لترى التغيّر مع الوقت."))
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
                 .padding(.vertical, 4)
@@ -542,7 +542,7 @@ private struct MeasurementSheet: View {
                     row("الذراع", "منتصف الذراع، يد واحدة", $arm, last: store.latestMeasurement({ $0.arm }))
                     NeckField(value: $neck, last: store.latestMeasurement({ $0.neck }))
                 } footer: {
-                    Text("بالسنتيمتر. اجعلي شريط القياس ملاصقًا للجلد دون شدّه، وقيسي دائمًا في المكان نفسه.")
+                    Text(gw("بالسنتيمتر. اجعلي شريط القياس ملاصقًا للجلد دون شدّه، وقيسي دائمًا في المكان نفسه.", "بالسنتيمتر. اجعل شريط القياس ملاصقًا للجلد دون شدّه، وقس دائمًا في المكان نفسه."))
                 }
                 Section {
                     DatePicker("التاريخ", selection: $date, in: ...Date(), displayedComponents: .date)
@@ -606,7 +606,7 @@ struct ProfileEditor: View {
                         }
                     }
                 } footer: {
-                    Text("إذا حددت لكِ المدربة رقمًا، ففعّلي هذا الخيار ليعتمده التطبيق بدلًا من الحساب.")
+                    Text(gw("إذا حددت لكِ المدربة رقمًا، ففعّلي هذا الخيار ليعتمده التطبيق بدلًا من الحساب.", "إذا حددت لك المدربة رقمًا، ففعّل هذا الخيار ليعتمده التطبيق بدلًا من الحساب."))
                 }
                 Section {
                     let t = store.adjustedTargets(edited)

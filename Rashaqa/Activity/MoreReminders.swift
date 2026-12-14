@@ -53,7 +53,7 @@ enum ReminderKind: String, CaseIterable, Identifiable {
 
     var detail: String {
         switch self {
-        case .breakfast, .lunch, .dinner: return "يذكّركِ بوجبة جدولكِ لهذا اليوم"
+        case .breakfast, .lunch, .dinner: return gw("يذكّركِ بوجبة جدولكِ لهذا اليوم", "يذكّرك بوجبة جدولك لهذا اليوم")
         case .weighIn: return "قبل الأكل، 3 مرات في الأسبوع للمتابعة"
         case .protein: return gw("يخبركِ بما تبقّى من بروتين اليوم، ولا يرنّ إذا أكملتِه",
                                  "يخبرك بما تبقّى من بروتين اليوم، ولا يرنّ إذا أكملته")
@@ -153,7 +153,7 @@ extension Notifier {
         if weigh.on {
             for weekday in r.weighInDays {
                 add(.weighIn, weekday: weekday, hour: weigh.hour, minute: weigh.minute,
-                    content: content("وقت الوزن", "زني نفسكِ الآن قبل الأكل ⚖️ وسجّلي الرقم في رشاقة.", thread: "weight"))
+                    content: content("وقت الوزن", gw("زني نفسكِ الآن قبل الأكل ⚖️ وسجّلي الرقم في رشاقة.", "زن نفسك الآن قبل الأكل ⚖️ وسجّل الرقم في رشاقة."), thread: "weight"))
             }
         }
 
@@ -231,9 +231,9 @@ extension Notifier {
             today = "وجبة اليوم الخفيفة"
         }
         if let dish = dish, !dish.isEmpty {
-            return (title, today + ": " + dish + ". لا تنسي تسجيل أكلكِ.")
+            return (title, today + ": " + dish + gw(". لا تنسي تسجيل أكلكِ.", ". لا تنسَ تسجيل أكلك."))
         }
-        return (title, "لا تنسي تسجيل أكلكِ في رشاقة.")
+        return (title, gw("لا تنسي تسجيل أكلكِ في رشاقة.", "لا تنسَ تسجيل أكلك في رشاقة."))
     }
 
     private static func content(_ title: String, _ body: String, thread: String) -> UNMutableNotificationContent {

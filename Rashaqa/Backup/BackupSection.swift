@@ -28,7 +28,7 @@ struct BackupSection: View {
         } header: {
             Text("نسخة احتياطية في ملف")
         } footer: {
-            Text("احفظي النسخة في تطبيق الملفات أو أرسليها إلى نفسكِ عبر واتساب. إذا حُذف التطبيق أو انتهت صلاحيته، تعود كل بياناتكِ من الملف دون حساب.")
+            Text(gw("احفظي النسخة في تطبيق الملفات أو أرسليها إلى نفسكِ عبر واتساب. إذا حُذف التطبيق أو انتهت صلاحيته، تعود كل بياناتكِ من الملف دون حساب.", "احفظ النسخة في تطبيق الملفات أو أرسلها إلى نفسك عبر واتساب. إذا حُذف التطبيق أو انتهت صلاحيته، تعود كل بياناتك من الملف دون حساب."))
         }
     }
 
@@ -138,7 +138,7 @@ private struct BackupLastExportRow: View {
         if let last = lastExport {
             let days = BackupFile.daysSince(last)
             if days > 30 {
-                Label("آخر نسخة: " + BackupFile.agoText(days) + " — احفظي نسخة جديدة",
+                Label("آخر نسخة: " + BackupFile.agoText(days) + gw(" — احفظي نسخة جديدة", " — احفظ نسخة جديدة"),
                       systemImage: "exclamationmark.triangle.fill")
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(Theme.carbs)
@@ -148,7 +148,7 @@ private struct BackupLastExportRow: View {
                     .foregroundStyle(.secondary)
             }
         } else {
-            Label("لم تحفظي نسخة في ملف بعد", systemImage: "exclamationmark.triangle.fill")
+            Label(gw("لم تحفظي نسخة في ملف بعد", "لم تحفظ نسخة في ملف بعد"), systemImage: "exclamationmark.triangle.fill")
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(Theme.carbs)
         }
@@ -241,8 +241,8 @@ struct BackupRestoreFlow: ViewModifier {
             working = false
             onRestored()
             try? await Task.sleep(nanoseconds: 450_000_000)
-            var text = "استُعيدت كل بياناتكِ من النسخة"
-            if let d = p.exported { text += " التي حفظتِها " + BackupFile.dateText(d) }
+            var text = gw("استُعيدت كل بياناتكِ من النسخة", "استُعيدت كل بياناتك من النسخة")
+            if let d = p.exported { text += gw(" التي حفظتِها ", " التي حفظتها ") + BackupFile.dateText(d) }
             text += "."
             if written > 0 { text += " واستُعيدت معها " + Fmt.int(written) + " من صور التقدم." }
             notice = BackupNotice(title: "تم الاسترجاع", text: text)

@@ -14,19 +14,19 @@ struct CloudError: LocalizedError {
          "USER_DISABLED", "PROJECT_NUMBER_MISMATCH", "SIGNED_OUT"].contains(code)
     }
 
-    static let notConfigured = CloudError(code: "NOT_CONFIGURED", message: "الحساب غير مفعّل بعد.")
-    static let signedOut = CloudError(code: "SIGNED_OUT", message: "سجّلي الدخول أولًا.")
-    static let sessionExpired = CloudError(code: "SESSION_EXPIRED", message: "انتهت جلستكِ. سجّلي الدخول مرة أخرى.")
-    static let demo = CloudError(code: "DEMO", message: "الحساب لا يعمل في وضع العرض.")
-    static let offline = CloudError(code: "OFFLINE", message: "لا يوجد اتصال بالإنترنت. تحقّقي من الشبكة وحاولي مرة أخرى.")
-    static let timeout = CloudError(code: "TIMEOUT", message: "لم يردّ الخادم. حاولي مرة أخرى بعد قليل.")
-    static let badConfig = CloudError(code: "BAD_CONFIG",
-                                      message: "إعدادات الخادم غير صحيحة. تحقّقي من مفتاح API ورقم المشروع في «إعدادات الخادم».")
-    static let badReply = CloudError(code: "BAD_REPLY", message: "ردّ الخادم غير مفهوم. حاولي مرة أخرى.")
-    static let tooLarge = CloudError(code: "TOO_LARGE",
-                                     message: "أصبحت بياناتكِ أكبر من حد النسخة الاحتياطية (1 ميغا بعد الضغط). تواصلي مع المطوّر.")
-    static let badBackup = CloudError(code: "BAD_BACKUP",
-                                      message: "تعذّرت قراءة النسخة المحفوظة. ربما تكون تالفة أو من إصدار أحدث من التطبيق.")
+    static var notConfigured: CloudError { CloudError(code: "NOT_CONFIGURED", message: "الحساب غير مفعّل بعد.") }
+    static var signedOut: CloudError { CloudError(code: "SIGNED_OUT", message: gw("سجّلي الدخول أولًا.", "سجّل الدخول أولًا.")) }
+    static var sessionExpired: CloudError { CloudError(code: "SESSION_EXPIRED", message: gw("انتهت جلستكِ. سجّلي الدخول مرة أخرى.", "انتهت جلستك. سجّل الدخول مرة أخرى.")) }
+    static var demo: CloudError { CloudError(code: "DEMO", message: "الحساب لا يعمل في وضع العرض.") }
+    static var offline: CloudError { CloudError(code: "OFFLINE", message: gw("لا يوجد اتصال بالإنترنت. تحقّقي من الشبكة وحاولي مرة أخرى.", "لا يوجد اتصال بالإنترنت. تحقّق من الشبكة وحاول مرة أخرى.")) }
+    static var timeout: CloudError { CloudError(code: "TIMEOUT", message: gw("لم يردّ الخادم. حاولي مرة أخرى بعد قليل.", "لم يردّ الخادم. حاول مرة أخرى بعد قليل.")) }
+    static var badConfig: CloudError { CloudError(code: "BAD_CONFIG",
+                                      message: gw("إعدادات الخادم غير صحيحة. تحقّقي من مفتاح API ورقم المشروع في «إعدادات الخادم».", "إعدادات الخادم غير صحيحة. تحقّق من مفتاح API ورقم المشروع في «إعدادات الخادم».")) }
+    static var badReply: CloudError { CloudError(code: "BAD_REPLY", message: gw("ردّ الخادم غير مفهوم. حاولي مرة أخرى.", "ردّ الخادم غير مفهوم. حاول مرة أخرى.")) }
+    static var tooLarge: CloudError { CloudError(code: "TOO_LARGE",
+                                     message: gw("أصبحت بياناتكِ أكبر من حد النسخة الاحتياطية (1 ميغا بعد الضغط). تواصلي مع المطوّر.", "أصبحت بياناتك أكبر من حد النسخة الاحتياطية (1 ميغا بعد الضغط). تواصل مع المطوّر.")) }
+    static var badBackup: CloudError { CloudError(code: "BAD_BACKUP",
+                                      message: "تعذّرت قراءة النسخة المحفوظة. ربما تكون تالفة أو من إصدار أحدث من التطبيق.") }
 
     /// The Arabic text for any error thrown by the cloud code.
     static func text(_ error: Error) -> String {
@@ -34,7 +34,7 @@ struct CloudError: LocalizedError {
         if let e = error as? URLError { return network(e).message }
         if error is CancellationError { return "أُلغيت العملية." }
         if error is DecodingError { return badBackup.message }
-        return "حدث خطأ غير متوقع. حاولي مرة أخرى."
+        return gw("حدث خطأ غير متوقع. حاولي مرة أخرى.", "حدث خطأ غير متوقع. حاول مرة أخرى.")
     }
 
     static func network(_ e: URLError) -> CloudError {
@@ -47,7 +47,7 @@ struct CloudError: LocalizedError {
         case .cancelled:
             return CloudError(code: "CANCELLED", message: "أُلغيت العملية.")
         default:
-            return CloudError(code: "NETWORK", message: "تعذّر الوصول إلى الخادم. حاولي مرة أخرى.")
+            return CloudError(code: "NETWORK", message: gw("تعذّر الوصول إلى الخادم. حاولي مرة أخرى.", "تعذّر الوصول إلى الخادم. حاول مرة أخرى."))
         }
     }
 
@@ -67,9 +67,9 @@ struct CloudError: LocalizedError {
         let text: String
         switch code {
         case "EMAIL_EXISTS":
-            text = "يوجد حساب بهذا البريد الإلكتروني من قبل. جرّبي «تسجيل الدخول»."
+            text = gw("يوجد حساب بهذا البريد الإلكتروني من قبل. جرّبي «تسجيل الدخول».", "يوجد حساب بهذا البريد الإلكتروني من قبل. جرّب «تسجيل الدخول».")
         case "EMAIL_NOT_FOUND":
-            text = "لا يوجد حساب بهذا البريد الإلكتروني. تحقّقي منه أو أنشئي حسابًا جديدًا."
+            text = gw("لا يوجد حساب بهذا البريد الإلكتروني. تحقّقي منه أو أنشئي حسابًا جديدًا.", "لا يوجد حساب بهذا البريد الإلكتروني. تحقّق منه أو أنشئ حسابًا جديدًا.")
         case "INVALID_PASSWORD":
             text = "كلمة السر غير صحيحة."
         case "INVALID_LOGIN_CREDENTIALS":
@@ -77,11 +77,11 @@ struct CloudError: LocalizedError {
         case "INVALID_EMAIL", "MISSING_EMAIL":
             text = "البريد الإلكتروني غير مكتوب بشكل صحيح."
         case "MISSING_PASSWORD":
-            text = "اكتبي كلمة السر."
+            text = gw("اكتبي كلمة السر.", "اكتب كلمة السر.")
         case "WEAK_PASSWORD":
             text = "كلمة السر ضعيفة. يجب أن تتكوّن من 6 حروف أو أرقام على الأقل."
         case "TOO_MANY_ATTEMPTS_TRY_LATER":
-            text = "محاولات كثيرة. انتظري قليلًا ثم حاولي مرة أخرى."
+            text = gw("محاولات كثيرة. انتظري قليلًا ثم حاولي مرة أخرى.", "محاولات كثيرة. انتظر قليلًا ثم حاول مرة أخرى.")
         case "USER_DISABLED":
             text = "هذا الحساب موقوف."
         case "OPERATION_NOT_ALLOWED", "PASSWORD_LOGIN_DISABLED", "ADMIN_ONLY_OPERATION":
@@ -90,11 +90,11 @@ struct CloudError: LocalizedError {
              "INVALID_ID_TOKEN", "PROJECT_NUMBER_MISMATCH":
             text = sessionExpired.message
         case "CREDENTIAL_TOO_OLD_LOGIN_AGAIN":
-            text = "لأمانكِ، سجّلي الخروج ثم ادخلي مرة أخرى، وبعدها كرّري العملية."
+            text = gw("لأمانكِ، سجّلي الخروج ثم ادخلي مرة أخرى، وبعدها كرّري العملية.", "لأمانك، سجّل الخروج ثم ادخل مرة أخرى، وبعدها كرّر العملية.")
         case "QUOTA_EXCEEDED", "RESOURCE_EXHAUSTED":
-            text = "الخادم مشغول الآن. حاولي بعد قليل."
+            text = gw("الخادم مشغول الآن. حاولي بعد قليل.", "الخادم مشغول الآن. حاول بعد قليل.")
         default:
-            text = g.httpStatus >= 500 ? "في الخادم مشكلة الآن. حاولي بعد قليل." : "حدث خطأ من الخادم (\(code))."
+            text = g.httpStatus >= 500 ? gw("في الخادم مشكلة الآن. حاولي بعد قليل.", "في الخادم مشكلة الآن. حاول بعد قليل.") : "حدث خطأ من الخادم (\(code))."
         }
         return CloudError(code: code, message: text)
     }
@@ -118,7 +118,7 @@ struct CloudError: LocalizedError {
         }
         if g.status == "PERMISSION_DENIED" || g.httpStatus == 403 {
             return CloudError(code: "PERMISSION_DENIED",
-                              message: "رفض الخادم الوصول إلى النسخة. تحقّقي من قواعد Firestore (Rules) ورقم المشروع.")
+                              message: gw("رفض الخادم الوصول إلى النسخة. تحقّقي من قواعد Firestore (Rules) ورقم المشروع.", "رفض الخادم الوصول إلى النسخة. تحقّق من قواعد Firestore (Rules) ورقم المشروع."))
         }
         if g.status == "RESOURCE_EXHAUSTED" || g.httpStatus == 429 {
             return CloudError(code: "RESOURCE_EXHAUSTED", message: "بلغنا حد الاستخدام المجاني لهذا اليوم. سنحاول مرة أخرى لاحقًا.")
@@ -127,7 +127,7 @@ struct CloudError: LocalizedError {
             return tooLarge
         }
         if g.httpStatus >= 500 {
-            return CloudError(code: "SERVER", message: "في الخادم مشكلة الآن. حاولي بعد قليل.")
+            return CloudError(code: "SERVER", message: gw("في الخادم مشكلة الآن. حاولي بعد قليل.", "في الخادم مشكلة الآن. حاول بعد قليل."))
         }
         let code = g.status.isEmpty ? "HTTP_\(g.httpStatus)" : g.status
         return CloudError(code: code, message: "حدث خطأ من الخادم (\(code)).")

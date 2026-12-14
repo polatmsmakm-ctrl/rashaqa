@@ -22,12 +22,12 @@ struct StepsWalkCard: View {
                 if let done = walk.finished {
                     WalkFinishedRow(walk: done, person: person)
                 }
-                Text("يبدأ العدّ من الصفر لحظة الضغط، ويحسب خطوات هذه المشية ومسافتها وسعراتها بدقة حتى تُنهيها، ولو أغلقتِ التطبيق أثناءها.")
+                Text(gw("يبدأ العدّ من الصفر لحظة الضغط، ويحسب خطوات هذه المشية ومسافتها وسعراتها بدقة حتى تُنهيها، ولو أغلقتِ التطبيق أثناءها.", "يبدأ العدّ من الصفر لحظة الضغط، ويحسب خطوات هذه المشية ومسافتها وسعراتها بدقة حتى تُنهيها، ولو أغلقت التطبيق أثناءها."))
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 Button(action: startWalk) {
-                    Label("ابدئي المشي", systemImage: "play.fill")
+                    Label(gw("ابدئي المشي", "ابدأ المشي"), systemImage: "play.fill")
                 }
                 .buttonStyle(FilledButton(color: Theme.good))
             }
@@ -150,7 +150,7 @@ private struct WalkFinishedRow: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Label("انتهت مشيتك، أحسنتِ!", systemImage: "checkmark.seal.fill")
+            Label(gw("انتهت مشيتك، أحسنتِ!", "انتهت مشيتك، أحسنت!"), systemImage: "checkmark.seal.fill")
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(Theme.good)
             WalkRow(walk: walk, person: person)

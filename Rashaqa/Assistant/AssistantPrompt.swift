@@ -2,7 +2,7 @@ import Foundation
 
 /// Texts shown in more than one place.
 enum AssistantCopy {
-    static let privacy = "المحادثة والصور التي ترسلينها تُرسَل إلى Google Gemini لكي يردّ عليكِ."
+    static var privacy: String { gw("المحادثة والصور التي ترسلينها تُرسَل إلى Google Gemini لكي يردّ عليكِ.", "المحادثة والصور التي ترسلها تُرسَل إلى Google Gemini لكي يردّ عليك.") }
 }
 
 /// The system instruction sent with every request: today's facts first, then the rules.
@@ -15,24 +15,40 @@ enum AssistantPrompt {
         let year = c.year ?? 2026
         let time = String(format: "%02d:%02d", c.hour ?? 0, c.minute ?? 0)
         let weekday = Fmt.weekday(now)
+        let male = store.d.profile?.sex == .male
         var lines: [String] = []
         lines.append("اليوم: \(Fmt.longDate(now)) \(year) (\(today))، الساعة \(time).")
         lines.append("رقم اليوم في جدول الوجبات (day_index): \(weekday - 1)، وفي جدول التمارين (weekday): \(weekday).")
         if let p = store.d.profile {
             let trimmed = p.name.trimmingCharacters(in: .whitespacesAndNewlines)
             let name = trimmed.isEmpty ? "بدون اسم" : trimmed
-            lines.append("المستخدمة: \(name)، \(p.age) سنة، طولها \(Fmt.n(p.height)) سم، وزنها \(Fmt.n(p.weight, digits: 1)) كغ، والوزن الذي تريده \(Fmt.n(p.goalWeight, digits: 1)) كغ. هدفها في التطبيق: \(p.goal.title). نشاطها: \(p.activity.title).")
+            if male {
+                lines.append("المستخدم: \(name)، ذكر، \(p.age) سنة، طوله \(Fmt.n(p.height)) سم، وزنه \(Fmt.n(p.weight, digits: 1)) كغ، والوزن الذي يريده \(Fmt.n(p.goalWeight, digits: 1)) كغ. هدفه في التطبيق: \(p.goal.title). نشاطه: \(p.activity.title).")
+            } else {
+                lines.append("المستخدمة: \(name)، أنثى، \(p.age) سنة، طولها \(Fmt.n(p.height)) سم، وزنها \(Fmt.n(p.weight, digits: 1)) كغ، والوزن الذي تريده \(Fmt.n(p.goalWeight, digits: 1)) كغ. هدفها في التطبيق: \(p.goal.title). نشاطها: \(p.activity.title).")
+            }
         }
         if let t = store.targets {
-            lines.append("أهدافها اليومية: \(Fmt.n(t.kcal)) سعرة، بروتين \(Fmt.n(t.protein)) غ، نشويات \(Fmt.n(t.carbs)) غ، دهون \(Fmt.n(t.fat)) غ، ماء \(Fmt.n(t.water)) مل.")
+            lines.append((male ? "أهدافه اليومية: " : "أهدافها اليومية: ") + "\(Fmt.n(t.kcal)) سعرة، بروتين \(Fmt.n(t.protein)) غ، نشويات \(Fmt.n(t.carbs)) غ، دهون \(Fmt.n(t.fat)) غ، ماء \(Fmt.n(t.water)) مل.")
         }
         let eaten = store.totals(today)
-        lines.append("ما أكلته اليوم حتى الآن: \(Fmt.n(eaten.kcal)) سعرة، بروتين \(Fmt.n(eaten.p)) غ. شربت \(store.water(today)) مل ماء.")
+        lines.append((male ? "ما أكله اليوم حتى الآن: " : "ما أكلته اليوم حتى الآن: ")
+                     + "\(Fmt.n(eaten.kcal)) سعرة، بروتين \(Fmt.n(eaten.p)) غ. " + (male ? "شرب " : "شربت ") + "\(store.water(today)) مل ماء.")
         let plan = store.plansForGain ? "زيادة الوزن والعضل" : "إنقاص الوزن"
         let place = store.trainsAtHome ? "في البيت" : "في النادي"
         let workout = store.workout(on: now)?.title ?? "راحة"
-        lines.append("جدولها الغذائي: \(plan). تتمرّن \(place). تمرين اليوم: \(workout).")
-        return "المعلومات الحالية:\n" + lines.joined(separator: "\n") + "\n\n" + rules
+        lines.append(male ? "جدوله الغذائي: \(plan). يتمرّن \(place). تمرين اليوم: \(workout)."
+                          : "جدولها الغذائي: \(plan). تتمرّن \(place). تمرين اليوم: \(workout).")
+        return "المعلومات الحالية:\n" + lines.joined(separator: "\n") + "\n\n" + (male ? maleRules : rules)
+    }
+
+    /// The rules for a male user: the same rules, with the user described and addressed as a man.
+    static var maleRules: String {
+        let intro = "المستخدمة فتاة من الكويت، هدفها زيادة وزن صحية بالعضل، وتشكيل الأرداف، مع بقاء الخصر صغيرًا."
+        let maleIntro = "المستخدم رجل. خاطبيه دائمًا بصيغة المذكر (أنتَ، وزنك، سجّل، ابدأ)، ولا تخاطبيه بصيغة المؤنث أبدًا. كل ما تقوله القواعد التالية عن «المستخدمة» وضمائرها (طعامها، جدولها، اسأليها…) ينطبق عليه هو بصيغة المذكر. لا تفترضي أن هدفه الأرداف؛ اعتمدي على هدفه في التطبيق وأسئلته."
+        return rules
+            .replacingOccurrences(of: intro, with: maleIntro)
+            .replacingOccurrences(of: "وخاطبيها دائمًا بصيغة المؤنث", with: "وخاطبيه دائمًا بصيغة المذكر")
     }
 
     static let rules = """

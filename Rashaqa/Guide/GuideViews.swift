@@ -65,7 +65,7 @@ struct GuideView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
-                Text("دليل مختصر مبني على الأدلة العلمية لما يساعدكِ في الأكل والتمرين. اختاري دليل هدفكِ، وارجعي إلى الأساسيات المشتركة متى احتجتِ.")
+                Text(gw("دليل مختصر مبني على الأدلة العلمية لما يساعدكِ في الأكل والتمرين. اختاري دليل هدفكِ، وارجعي إلى الأساسيات المشتركة متى احتجتِ.", "دليل مختصر مبني على الأدلة العلمية لما يساعدك في الأكل والتمرين. اختر دليل هدفك، وارجع إلى الأساسيات المشتركة متى احتجت."))
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                 ForEach(mainChapters) { c in
@@ -83,7 +83,7 @@ struct GuideView: View {
                     GuideChapterCard(chapter: GuideLibrary.references, current: false, large: false)
                 }
                 .buttonStyle(.plain)
-                Text("للتثقيف العام وليس استشارة طبية. مع أي حالة صحية أو حمل أو رضاعة، استشيري الطبيب.")
+                Text(gw("للتثقيف العام وليس استشارة طبية. مع أي حالة صحية أو حمل أو رضاعة، استشيري الطبيب.", "للتثقيف العام وليس استشارة طبية. مع أي حالة صحية أو حمل أو رضاعة، استشر الطبيب."))
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                     .padding(.top, 4)
@@ -118,7 +118,7 @@ private struct GuideChapterCard: View {
                 .background(GuideStyle.color(chapter.id), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
             VStack(alignment: .leading, spacing: 6) {
                 if current {
-                    Text("هدفكِ الحالي")
+                    Text(gw("هدفكِ الحالي", "هدفك الحالي"))
                         .font(.caption.weight(.bold))
                         .foregroundStyle(.white)
                         .padding(.horizontal, 10)
@@ -354,7 +354,7 @@ private struct GuideSeeLink: View {
                     Image(systemName: chapter.icon)
                         .foregroundStyle(GuideStyle.color(chapter.id))
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("اقرئي أيضًا")
+                        Text(gw("اقرئي أيضًا", "اقرأ أيضًا"))
                             .font(.caption)
                             .foregroundStyle(.secondary)
                         Text(chapter.title)

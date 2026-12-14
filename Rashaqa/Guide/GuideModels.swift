@@ -41,37 +41,37 @@ struct GuideHeadingRef: Identifiable {
 }
 
 enum GuideLibrary {
-    static let basics = GuideChapter(
+    static var basics: GuideChapter { GuideChapter(
         id: "basics",
         title: "أساسيات مشتركة",
         short: "أساسيات مشتركة",
         subtitle: "الطاقة والبروتين، التمرين، النوم، المكملات، وما يخص المرأة.",
         icon: "square.grid.2x2.fill",
-        blocks: GuideBasics.blocks())
+        blocks: GuideBasics.blocks()) }
 
-    static let lose = GuideChapter(
+    static var lose: GuideChapter { GuideChapter(
         id: "lose",
         title: "دليل فقدان الوزن",
         short: "فقدان الوزن",
-        subtitle: "عجز معتدل في السعرات، بروتين عالٍ، وتمرين مقاومة يحفظ عضلاتكِ.",
+        subtitle: gw("عجز معتدل في السعرات، بروتين عالٍ، وتمرين مقاومة يحفظ عضلاتكِ.", "عجز معتدل في السعرات، بروتين عالٍ، وتمرين مقاومة يحفظ عضلاتك."),
         icon: "arrow.down.circle.fill",
-        blocks: GuideLose.blocks())
+        blocks: GuideLose.blocks()) }
 
-    static let gain = GuideChapter(
+    static var gain: GuideChapter { GuideChapter(
         id: "gain",
         title: "دليل زيادة الوزن مع الحفاظ على العضلات",
         short: "زيادة الوزن",
         subtitle: "فائض صغير في السعرات وتمرين متدرّج، لتزيد العضلات لا الدهون.",
         icon: "arrow.up.circle.fill",
-        blocks: GuideGain.blocks())
+        blocks: GuideGain.blocks()) }
 
-    static let references = GuideChapter(
+    static var references: GuideChapter { GuideChapter(
         id: "refs",
         title: "المراجع",
         short: "المراجع",
         subtitle: "الدراسات والتوصيات العلمية التي بُني عليها الدليل.",
         icon: "books.vertical.fill",
-        blocks: GuideReferences.blocks())
+        blocks: GuideReferences.blocks()) }
 
     static var all: [GuideChapter] { [lose, gain, basics, references] }
 

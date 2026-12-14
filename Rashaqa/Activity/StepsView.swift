@@ -166,16 +166,16 @@ private struct StepsGoalMessage: View {
                     .foregroundStyle(.secondary)
             } else if steps >= target {
                 VStack(spacing: 4) {
-                    Label("وصلتِ إلى هدفك اليوم، أحسنتِ!", systemImage: "checkmark.seal.fill")
+                    Label(gw("وصلتِ إلى هدفك اليوم، أحسنتِ!", "وصلت إلى هدفك اليوم، أحسنت!"), systemImage: "checkmark.seal.fill")
                         .foregroundStyle(Theme.good)
                     if steps > target {
-                        Text("تجاوزتِ الهدف بـ " + StepFmt.steps(steps - target) + " خطوة")
+                        Text(gw("تجاوزتِ الهدف بـ ", "تجاوزت الهدف بـ ") + StepFmt.steps(steps - target) + " خطوة")
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                     }
                 }
             } else {
-                Text("تبقّى لكِ " + StepFmt.steps(target - steps) + " خطوة")
+                Text(gw("تبقّى لكِ ", "تبقّى لك ") + StepFmt.steps(target - steps) + " خطوة")
             }
         }
         .font(.headline)
@@ -271,7 +271,7 @@ private struct StepsFloorsTile: View {
     var body: some View {
         if counter.canCountFloors {
             StepsTile(icon: "stairs", color: Theme.upper, title: "الطوابق",
-                      value: Fmt.int(counter.floors ?? 0), unit: "", note: "صعدتِها اليوم")
+                      value: Fmt.int(counter.floors ?? 0), unit: "", note: gw("صعدتِها اليوم", "صعدتها اليوم"))
         } else {
             StepsTile(icon: "clock", color: Theme.upper, title: "وقت المشي",
                       value: "≈ " + Fmt.int(counter.today / 100), unit: "دقيقة",
@@ -330,7 +330,7 @@ private struct StepsAboutCard: View {
                 .font(.headline)
                 .foregroundStyle(Theme.good)
             Text("يأتي العدّ من مستشعر الحركة في هاتفك، وهي الأرقام نفسها التي يعرضها تطبيق «صحتي». "
-                 + "لكي يكون العدّ دقيقاً، أبقي الهاتف معكِ في جيبك أو في يدك أثناء المشي.")
+                 + gw("لكي يكون العدّ دقيقاً، أبقي الهاتف معكِ في جيبك أو في يدك أثناء المشي.", "لكي يكون العدّ دقيقاً، أبقِ الهاتف معك في جيبك أو في يدك أثناء المشي."))
             Text("يقيس الهاتف المسافة ويضبطها من مشياتك التي يُسجَّل فيها الموقع، وإن لم يقِسها قدّرناها "
                  + "من طولك. أما السعرات فتقدير لما أحرقه المشي وحده: نحو نصف سعرة لكل كيلوغرام من وزنك في كل كيلومتر.")
             Text("الخطوات لا تُضاف إلى سعراتك؛ نشاطك محسوب ضمن الهدف.")

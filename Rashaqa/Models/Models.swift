@@ -24,11 +24,11 @@ enum Activity: String, Codable, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .sedentary: return "قليلة الحركة"
+        case .sedentary: return gw("قليلة الحركة", "قليل الحركة")
         case .light: return "نشاط خفيف"
         case .moderate: return "نشاط متوسط"
         case .active: return "نشاط عالٍ"
-        case .athlete: return "رياضية جداً"
+        case .athlete: return gw("رياضية جداً", "رياضي جداً")
         }
     }
 
@@ -67,9 +67,9 @@ enum Goal: String, Codable, CaseIterable, Identifiable {
 
     var detail: String {
         switch self {
-        case .lose: return "عجز 20% من احتياجكِ، نتيجة أسرع"
+        case .lose: return gw("عجز 20% من احتياجكِ، نتيجة أسرع", "عجز 20% من احتياجك، نتيجة أسرع")
         case .loseSlow: return "عجز 10%، أسهل في الالتزام"
-        case .maintain: return "مساوٍ لاحتياجكِ اليومي"
+        case .maintain: return gw("مساوٍ لاحتياجكِ اليومي", "مساوٍ لاحتياجك اليومي")
         case .gain: return "فائض 10% مع تمارين المقاومة"
         }
     }

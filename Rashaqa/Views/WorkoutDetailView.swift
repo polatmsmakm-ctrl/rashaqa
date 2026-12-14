@@ -418,7 +418,7 @@ private struct RestBar: View {
             Spacer()
             Button { timer.add(15) } label: { Text("+15") }
                 .buttonStyle(SoftButton(color: .white))
-            Button { timer.stop() } label: { Text("تخطي") }
+            Button { timer.stop() } label: { Text(gw("تخطي", "تخطَّ")) }
                 .buttonStyle(SoftButton(color: .white))
         }
         .padding(.horizontal, 16)

@@ -46,13 +46,13 @@ struct ProgressPhotoSession: View {
                 }
                 .ignoresSafeArea()
             }
-            .confirmationDialog("هل تتركين الصور دون حفظ؟", isPresented: $confirmDiscard, titleVisibility: .visible) {
+            .confirmationDialog(gw("هل تتركين الصور دون حفظ؟", "هل تترك الصور دون حفظ؟"), isPresented: $confirmDiscard, titleVisibility: .visible) {
                 Button("تجاهل الصور", role: .destructive) { dismiss() }
             }
             .alert("تعذّر حفظ الصور", isPresented: $failed) {
                 Button("حسنًا", role: .cancel) {}
             } message: {
-                Text("تأكدي من وجود مساحة كافية في الجوال وحاولي مرة أخرى.")
+                Text(gw("تأكدي من وجود مساحة كافية في الجوال وحاولي مرة أخرى.", "تأكد من وجود مساحة كافية في الجوال وحاول مرة أخرى."))
             }
         }
         .interactiveDismissDisabled(!shots.isEmpty)
@@ -75,7 +75,7 @@ struct ProgressPhotoSession: View {
             ProgressStepFrame(shot: shots[step], previous: ghost ? previous : nil, preparing: preparing,
                               onCamera: { pick(.camera) }, onLibrary: { pick(.photoLibrary) })
             if previous != nil {
-                Toggle("أظهري الصورة السابقة كمرجع", isOn: $ghost)
+                Toggle(gw("أظهري الصورة السابقة كمرجع", "أظهر الصورة السابقة كمرجع"), isOn: $ghost)
                     .font(.subheadline)
             }
             if shots[step] != nil {
@@ -233,7 +233,7 @@ private struct ProgressStepFrame: View {
                         .font(.system(size: 54))
                         .foregroundStyle(Theme.primary.opacity(0.7))
                     if let previous = previous {
-                        Text("صورتكِ السابقة كمرجع · " + ProgressPhotoDates.short(previous.day))
+                        Text(gw("صورتكِ السابقة كمرجع · ", "صورتك السابقة كمرجع · ") + ProgressPhotoDates.short(previous.day))
                             .font(.caption.weight(.semibold))
                             .foregroundStyle(.secondary)
                     }
@@ -249,11 +249,11 @@ private struct ProgressStepFrame: View {
     private var buttons: some View {
         VStack(spacing: 10) {
             Button(action: onCamera) {
-                Label("صوّري بالكاميرا", systemImage: "camera.fill")
+                Label(gw("صوّري بالكاميرا", "صوّر بالكاميرا"), systemImage: "camera.fill")
             }
             .buttonStyle(FilledButton())
             Button(action: onLibrary) {
-                Label("اختاري من الصور", systemImage: "photo.on.rectangle")
+                Label(gw("اختاري من الصور", "اختر من الصور"), systemImage: "photo.on.rectangle")
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(SoftButton())

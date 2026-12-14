@@ -82,11 +82,11 @@ struct GoalPaceSection: View {
         if Nutrition.coachKcal(p) != nil {
             return "سعراتك محددة من المدربة، لذلك تبقى كما هي. التواريخ تقديرية لكل سرعة."
         }
-        if p.goal == .maintain { return "هدفكِ تثبيت الوزن، فلا يوجد تاريخ وصول." }
+        if p.goal == .maintain { return gw("هدفكِ تثبيت الوزن، فلا يوجد تاريخ وصول.", "هدفك تثبيت الوزن، فلا يوجد تاريخ وصول.") }
         let picked = GoalPace.of(p)
         let detail = picked.map { $0.detail(gaining: p.goal == .gain) + " " } ?? ""
-        return detail + "اختاري السرعة التي تناسبكِ، فتتغير سعراتكِ اليومية وكميات جدول الوجبات تلقائيًا. "
-            + "التاريخ تقديري ويتحسن كلما سجّلتِ وزنكِ أسبوعيًا."
+        return detail + gw("اختاري السرعة التي تناسبكِ، فتتغير سعراتكِ اليومية وكميات جدول الوجبات تلقائيًا. ", "اختر السرعة التي تناسبك، فتتغير سعراتك اليومية وكميات جدول الوجبات تلقائيًا. ")
+            + gw("التاريخ تقديري ويتحسن كلما سجّلتِ وزنكِ أسبوعيًا.", "التاريخ تقديري ويتحسن كلما سجّلت وزنك أسبوعيًا.")
     }
 }
 
@@ -121,14 +121,14 @@ struct GoalPaceSummary: View {
                 }
             }
             if abs(remaining) < 0.5 {
-                Text("وصلتِ إلى وزنكِ المستهدف، أحسنتِ! 🎉 يمكنكِ تغيير هدفكِ إلى تثبيت الوزن من «تعديل بياناتي».")
+                Text(gw("وصلتِ إلى وزنكِ المستهدف، أحسنتِ! 🎉 يمكنكِ تغيير هدفكِ إلى تثبيت الوزن من «تعديل بياناتي».", "وصلت إلى وزنك المستهدف، أحسنت! 🎉 يمكنك تغيير هدفك إلى تثبيت الوزن من «تعديل بياناتي»."))
                     .font(.subheadline)
                     .foregroundStyle(Theme.good)
                     .fixedSize(horizontal: false, vertical: true)
             } else if GoalPaceSummary.mismatch(p) {
                 Text(p.goal == .gain
-                     ? "وزنكِ المستهدف أقل من وزنكِ الحالي، بينما هدفكِ زيادة الوزن. عدّلي الهدف من «تعديل بياناتي»."
-                     : "وزنكِ المستهدف أعلى من وزنكِ الحالي، بينما هدفكِ إنقاص الوزن. عدّلي الهدف من «تعديل بياناتي».")
+                     ? gw("وزنكِ المستهدف أقل من وزنكِ الحالي، بينما هدفكِ زيادة الوزن. عدّلي الهدف من «تعديل بياناتي».", "وزنك المستهدف أقل من وزنك الحالي، بينما هدفك زيادة الوزن. عدّل الهدف من «تعديل بياناتي».")
+                     : gw("وزنكِ المستهدف أعلى من وزنكِ الحالي، بينما هدفكِ إنقاص الوزن. عدّلي الهدف من «تعديل بياناتي».", "وزنك المستهدف أعلى من وزنك الحالي، بينما هدفك إنقاص الوزن. عدّل الهدف من «تعديل بياناتي»."))
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -171,12 +171,12 @@ struct GoalPaceRow: View {
                 .background(color, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 6) {
-                    Text(option.pace?.title ?? "سعراتكِ الحالية")
+                    Text(option.pace?.title ?? gw("سعراتكِ الحالية", "سعراتك الحالية"))
                         .font(.subheadline.weight(.bold))
                         .lineLimit(1)
                         .fixedSize()
                     if option.pace == .recommended {
-                        Text("الأفضل لكِ")
+                        Text(gw("الأفضل لكِ", "الأفضل لك"))
                             .font(.caption2.weight(.semibold))
                             .lineLimit(1)
                             .fixedSize()
@@ -204,7 +204,7 @@ struct GoalPaceRow: View {
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                 } else {
-                    Text("لن تصلي بهذه السعرات")
+                    Text(gw("لن تصلي بهذه السعرات", "لن تصل بهذه السعرات"))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.trailing)
@@ -231,7 +231,7 @@ struct GoalPaceCard: View {
         if p.goal != .maintain && !options.isEmpty && !GoalPaceSummary.mismatch(p)
             && !GoalArrival(weeklyChange: 0, profile: p).reached {
             VStack(alignment: .leading, spacing: 10) {
-                Text("متى تصلين إلى " + Fmt.n(p.goalWeight, digits: 1) + " كغ؟")
+                Text(gw("متى تصلين إلى ", "متى تصل إلى ") + Fmt.n(p.goalWeight, digits: 1) + " كغ؟")
                     .font(.headline)
                 ForEach(options) { option in
                     Button {
@@ -243,7 +243,7 @@ struct GoalPaceCard: View {
                     .buttonStyle(.plain)
                     if option.id != options.last?.id { Divider() }
                 }
-                Text("الموصى به هو الأنسب لجسمكِ، ويمكنكِ تغييره لاحقًا من «حسابي».")
+                Text(gw("الموصى به هو الأنسب لجسمكِ، ويمكنكِ تغييره لاحقًا من «حسابي».", "الموصى به هو الأنسب لجسمك، ويمكنك تغييره لاحقًا من «حسابي»."))
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

@@ -33,7 +33,7 @@ enum GoalPace: String, CaseIterable, Identifiable {
             }
         }
         switch self {
-        case .recommended: return "نزول ثابت تحافظين فيه على عضلك وطاقتك."
+        case .recommended: return gw("نزول ثابت تحافظين فيه على عضلك وطاقتك.", "نزول ثابت تحافظ فيه على عضلك وطاقتك.")
         case .average: return "أسرع قليلًا، ويحتاج إلى التزام أكبر بالأكل."
         case .fast: return "أسرع نزول، لكنه أصعب وقد يُفقد شيئًا من العضل."
         }

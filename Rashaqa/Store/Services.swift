@@ -264,7 +264,7 @@ enum Notifier {
             for h in stride(from: 10, through: 20, by: 2) {
                 let c = UNMutableNotificationContent()
                 c.title = "حان وقت كوب ماء"
-                c.body = "كوب ماء الآن يقرّبكِ من هدف اليوم. سجّليه في رشاقة."
+                c.body = gw("كوب ماء الآن يقرّبكِ من هدف اليوم. سجّليه في رشاقة.", "كوب ماء الآن يقرّبك من هدف اليوم. سجّله في رشاقة.")
                 c.sound = .default
                 let t = UNCalendarNotificationTrigger(dateMatching: DateComponents(hour: h, minute: 0), repeats: true)
                 center.add(UNNotificationRequest(identifier: "water-\(h)", content: c, trigger: t))
