@@ -114,7 +114,7 @@ struct GoalPaceSummary: View {
                 weight("الهدف", p.goalWeight)
                 Spacer(minLength: 0)
                 if abs(remaining) >= 0.5 {
-                    Text((remaining > 0 ? "تبقّى +" : "تبقّى −") + Fmt.n(abs(remaining), digits: 1) + " كغ")
+                    Text("تبقّى " + Fmt.n(abs(remaining), digits: 1) + " كغ")
                         .font(.subheadline.weight(.semibold))
                         .monospacedDigit()
                         .foregroundStyle(Theme.primary)
@@ -173,9 +173,13 @@ struct GoalPaceRow: View {
                 HStack(spacing: 6) {
                     Text(option.pace?.title ?? "سعراتكِ الحالية")
                         .font(.subheadline.weight(.bold))
+                        .lineLimit(1)
+                        .fixedSize()
                     if option.pace == .recommended {
                         Text("الأفضل لكِ")
                             .font(.caption2.weight(.semibold))
+                            .lineLimit(1)
+                            .fixedSize()
                             .padding(.horizontal, 6).padding(.vertical, 2)
                             .background(Theme.good.opacity(0.15), in: Capsule())
                             .foregroundStyle(Theme.good)
