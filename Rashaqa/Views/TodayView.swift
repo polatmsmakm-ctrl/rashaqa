@@ -10,8 +10,14 @@ struct TodayView: View {
             ScrollView {
                 VStack(spacing: 16) {
                     HeroCard()
+                    MotivationCard()
                     CheckInCard()
+                    CycleTodayCard()
                     WaterCard()
+                    Group {
+                        RamadanTodayCard()
+                        ProteinEveningCard()
+                    }
                     StepsCard()
                     TodayWorkoutCard { path.append($0) }
                     NextMealCard(tab: $tab)

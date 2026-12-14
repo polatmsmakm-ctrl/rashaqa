@@ -30,7 +30,7 @@ struct AssistantLauncher: View {
             AssistantView(model: AssistantModel.shared)
         }
         .onAppear {
-            if Screens.take("assistant") {
+            if Screens.take("assistant") || Screens.take("offline") {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { show = true }
             }
         }
@@ -68,11 +68,11 @@ struct AssistantView: View {
         NavigationStack {
             VStack(spacing: 0) {
                 chat
-                if ready {
-                    inputBar
-                } else {
-                    AssistantSetupCard { showSettings = true }
+                if !model.hasKey && (!store.demo || Screens.name == "offline") {
+                    // without a key the assistant answers from its saved answers
+                    AssistantOfflineBanner { showSettings = true }
                 }
+                inputBar
             }
             .background(Theme.bg.ignoresSafeArea())
             .navigationTitle("المساعد")
@@ -121,7 +121,8 @@ struct AssistantView: View {
                     ForEach(model.messages) { m in
                         AssistantMessageRow(message: m,
                                             onUndo: { a in model.undo(a, in: m.id, store: store) },
-                                            onRetry: { model.retry(m.id, store: store) })
+                                            onRetry: { model.retry(m.id, store: store) },
+                                            onSuggest: { s in model.send(s, image: nil, store: store) })
                             .id(m.id)
                     }
                     if model.busy {
@@ -237,7 +238,7 @@ struct AssistantView: View {
     }
 
     private func pick(_ suggestion: String) {
-        guard ready else {
+        if suggestion == AssistantSuggestions.photo && !ready {
             showSettings = true
             return
         }
@@ -341,6 +342,7 @@ struct AssistantMessageRow: View {
     let message: ChatMessage
     var onUndo: (AssistantAction) -> Void
     var onRetry: () -> Void
+    var onSuggest: (String) -> Void = { _ in }
 
     var body: some View {
         switch message.role {
@@ -381,6 +383,11 @@ struct AssistantMessageRow: View {
         HStack(alignment: .top, spacing: 8) {
             AssistantAvatar()
             VStack(alignment: .leading, spacing: 8) {
+                if message.offline {
+                    Label(AssistantOffline.label, systemImage: "tray.full.fill")
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                }
                 if !message.text.isEmpty {
                     Text(AssistantMarkdown.render(message.text))
                         .foregroundStyle(Color.primary)
@@ -391,6 +398,9 @@ struct AssistantMessageRow: View {
                 }
                 ForEach(message.actions) { a in
                     AssistantActionChip(action: a) { onUndo(a) }
+                }
+                if !message.suggestions.isEmpty {
+                    AssistantSuggestionChips(items: message.suggestions, onPick: onSuggest)
                 }
             }
             Spacer(minLength: 24)

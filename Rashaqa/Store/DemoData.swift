@@ -78,11 +78,15 @@ enum DemoData {
                 d.sessions.append(WorkoutSession(day: Fmt.dayKey(day), workoutId: id, title: w.title))
             }
         }
+        if TrainingDemo.screens.contains(Screens.name) { TrainingDemo.fill(&d) }  // 8 weeks of training (Training/TrainingDemo.swift)
         d.favorites = ["chicken-kabsa", "greek-yogurt-nonfat", "sukkari-dates"]
         d.recents = ["spanish-latte", "boiled-egg", "whole-wheat-toast", "chicken-kabsa"]
         d.reminders = Reminders.demo  // a few reminders on (Activity/MoreReminders.swift); never scheduled
+        FoodDemo.fill(&d)  // saved meals, shopping ticks, Ramadan mode for "ramadan" (Food/FoodDemo.swift)
         if Screens.name == "report" { WeeklyReportDemo.fill(&d) }  // a full week (Backup/WeeklyReport.swift)
         if Screens.name == "checkin" || Screens.name == "checkins" { CheckInDemo.fill(&d) }  // lean gain + a due check-in (Progress/CheckInDemo.swift)
+        BodyDemo.fill(&d)  // cycle (day 12), a week of sleep, the neck on the measurements (Body/BodyDemo.swift)
+        MotivationDemo.fill(&d)  // measurement goals; badge history for awards/monthly/celebrate (Motivation/MotivationHooks.swift)
         return d
     }
 }

@@ -2,3 +2,4 @@
 "NSCameraUsageDescription" = "لمسح باركود المنتجات، ولتصوير ملصق منتج أو صور التقدم";
 "NSMotionUsageDescription" = "نستخدم «الحركة واللياقة» لحساب خطواتكِ اليومية وعرضها في رشاقة";
 "NSPhotoLibraryAddUsageDescription" = "لكي تحفظي تقريركِ الأسبوعي في الصور";
+"NSFaceIDUsageDescription" = "لفتح رشاقة بـ Face ID عندما يكون قفل التطبيق مفعّلًا";

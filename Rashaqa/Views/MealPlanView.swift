@@ -6,6 +6,7 @@ struct MealPlanView: View {
     @State private var editing: PlanTarget?
     @State private var confirmReset = false
     @State private var switchTo: String?
+    @State private var shopping = false
 
     private var todayIndex: Int { Fmt.weekday(Date()) - 1 }
 
@@ -14,6 +15,7 @@ struct MealPlanView: View {
             ScrollView {
                 VStack(spacing: 16) {
                     DayPicker(selected: $dayIndex, today: todayIndex)
+                    RamadanPlanBanner()
                     if store.d.plan.indices.contains(dayIndex) {
                         let day = store.d.plan[dayIndex]
                         PlanTotals(day: day)
@@ -31,6 +33,9 @@ struct MealPlanView: View {
             .background(Theme.bg.ignoresSafeArea())
             .navigationTitle("الجدول الغذائي")
             .toolbar {
+                ToolbarItem(placement: .primaryAction) {
+                    Button { shopping = true } label: { Image(systemName: "cart") }
+                }
                 ToolbarItem(placement: .primaryAction) {
                     Menu {
                         if let t = store.targets {
@@ -57,6 +62,8 @@ struct MealPlanView: View {
                 }
             }
             .sheet(item: $editing) { t in PlanMealEditor(target: t) }
+            .sheet(isPresented: $shopping) { ShoppingListView() }
+            .onAppear { if Screens.take("shopping") { shopping = true } }
             .confirmationDialog(switchTo == "gain" ? "التبديل إلى جدول زيادة الوزن والعضل؟" : "التبديل إلى جدول إنقاص الوزن؟",
                                 isPresented: Binding(get: { switchTo != nil }, set: { if !$0 { switchTo = nil } }),
                                 titleVisibility: .visible) {
@@ -171,7 +178,7 @@ private struct PlanMealCard: View {
                 .foregroundStyle(Theme.primary)
                 .frame(width: 30, height: 30)
                 .background(Theme.soft, in: Circle())
-            Text(meal.title).font(.headline)
+            Text(store.planMealTitle(meal)).font(.headline)
             Spacer()
             Text(Fmt.n(m.kcal) + " سعرة").font(.subheadline.weight(.semibold)).monospacedDigit()
         }
@@ -326,7 +333,7 @@ private struct PlanMealEditor: View {
                     }
                 }
             }
-            .navigationTitle(meal.map { Fmt.weekdays[target.day] + " · " + $0.title } ?? "")
+            .navigationTitle(meal.map { Fmt.weekdays[target.day] + " · " + store.planMealTitle($0) } ?? "")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) { Button("تم") { dismiss() } }

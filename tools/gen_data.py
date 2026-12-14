@@ -720,6 +720,50 @@ EX = {
                            "الحبل من البكرة السفلية بين الساقين، ادفعي الحوض إلى الخلف ثم إلى الأمام بشدّ الأرداف."),
 }
 
+# Alternatives for each exercise (2-3 ids from EX, same muscle, gym or home), emitted as the
+# optional "alt" list of the exercise. The workout screen offers them under «بديل».
+ALTERNATIVES = {
+    "hip-thrust": ["dumbbell-hip-thrust", "banded-glute-bridge", "cable-pull-through"],
+    "dumbbell-hip-thrust": ["hip-thrust", "banded-glute-bridge", "kettlebell-swing"],
+    "banded-glute-bridge": ["dumbbell-hip-thrust", "hip-thrust", "ankle-weight-donkey-kick"],
+    "goblet-squat": ["kettlebell-sumo-squat", "leg-press", "bulgarian-split-squat"],
+    "kettlebell-sumo-squat": ["goblet-squat", "leg-press", "dumbbell-step-up"],
+    "leg-press": ["goblet-squat", "bulgarian-split-squat", "dumbbell-step-up"],
+    "bulgarian-split-squat": ["walking-lunge", "dumbbell-step-up", "goblet-squat"],
+    "walking-lunge": ["bulgarian-split-squat", "dumbbell-step-up", "goblet-squat"],
+    "dumbbell-step-up": ["bulgarian-split-squat", "walking-lunge", "leg-press"],
+    "leg-extension": ["bench-leg-extension", "goblet-squat", "leg-press"],
+    "bench-leg-extension": ["leg-extension", "goblet-squat", "bulgarian-split-squat"],
+    "standing-calf-raise": ["dumbbell-calf-raise"],
+    "dumbbell-calf-raise": ["standing-calf-raise"],
+    "romanian-deadlift": ["cable-pull-through", "kettlebell-swing", "lying-leg-curl"],
+    "cable-pull-through": ["romanian-deadlift", "kettlebell-swing", "hip-thrust"],
+    "kettlebell-swing": ["romanian-deadlift", "cable-pull-through", "dumbbell-hip-thrust"],
+    "lying-leg-curl": ["seated-leg-curl", "bench-leg-curl", "romanian-deadlift"],
+    "seated-leg-curl": ["lying-leg-curl", "bench-leg-curl", "romanian-deadlift"],
+    "bench-leg-curl": ["lying-leg-curl", "seated-leg-curl", "romanian-deadlift"],
+    "cable-kickback": ["ankle-weight-donkey-kick", "cable-pull-through", "banded-glute-bridge"],
+    "ankle-weight-donkey-kick": ["cable-kickback", "banded-glute-bridge", "dumbbell-hip-thrust"],
+    "hip-abduction": ["banded-hip-abduction", "cable-hip-abduction", "banded-lateral-walk"],
+    "banded-hip-abduction": ["hip-abduction", "cable-hip-abduction", "banded-lateral-walk"],
+    "banded-lateral-walk": ["banded-hip-abduction", "cable-hip-abduction", "hip-abduction"],
+    "cable-hip-abduction": ["hip-abduction", "banded-hip-abduction", "banded-lateral-walk"],
+    "lat-pulldown": ["narrow-lat-pulldown", "single-arm-row", "seated-cable-row"],
+    "narrow-lat-pulldown": ["lat-pulldown", "seated-cable-row", "single-arm-row"],
+    "seated-cable-row": ["single-arm-row", "narrow-lat-pulldown", "lat-pulldown"],
+    "single-arm-row": ["seated-cable-row", "lat-pulldown", "narrow-lat-pulldown"],
+    "dumbbell-shoulder-press": ["lateral-raise", "incline-dumbbell-press"],
+    "lateral-raise": ["face-pull", "dumbbell-shoulder-press"],
+    "face-pull": ["lateral-raise", "seated-cable-row"],
+    "incline-dumbbell-press": ["dumbbell-bench-press", "machine-chest-press"],
+    "machine-chest-press": ["dumbbell-bench-press", "incline-dumbbell-press"],
+    "dumbbell-bench-press": ["incline-dumbbell-press", "machine-chest-press"],
+    "rope-pushdown": ["overhead-triceps"],
+    "overhead-triceps": ["rope-pushdown"],
+    "dumbbell-curl": ["hammer-curl"],
+    "hammer-curl": ["dumbbell-curl"],
+}
+
 WORKOUTS = [
     ("lower-a", "سفلي أ", "أرداف وفخذ أمامي", "lower",
      ["hip-thrust", "goblet-squat", "bulgarian-split-squat", "leg-press", "leg-extension", "standing-calf-raise"]),
@@ -955,8 +999,13 @@ def build_pilates():
 
 def exercise(eid):
     ar, en, muscle, sets, reps, rest, vid, tip = EX[eid]
-    return {"id": eid, "name": ar, "en": en, "muscle": muscle, "sets": sets,
-            "reps": reps, "rest": rest, "video": yt(vid), "tip": tip}
+    out = {"id": eid, "name": ar, "en": en, "muscle": muscle, "sets": sets,
+           "reps": reps, "rest": rest, "video": yt(vid), "tip": tip}
+    alt = ALTERNATIVES.get(eid, [])
+    assert all(a in EX and a != eid for a in alt) and len(alt) == len(set(alt)), eid
+    if alt:
+        out["alt"] = alt
+    return out
 
 
 def build_workouts():
@@ -973,6 +1022,7 @@ def build_workouts():
         used.update(ids)
         workouts.append({"id": wid, "title": title, "subtitle": sub, "kind": kind, "place": "home",
                          "gear": gear, "exercises": [exercise(e) for e in ids]})
+    assert all(k in EX for k in ALTERNATIVES), [k for k in ALTERNATIVES if k not in EX]
     library = [exercise(e) for e in EX]
     stretches, routines = build_stretches()
     pilates, pilates_routines = build_pilates()

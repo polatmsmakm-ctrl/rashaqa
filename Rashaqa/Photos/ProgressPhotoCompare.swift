@@ -10,6 +10,11 @@ struct ProgressPhotoCompare: View {
     @State private var split: CGFloat = 0.5
     @State private var picked = false
 
+    /// `startSlider`: open in «سحب للمقارنة» (used by the screenshot `-screen slider`).
+    init(startSlider: Bool = false) {
+        _slider = State(initialValue: startSlider)
+    }
+
     var body: some View {
         ScrollView {
             VStack(spacing: 16) {
@@ -34,9 +39,11 @@ struct ProgressPhotoCompare: View {
         let days = store.poseDays(pose)
         if days.count < 2 {
             VStack(alignment: .leading, spacing: 8) {
-                Text("تحتاجين إلى صور «" + pose.title + "» بتاريخين مختلفين لكي تقارني.")
+                Text(gw("تحتاجين إلى صور «" + pose.title + "» بتاريخين مختلفين لكي تقارني.",
+                        "تحتاج إلى صور «" + pose.title + "» بتاريخين مختلفين لكي تقارن."))
                     .font(.subheadline.weight(.semibold))
-                Text("صوّري كل أسبوعين في المكان نفسه وبالإضاءة والملابس نفسها، ثم شاهدي الفرق هنا.")
+                Text(gw("صوّري كل أسبوعين في المكان نفسه وبالإضاءة والملابس نفسها، ثم شاهدي الفرق هنا.",
+                        "صوّر كل أسبوعين في المكان نفسه وبالإضاءة والملابس نفسها، ثم شاهد الفرق هنا."))
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
             }
@@ -84,12 +91,12 @@ private struct ProgressCompareLoaded: View {
             }
             Picker("طريقة المقارنة", selection: $slider) {
                 Text("جنبًا إلى جنب").tag(false)
-                Text("بالسحب").tag(true)
+                Text("سحب للمقارنة").tag(true)
             }
             .pickerStyle(.segmented)
             if slider {
                 ProgressBeforeAfterSlider(before: before, after: after, split: $split)
-                Text("اسحبي الخط يمينًا ويسارًا لكي تري الفرق.")
+                Text(gw("اسحبي الخط يمينًا ويسارًا لكي تري الفرق.", "اسحب الخط يمينًا ويسارًا لكي ترى الفرق."))
                     .font(.caption)
                     .foregroundStyle(.secondary)
             } else {
@@ -180,6 +187,8 @@ private struct ProgressBeforeAfterSlider: View {
     let before: ProgressPhoto
     let after: ProgressPhoto
     @Binding var split: CGFloat
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var nudged = false
 
     var body: some View {
         GeometryReader { g in
@@ -188,6 +197,18 @@ private struct ProgressBeforeAfterSlider: View {
         .aspectRatio(3.0 / 4.0, contentMode: .fit)
         .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
         .environment(\.layoutDirection, .leftToRight)
+        .onAppear(perform: nudge)
+    }
+
+    /// Moves the divider a little once, to show that it can be dragged.
+    private func nudge() {
+        guard !nudged, !reduceMotion else { return }
+        nudged = true
+        let start = split
+        withAnimation(.easeInOut(duration: 0.45).delay(0.3)) { split = min(start + 0.12, 0.98) }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.85) {
+            withAnimation(.spring(response: 0.45, dampingFraction: 0.7)) { split = start }
+        }
     }
 
     private func layers(width w: CGFloat, height h: CGFloat) -> some View {
@@ -277,7 +298,8 @@ private struct ProgressCompareSummary: View {
                     .foregroundStyle(Theme.primary)
                     .monospacedDigit()
             }
-            Text("قارني شكل الأرداف والخصر لا الرقم فقط: الشكل يتغيّر حتى لو لم يتحرّك الميزان.")
+            Text(gw("قارني شكل الأرداف والخصر لا الرقم فقط: الشكل يتغيّر حتى لو لم يتحرّك الميزان.",
+                    "قارن شكل الجسم لا الرقم فقط: الشكل يتغيّر حتى لو لم يتحرّك الميزان."))
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)

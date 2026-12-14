@@ -30,6 +30,8 @@ struct RootView: View {
                     .tag(RootTab.profile)
             }
             .overlay(alignment: .bottomTrailing) { AssistantLauncher(tab: tab) }
+            .modifier(MotivationRoot())
+            .modifier(QuickActionRouter(store: store, tab: $tab))
         }
     }
 }

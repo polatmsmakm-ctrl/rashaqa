@@ -32,6 +32,17 @@ struct AppData: Codable {
     var photos: [ProgressPhoto] = []
     /// Steps by day (past the 7 days the phone keeps) and finished walks (Activity/ActivityLog.swift).
     var activity = ActivityLog()
+    /// Saved meals, the shopping list ticks and Ramadan mode (Food/FoodData.swift).
+    var savedMeals: [SavedMeal] = []
+    var shopping = ShoppingState()
+    var ramadan = RamadanSettings()
+    /// Deload week and record celebrations (Training/TrainingState.swift).
+    var training = TrainingState()
+    /// Menstrual cycle (Body/CycleModels.swift) and sleep log (Body/SleepModels.swift).
+    var cycle = CycleLog()
+    var sleep = SleepLog()
+    /// Unlocked badges and measurement goals (Motivation/AwardsModel.swift).
+    var awards = AwardsState()
 
     init() {}
 
@@ -41,6 +52,10 @@ struct AppData: Codable {
         case kcalAdjust, checkIns, autoAdjust
         case photos
         case activity
+        case savedMeals, shopping, ramadan
+        case training
+        case cycle, sleep
+        case awards
     }
 
     // Every field is optional on reading, so files from older versions still open.
@@ -67,12 +82,22 @@ struct AppData: Codable {
         autoAdjust = (try? c.decodeIfPresent(Bool.self, forKey: .autoAdjust)) ?? true
         photos = (try? c.decodeIfPresent([ProgressPhoto].self, forKey: .photos)) ?? []
         activity = (try? c.decodeIfPresent(ActivityLog.self, forKey: .activity)) ?? ActivityLog()
+        savedMeals = (try? c.decodeIfPresent([SavedMeal].self, forKey: .savedMeals)) ?? []
+        shopping = (try? c.decodeIfPresent(ShoppingState.self, forKey: .shopping)) ?? ShoppingState()
+        ramadan = (try? c.decodeIfPresent(RamadanSettings.self, forKey: .ramadan)) ?? RamadanSettings()
+        training = (try? c.decodeIfPresent(TrainingState.self, forKey: .training)) ?? TrainingState()
+        cycle = (try? c.decodeIfPresent(CycleLog.self, forKey: .cycle)) ?? CycleLog()
+        sleep = (try? c.decodeIfPresent(SleepLog.self, forKey: .sleep)) ?? SleepLog()
+        awards = (try? c.decodeIfPresent(AwardsState.self, forKey: .awards)) ?? AwardsState()
     }
 }
 
 final class Store: ObservableObject {
     @Published var d: AppData {
-        didSet { scheduleSave() }
+        didSet {
+            Gender.isMale = d.profile?.sex == .male
+            scheduleSave()
+        }
     }
 
     let demo: Bool
@@ -101,6 +126,7 @@ final class Store: ObservableObject {
         if data.planKind == nil { data.planKind = wanted }
         // built-in texts saved before the move to Modern Standard Arabic
         TextFixes.apply(&data)
+        Gender.isMale = data.profile?.sex == .male
         d = data
         reminderKey = Store.reminderSignature(data)
     }
@@ -228,6 +254,7 @@ final class Store: ObservableObject {
 
     func food(_ id: String) -> Food? {
         d.customFoods.first { $0.id == id } ?? FoodDB.shared.byId[id] ?? ProductDB.shared.food(id)
+            ?? FoodExtras.shared.food(id)
     }
 
     /// The food behind a log entry, rebuilt from the entry if it is gone.
@@ -290,6 +317,7 @@ final class Store: ObservableObject {
     /// Keeps foods from the internet or typed in, and the recent list.
     func remember(_ food: Food) {
         if FoodDB.shared.byId[food.id] == nil, ProductDB.shared.food(food.id) == nil,
+           FoodExtras.shared.food(food.id) == nil,
            !d.customFoods.contains(where: { $0.id == food.id }) {
             d.customFoods.insert(food, at: 0)
         }

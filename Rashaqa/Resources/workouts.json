@@ -15,7 +15,12 @@
      "reps": "8-12",
      "rest": 90,
      "video": "https://www.youtube.com/watch?v=NDlzVV-UCHE",
-     "tip": "ظهركِ على المقعد عند لوحي الكتف، ادفعي بالكعبين وشدّي الأرداف في الأعلى ثانية كاملة، والذقن إلى الأسفل."
+     "tip": "ظهركِ على المقعد عند لوحي الكتف، ادفعي بالكعبين وشدّي الأرداف في الأعلى ثانية كاملة، والذقن إلى الأسفل.",
+     "alt": [
+      "dumbbell-hip-thrust",
+      "banded-glute-bridge",
+      "cable-pull-through"
+     ]
     },
     {
      "id": "goblet-squat",
@@ -26,7 +31,12 @@
      "reps": "10-12",
      "rest": 90,
      "video": "https://www.youtube.com/watch?v=-utXQMqTuVA",
-     "tip": "الدمبل ملاصق للصدر، انزلي كأنكِ تجلسين على كرسي، والركبة باتجاه أصابع القدم والكعب ثابت."
+     "tip": "الدمبل ملاصق للصدر، انزلي كأنكِ تجلسين على كرسي، والركبة باتجاه أصابع القدم والكعب ثابت.",
+     "alt": [
+      "kettlebell-sumo-squat",
+      "leg-press",
+      "bulgarian-split-squat"
+     ]
     },
     {
      "id": "bulgarian-split-squat",
@@ -37,7 +47,12 @@
      "reps": "10 لكل رجل",
      "rest": 75,
      "video": "https://www.youtube.com/watch?v=-4LVK1crLSw",
-     "tip": "القدم الخلفية على المقعد، والوزن على الرِّجل الأمامية، ومِيلي بجسمكِ قليلًا إلى الأمام لتعمل الأرداف أكثر."
+     "tip": "القدم الخلفية على المقعد، والوزن على الرِّجل الأمامية، ومِيلي بجسمكِ قليلًا إلى الأمام لتعمل الأرداف أكثر.",
+     "alt": [
+      "walking-lunge",
+      "dumbbell-step-up",
+      "goblet-squat"
+     ]
     },
     {
      "id": "leg-press",
@@ -48,7 +63,12 @@
      "reps": "12",
      "rest": 90,
      "video": "https://www.youtube.com/watch?v=tRV9hBDT3us",
-     "tip": "القدم كاملة على اللوح، لا تُقفلي الركبة في الأعلى، وانزلي ببطء دون أن يرتفع الحوض عن المقعد."
+     "tip": "القدم كاملة على اللوح، لا تُقفلي الركبة في الأعلى، وانزلي ببطء دون أن يرتفع الحوض عن المقعد.",
+     "alt": [
+      "goblet-squat",
+      "bulgarian-split-squat",
+      "dumbbell-step-up"
+     ]
     },
     {
      "id": "leg-extension",
@@ -59,7 +79,12 @@
      "reps": "12-15",
      "rest": 60,
      "video": "https://www.youtube.com/watch?v=3zWKiW9BBpo",
-     "tip": "الركبة عند محور الجهاز، اثبتي في الأعلى ثانية، ثم أنزلي في 2-3 ثوانٍ."
+     "tip": "الركبة عند محور الجهاز، اثبتي في الأعلى ثانية، ثم أنزلي في 2-3 ثوانٍ.",
+     "alt": [
+      "bench-leg-extension",
+      "goblet-squat",
+      "leg-press"
+     ]
     },
     {
      "id": "standing-calf-raise",
@@ -70,7 +95,10 @@
      "reps": "15",
      "rest": 45,
      "video": "https://www.youtube.com/watch?v=ndQc4mz4mBU",
-     "tip": "ارتفعي إلى أعلى نقطة واثبتي، ثم أنزلي الكعب إلى آخر مدى لتشعري بالشد."
+     "tip": "ارتفعي إلى أعلى نقطة واثبتي، ثم أنزلي الكعب إلى آخر مدى لتشعري بالشد.",
+     "alt": [
+      "dumbbell-calf-raise"
+     ]
     }
    ]
   },
@@ -89,7 +117,12 @@
      "reps": "10-12",
      "rest": 90,
      "video": "https://www.youtube.com/watch?v=CAwf7n6Luuc",
-     "tip": "اسحبي البار إلى أعلى الصدر مع خفض الكتفين، وارجعي ببطء حتى تمتد الذراعان."
+     "tip": "اسحبي البار إلى أعلى الصدر مع خفض الكتفين، وارجعي ببطء حتى تمتد الذراعان.",
+     "alt": [
+      "narrow-lat-pulldown",
+      "single-arm-row",
+      "seated-cable-row"
+     ]
     },
     {
      "id": "dumbbell-shoulder-press",
@@ -100,7 +133,11 @@
      "reps": "10-12",
      "rest": 90,
      "video": "https://www.youtube.com/watch?v=qEwKCR5JCog",
-     "tip": "الظهر ملاصق للمسند، ادفعي إلى الأعلى دون إقفال المرفق، وأنزلي إلى مستوى الأذن."
+     "tip": "الظهر ملاصق للمسند، ادفعي إلى الأعلى دون إقفال المرفق، وأنزلي إلى مستوى الأذن.",
+     "alt": [
+      "lateral-raise",
+      "incline-dumbbell-press"
+     ]
     },
     {
      "id": "seated-cable-row",
@@ -111,7 +148,12 @@
      "reps": "12",
      "rest": 75,
      "video": "https://www.youtube.com/watch?v=oFtfkSElE0s",
-     "tip": "الصدر مرفوع، اسحبي نحو البطن وضمّي لوحي الكتف، دون أن تميلي بجسمكِ إلى الخلف."
+     "tip": "الصدر مرفوع، اسحبي نحو البطن وضمّي لوحي الكتف، دون أن تميلي بجسمكِ إلى الخلف.",
+     "alt": [
+      "single-arm-row",
+      "narrow-lat-pulldown",
+      "lat-pulldown"
+     ]
     },
     {
      "id": "incline-dumbbell-press",
@@ -122,7 +164,11 @@
      "reps": "10-12",
      "rest": 90,
      "video": "https://www.youtube.com/watch?v=OC7Qs_SAO2E",
-     "tip": "المقعد على 30 درجة تقريبًا، أنزلي الدمبل إلى جانب الصدر ببطء وادفعي إلى الأعلى."
+     "tip": "المقعد على 30 درجة تقريبًا، أنزلي الدمبل إلى جانب الصدر ببطء وادفعي إلى الأعلى.",
+     "alt": [
+      "dumbbell-bench-press",
+      "machine-chest-press"
+     ]
     },
     {
      "id": "lateral-raise",
@@ -133,7 +179,11 @@
      "reps": "12-15",
      "rest": 60,
      "video": "https://www.youtube.com/watch?v=OK1k6NdNo1I",
-     "tip": "ارفعي إلى مستوى الكتف فقط، والمرفق مثنيّ قليلًا، ودون تأرجح."
+     "tip": "ارفعي إلى مستوى الكتف فقط، والمرفق مثنيّ قليلًا، ودون تأرجح.",
+     "alt": [
+      "face-pull",
+      "dumbbell-shoulder-press"
+     ]
     },
     {
      "id": "rope-pushdown",
@@ -144,7 +194,10 @@
      "reps": "12-15",
      "rest": 60,
      "video": "https://www.youtube.com/watch?v=gCoPoVm63Rg",
-     "tip": "المرفق ثابت بجانب الجسم، افتحي الحبل في الأسفل وشدّي الترايسبس."
+     "tip": "المرفق ثابت بجانب الجسم، افتحي الحبل في الأسفل وشدّي الترايسبس.",
+     "alt": [
+      "overhead-triceps"
+     ]
     }
    ]
   },
@@ -163,7 +216,12 @@
      "reps": "10",
      "rest": 90,
      "video": "https://www.youtube.com/watch?v=hQgFixeXdZo",
-     "tip": "الظهر مستقيم والدمبل قريب من الساقين، ادفعي الحوض إلى الخلف حتى تشعري بشدّ الخلفية، ثم ارجعي بشدّ الأرداف."
+     "tip": "الظهر مستقيم والدمبل قريب من الساقين، ادفعي الحوض إلى الخلف حتى تشعري بشدّ الخلفية، ثم ارجعي بشدّ الأرداف.",
+     "alt": [
+      "cable-pull-through",
+      "kettlebell-swing",
+      "lying-leg-curl"
+     ]
     },
     {
      "id": "cable-kickback",
@@ -174,7 +232,12 @@
      "reps": "12-15 لكل رجل",
      "rest": 45,
      "video": "https://www.youtube.com/watch?v=9sXPoONuduk",
-     "tip": "مِيلي إلى الأمام وثبّتي الظهر، الحركة من الورك لا من أسفل الظهر، وشدّي في الأعلى."
+     "tip": "مِيلي إلى الأمام وثبّتي الظهر، الحركة من الورك لا من أسفل الظهر، وشدّي في الأعلى.",
+     "alt": [
+      "ankle-weight-donkey-kick",
+      "cable-pull-through",
+      "banded-glute-bridge"
+     ]
     },
     {
      "id": "walking-lunge",
@@ -185,7 +248,12 @@
      "reps": "12 خطوة لكل رجل",
      "rest": 75,
      "video": "https://www.youtube.com/watch?v=I34ysEkPK7w",
-     "tip": "خطوة متوسطة الطول، والركبة الخلفية تقترب من الأرض، والصدر مرفوع."
+     "tip": "خطوة متوسطة الطول، والركبة الخلفية تقترب من الأرض، والصدر مرفوع.",
+     "alt": [
+      "bulgarian-split-squat",
+      "dumbbell-step-up",
+      "goblet-squat"
+     ]
     },
     {
      "id": "lying-leg-curl",
@@ -196,7 +264,12 @@
      "reps": "12",
      "rest": 60,
      "video": "https://www.youtube.com/watch?v=SbSNUXPRkc8",
-     "tip": "الحوض ملاصق للجهاز طوال الحركة، اسحبي ببطء وأنزلي بتحكم."
+     "tip": "الحوض ملاصق للجهاز طوال الحركة، اسحبي ببطء وأنزلي بتحكم.",
+     "alt": [
+      "seated-leg-curl",
+      "bench-leg-curl",
+      "romanian-deadlift"
+     ]
     },
     {
      "id": "hip-abduction",
@@ -207,7 +280,12 @@
      "reps": "15-20",
      "rest": 45,
      "video": "https://www.youtube.com/watch?v=5O_Y9l__iao",
-     "tip": "مِيلي بجسمكِ إلى الأمام قليلًا لتركّزي على الأرداف، وارجعي ببطء دون أن تصطدم الأوزان."
+     "tip": "مِيلي بجسمكِ إلى الأمام قليلًا لتركّزي على الأرداف، وارجعي ببطء دون أن تصطدم الأوزان.",
+     "alt": [
+      "banded-hip-abduction",
+      "cable-hip-abduction",
+      "banded-lateral-walk"
+     ]
     },
     {
      "id": "plank",
@@ -237,7 +315,12 @@
      "reps": "10-12 لكل يد",
      "rest": 75,
      "video": "https://www.youtube.com/watch?v=vbechsUCn24",
-     "tip": "اليد والركبة على المقعد والظهر مستقيم، اسحبي الدمبل نحو الورك."
+     "tip": "اليد والركبة على المقعد والظهر مستقيم، اسحبي الدمبل نحو الورك.",
+     "alt": [
+      "seated-cable-row",
+      "lat-pulldown",
+      "narrow-lat-pulldown"
+     ]
     },
     {
      "id": "machine-chest-press",
@@ -248,7 +331,11 @@
      "reps": "12",
      "rest": 75,
      "video": "https://www.youtube.com/watch?v=B-zyH8OTlsg",
-     "tip": "المقابض بمستوى منتصف الصدر، والكتفان إلى الخلف، ولا تُقفلي المرفق."
+     "tip": "المقابض بمستوى منتصف الصدر، والكتفان إلى الخلف، ولا تُقفلي المرفق.",
+     "alt": [
+      "dumbbell-bench-press",
+      "incline-dumbbell-press"
+     ]
     },
     {
      "id": "face-pull",
@@ -259,7 +346,11 @@
      "reps": "15",
      "rest": 60,
      "video": "https://www.youtube.com/watch?v=eQaSpG7aMYQ",
-     "tip": "الحبل بمستوى العين، اسحبي باتجاه الوجه وافتحي الحبل، والمرفقان مرتفعان."
+     "tip": "الحبل بمستوى العين، اسحبي باتجاه الوجه وافتحي الحبل، والمرفقان مرتفعان.",
+     "alt": [
+      "lateral-raise",
+      "seated-cable-row"
+     ]
     },
     {
      "id": "dumbbell-curl",
@@ -270,7 +361,10 @@
      "reps": "12",
      "rest": 60,
      "video": "https://www.youtube.com/watch?v=cldwA5ljehI",
-     "tip": "المرفق ثابت بجانب الجسم، ارفعي دون تأرجح وأنزلي ببطء."
+     "tip": "المرفق ثابت بجانب الجسم، ارفعي دون تأرجح وأنزلي ببطء.",
+     "alt": [
+      "hammer-curl"
+     ]
     },
     {
      "id": "hammer-curl",
@@ -281,7 +375,10 @@
      "reps": "12",
      "rest": 60,
      "video": "https://www.youtube.com/watch?v=3nqezx8BEv0",
-     "tip": "قبضة محايدة (الإبهام إلى الأعلى)، والمرفق ثابت."
+     "tip": "قبضة محايدة (الإبهام إلى الأعلى)، والمرفق ثابت.",
+     "alt": [
+      "dumbbell-curl"
+     ]
     },
     {
      "id": "overhead-triceps",
@@ -292,7 +389,10 @@
      "reps": "12",
      "rest": 60,
      "video": "https://www.youtube.com/watch?v=YbX7Wd8jQ-Q",
-     "tip": "المرفق قريب من الرأس ومتجه إلى الأعلى، أنزلي الدمبل خلف الرأس ببطء."
+     "tip": "المرفق قريب من الرأس ومتجه إلى الأعلى، أنزلي الدمبل خلف الرأس ببطء.",
+     "alt": [
+      "rope-pushdown"
+     ]
     }
    ]
   },
@@ -313,7 +413,12 @@
      "reps": "8-12",
      "rest": 90,
      "video": "https://www.youtube.com/watch?v=NDlzVV-UCHE",
-     "tip": "ظهركِ على المقعد عند لوحي الكتف، ادفعي بالكعبين وشدّي الأرداف في الأعلى ثانية كاملة، والذقن إلى الأسفل."
+     "tip": "ظهركِ على المقعد عند لوحي الكتف، ادفعي بالكعبين وشدّي الأرداف في الأعلى ثانية كاملة، والذقن إلى الأسفل.",
+     "alt": [
+      "dumbbell-hip-thrust",
+      "banded-glute-bridge",
+      "cable-pull-through"
+     ]
     },
     {
      "id": "goblet-squat",
@@ -324,7 +429,12 @@
      "reps": "10-12",
      "rest": 90,
      "video": "https://www.youtube.com/watch?v=-utXQMqTuVA",
-     "tip": "الدمبل ملاصق للصدر، انزلي كأنكِ تجلسين على كرسي، والركبة باتجاه أصابع القدم والكعب ثابت."
+     "tip": "الدمبل ملاصق للصدر، انزلي كأنكِ تجلسين على كرسي، والركبة باتجاه أصابع القدم والكعب ثابت.",
+     "alt": [
+      "kettlebell-sumo-squat",
+      "leg-press",
+      "bulgarian-split-squat"
+     ]
     },
     {
      "id": "bulgarian-split-squat",
@@ -335,7 +445,12 @@
      "reps": "10 لكل رجل",
      "rest": 75,
      "video": "https://www.youtube.com/watch?v=-4LVK1crLSw",
-     "tip": "القدم الخلفية على المقعد، والوزن على الرِّجل الأمامية، ومِيلي بجسمكِ قليلًا إلى الأمام لتعمل الأرداف أكثر."
+     "tip": "القدم الخلفية على المقعد، والوزن على الرِّجل الأمامية، ومِيلي بجسمكِ قليلًا إلى الأمام لتعمل الأرداف أكثر.",
+     "alt": [
+      "walking-lunge",
+      "dumbbell-step-up",
+      "goblet-squat"
+     ]
     },
     {
      "id": "dumbbell-step-up",
@@ -346,7 +461,12 @@
      "reps": "10 لكل رجل",
      "rest": 75,
      "video": "https://www.youtube.com/watch?v=aKj-6hgiViA",
-     "tip": "اصعدي على البنش أو الستيب بالرِّجل العليا، وادفعي بالكعب، أما الرِّجل السفلى فللتوازن فقط."
+     "tip": "اصعدي على البنش أو الستيب بالرِّجل العليا، وادفعي بالكعب، أما الرِّجل السفلى فللتوازن فقط.",
+     "alt": [
+      "bulgarian-split-squat",
+      "walking-lunge",
+      "leg-press"
+     ]
     },
     {
      "id": "bench-leg-extension",
@@ -357,7 +477,12 @@
      "reps": "12-15",
      "rest": 60,
      "video": "https://www.youtube.com/watch?v=3zWKiW9BBpo",
-     "tip": "حركة الجهاز نفسها: الركبة عند طرف المقعد، اثبتي في الأعلى ثانية، ثم أنزلي في 2-3 ثوانٍ."
+     "tip": "حركة الجهاز نفسها: الركبة عند طرف المقعد، اثبتي في الأعلى ثانية، ثم أنزلي في 2-3 ثوانٍ.",
+     "alt": [
+      "leg-extension",
+      "goblet-squat",
+      "bulgarian-split-squat"
+     ]
     },
     {
      "id": "dumbbell-calf-raise",
@@ -368,7 +493,10 @@
      "reps": "15-20",
      "rest": 45,
      "video": "https://www.youtube.com/watch?v=wxwY7GXxL4k",
-     "tip": "مقدمة القدم على حافة الستيب والكعب إلى الأسفل، ارتفعي إلى أعلى نقطة واثبتي ثانية."
+     "tip": "مقدمة القدم على حافة الستيب والكعب إلى الأسفل، ارتفعي إلى أعلى نقطة واثبتي ثانية.",
+     "alt": [
+      "standing-calf-raise"
+     ]
     }
    ]
   },
@@ -389,7 +517,12 @@
      "reps": "10-12",
      "rest": 90,
      "video": "https://www.youtube.com/watch?v=CAwf7n6Luuc",
-     "tip": "اسحبي البار إلى أعلى الصدر مع خفض الكتفين، وارجعي ببطء حتى تمتد الذراعان."
+     "tip": "اسحبي البار إلى أعلى الصدر مع خفض الكتفين، وارجعي ببطء حتى تمتد الذراعان.",
+     "alt": [
+      "narrow-lat-pulldown",
+      "single-arm-row",
+      "seated-cable-row"
+     ]
     },
     {
      "id": "dumbbell-shoulder-press",
@@ -400,7 +533,11 @@
      "reps": "10-12",
      "rest": 90,
      "video": "https://www.youtube.com/watch?v=qEwKCR5JCog",
-     "tip": "الظهر ملاصق للمسند، ادفعي إلى الأعلى دون إقفال المرفق، وأنزلي إلى مستوى الأذن."
+     "tip": "الظهر ملاصق للمسند، ادفعي إلى الأعلى دون إقفال المرفق، وأنزلي إلى مستوى الأذن.",
+     "alt": [
+      "lateral-raise",
+      "incline-dumbbell-press"
+     ]
     },
     {
      "id": "seated-cable-row",
@@ -411,7 +548,12 @@
      "reps": "12",
      "rest": 75,
      "video": "https://www.youtube.com/watch?v=oFtfkSElE0s",
-     "tip": "الصدر مرفوع، اسحبي نحو البطن وضمّي لوحي الكتف، دون أن تميلي بجسمكِ إلى الخلف."
+     "tip": "الصدر مرفوع، اسحبي نحو البطن وضمّي لوحي الكتف، دون أن تميلي بجسمكِ إلى الخلف.",
+     "alt": [
+      "single-arm-row",
+      "narrow-lat-pulldown",
+      "lat-pulldown"
+     ]
     },
     {
      "id": "incline-dumbbell-press",
@@ -422,7 +564,11 @@
      "reps": "10-12",
      "rest": 90,
      "video": "https://www.youtube.com/watch?v=OC7Qs_SAO2E",
-     "tip": "المقعد على 30 درجة تقريبًا، أنزلي الدمبل إلى جانب الصدر ببطء وادفعي إلى الأعلى."
+     "tip": "المقعد على 30 درجة تقريبًا، أنزلي الدمبل إلى جانب الصدر ببطء وادفعي إلى الأعلى.",
+     "alt": [
+      "dumbbell-bench-press",
+      "machine-chest-press"
+     ]
     },
     {
      "id": "lateral-raise",
@@ -433,7 +579,11 @@
      "reps": "12-15",
      "rest": 60,
      "video": "https://www.youtube.com/watch?v=OK1k6NdNo1I",
-     "tip": "ارفعي إلى مستوى الكتف فقط، والمرفق مثنيّ قليلًا، ودون تأرجح."
+     "tip": "ارفعي إلى مستوى الكتف فقط، والمرفق مثنيّ قليلًا، ودون تأرجح.",
+     "alt": [
+      "face-pull",
+      "dumbbell-shoulder-press"
+     ]
     },
     {
      "id": "rope-pushdown",
@@ -444,7 +594,10 @@
      "reps": "12-15",
      "rest": 60,
      "video": "https://www.youtube.com/watch?v=gCoPoVm63Rg",
-     "tip": "المرفق ثابت بجانب الجسم، افتحي الحبل في الأسفل وشدّي الترايسبس."
+     "tip": "المرفق ثابت بجانب الجسم، افتحي الحبل في الأسفل وشدّي الترايسبس.",
+     "alt": [
+      "overhead-triceps"
+     ]
     }
    ]
   },
@@ -465,7 +618,12 @@
      "reps": "10",
      "rest": 90,
      "video": "https://www.youtube.com/watch?v=hQgFixeXdZo",
-     "tip": "الظهر مستقيم والدمبل قريب من الساقين، ادفعي الحوض إلى الخلف حتى تشعري بشدّ الخلفية، ثم ارجعي بشدّ الأرداف."
+     "tip": "الظهر مستقيم والدمبل قريب من الساقين، ادفعي الحوض إلى الخلف حتى تشعري بشدّ الخلفية، ثم ارجعي بشدّ الأرداف.",
+     "alt": [
+      "cable-pull-through",
+      "kettlebell-swing",
+      "lying-leg-curl"
+     ]
     },
     {
      "id": "cable-kickback",
@@ -476,7 +634,12 @@
      "reps": "12-15 لكل رجل",
      "rest": 45,
      "video": "https://www.youtube.com/watch?v=9sXPoONuduk",
-     "tip": "مِيلي إلى الأمام وثبّتي الظهر، الحركة من الورك لا من أسفل الظهر، وشدّي في الأعلى."
+     "tip": "مِيلي إلى الأمام وثبّتي الظهر، الحركة من الورك لا من أسفل الظهر، وشدّي في الأعلى.",
+     "alt": [
+      "ankle-weight-donkey-kick",
+      "cable-pull-through",
+      "banded-glute-bridge"
+     ]
     },
     {
      "id": "walking-lunge",
@@ -487,7 +650,12 @@
      "reps": "12 خطوة لكل رجل",
      "rest": 75,
      "video": "https://www.youtube.com/watch?v=I34ysEkPK7w",
-     "tip": "خطوة متوسطة الطول، والركبة الخلفية تقترب من الأرض، والصدر مرفوع."
+     "tip": "خطوة متوسطة الطول، والركبة الخلفية تقترب من الأرض، والصدر مرفوع.",
+     "alt": [
+      "bulgarian-split-squat",
+      "dumbbell-step-up",
+      "goblet-squat"
+     ]
     },
     {
      "id": "bench-leg-curl",
@@ -498,7 +666,12 @@
      "reps": "12",
      "rest": 60,
      "video": "https://www.youtube.com/watch?v=SbSNUXPRkc8",
-     "tip": "حركة الجهاز نفسها: الحوض ملاصق للبنش، اسحبي ببطء وأنزلي بتحكم."
+     "tip": "حركة الجهاز نفسها: الحوض ملاصق للبنش، اسحبي ببطء وأنزلي بتحكم.",
+     "alt": [
+      "lying-leg-curl",
+      "seated-leg-curl",
+      "romanian-deadlift"
+     ]
     },
     {
      "id": "banded-hip-abduction",
@@ -509,7 +682,12 @@
      "reps": "20",
      "rest": 45,
      "video": "https://www.youtube.com/watch?v=DU6W5rVb7zA",
-     "tip": "الحزام فوق الركبتين، اجلسي على طرف البنش ومِيلي إلى الأمام قليلًا، وافتحي الركبتين إلى آخر مدى وارجعي ببطء."
+     "tip": "الحزام فوق الركبتين، اجلسي على طرف البنش ومِيلي إلى الأمام قليلًا، وافتحي الركبتين إلى آخر مدى وارجعي ببطء.",
+     "alt": [
+      "hip-abduction",
+      "cable-hip-abduction",
+      "banded-lateral-walk"
+     ]
     },
     {
      "id": "plank",
@@ -541,7 +719,12 @@
      "reps": "10-12 لكل يد",
      "rest": 75,
      "video": "https://www.youtube.com/watch?v=vbechsUCn24",
-     "tip": "اليد والركبة على المقعد والظهر مستقيم، اسحبي الدمبل نحو الورك."
+     "tip": "اليد والركبة على المقعد والظهر مستقيم، اسحبي الدمبل نحو الورك.",
+     "alt": [
+      "seated-cable-row",
+      "lat-pulldown",
+      "narrow-lat-pulldown"
+     ]
     },
     {
      "id": "dumbbell-bench-press",
@@ -552,7 +735,11 @@
      "reps": "10-12",
      "rest": 75,
      "video": "https://www.youtube.com/watch?v=J-gWN5hYwRU",
-     "tip": "لوحا الكتف مضمومان والقدمان ثابتتان على الأرض، أنزلي الدمبل إلى جانب الصدر دون فتح المرفقين إلى آخرهما."
+     "tip": "لوحا الكتف مضمومان والقدمان ثابتتان على الأرض، أنزلي الدمبل إلى جانب الصدر دون فتح المرفقين إلى آخرهما.",
+     "alt": [
+      "incline-dumbbell-press",
+      "machine-chest-press"
+     ]
     },
     {
      "id": "face-pull",
@@ -563,7 +750,11 @@
      "reps": "15",
      "rest": 60,
      "video": "https://www.youtube.com/watch?v=eQaSpG7aMYQ",
-     "tip": "الحبل بمستوى العين، اسحبي باتجاه الوجه وافتحي الحبل، والمرفقان مرتفعان."
+     "tip": "الحبل بمستوى العين، اسحبي باتجاه الوجه وافتحي الحبل، والمرفقان مرتفعان.",
+     "alt": [
+      "lateral-raise",
+      "seated-cable-row"
+     ]
     },
     {
      "id": "dumbbell-curl",
@@ -574,7 +765,10 @@
      "reps": "12",
      "rest": 60,
      "video": "https://www.youtube.com/watch?v=cldwA5ljehI",
-     "tip": "المرفق ثابت بجانب الجسم، ارفعي دون تأرجح وأنزلي ببطء."
+     "tip": "المرفق ثابت بجانب الجسم، ارفعي دون تأرجح وأنزلي ببطء.",
+     "alt": [
+      "hammer-curl"
+     ]
     },
     {
      "id": "overhead-triceps",
@@ -585,7 +779,10 @@
      "reps": "12",
      "rest": 60,
      "video": "https://www.youtube.com/watch?v=YbX7Wd8jQ-Q",
-     "tip": "المرفق قريب من الرأس ومتجه إلى الأعلى، أنزلي الدمبل خلف الرأس ببطء."
+     "tip": "المرفق قريب من الرأس ومتجه إلى الأعلى، أنزلي الدمبل خلف الرأس ببطء.",
+     "alt": [
+      "rope-pushdown"
+     ]
     },
     {
      "id": "banded-lateral-walk",
@@ -596,7 +793,12 @@
      "reps": "15 خطوة لكل جهة",
      "rest": 45,
      "video": "https://www.youtube.com/watch?v=VM-0zwObWho",
-     "tip": "الحزام فوق الركبتين، انزلي قليلًا كأنكِ في نصف سكوات، واخطي جانبيًا دون أن تتقارب الركبتان."
+     "tip": "الحزام فوق الركبتين، انزلي قليلًا كأنكِ في نصف سكوات، واخطي جانبيًا دون أن تتقارب الركبتان.",
+     "alt": [
+      "banded-hip-abduction",
+      "cable-hip-abduction",
+      "hip-abduction"
+     ]
     },
     {
      "id": "banded-glute-bridge",
@@ -607,7 +809,12 @@
      "reps": "15-20",
      "rest": 45,
      "video": "https://www.youtube.com/watch?v=GjLPEfu5PN0",
-     "tip": "الحزام فوق الركبتين، ادفعي بالكعبين وارفعي الحوض، وشدّي الأرداف في الأعلى مع فتح الركبتين على الحزام."
+     "tip": "الحزام فوق الركبتين، ادفعي بالكعبين وارفعي الحوض، وشدّي الأرداف في الأعلى مع فتح الركبتين على الحزام.",
+     "alt": [
+      "dumbbell-hip-thrust",
+      "hip-thrust",
+      "ankle-weight-donkey-kick"
+     ]
     }
    ]
   }
@@ -631,7 +838,12 @@
    "reps": "8-12",
    "rest": 90,
    "video": "https://www.youtube.com/watch?v=NDlzVV-UCHE",
-   "tip": "ظهركِ على المقعد عند لوحي الكتف، ادفعي بالكعبين وشدّي الأرداف في الأعلى ثانية كاملة، والذقن إلى الأسفل."
+   "tip": "ظهركِ على المقعد عند لوحي الكتف، ادفعي بالكعبين وشدّي الأرداف في الأعلى ثانية كاملة، والذقن إلى الأسفل.",
+   "alt": [
+    "dumbbell-hip-thrust",
+    "banded-glute-bridge",
+    "cable-pull-through"
+   ]
   },
   {
    "id": "goblet-squat",
@@ -642,7 +854,12 @@
    "reps": "10-12",
    "rest": 90,
    "video": "https://www.youtube.com/watch?v=-utXQMqTuVA",
-   "tip": "الدمبل ملاصق للصدر، انزلي كأنكِ تجلسين على كرسي، والركبة باتجاه أصابع القدم والكعب ثابت."
+   "tip": "الدمبل ملاصق للصدر، انزلي كأنكِ تجلسين على كرسي، والركبة باتجاه أصابع القدم والكعب ثابت.",
+   "alt": [
+    "kettlebell-sumo-squat",
+    "leg-press",
+    "bulgarian-split-squat"
+   ]
   },
   {
    "id": "bulgarian-split-squat",
@@ -653,7 +870,12 @@
    "reps": "10 لكل رجل",
    "rest": 75,
    "video": "https://www.youtube.com/watch?v=-4LVK1crLSw",
-   "tip": "القدم الخلفية على المقعد، والوزن على الرِّجل الأمامية، ومِيلي بجسمكِ قليلًا إلى الأمام لتعمل الأرداف أكثر."
+   "tip": "القدم الخلفية على المقعد، والوزن على الرِّجل الأمامية، ومِيلي بجسمكِ قليلًا إلى الأمام لتعمل الأرداف أكثر.",
+   "alt": [
+    "walking-lunge",
+    "dumbbell-step-up",
+    "goblet-squat"
+   ]
   },
   {
    "id": "leg-press",
@@ -664,7 +886,12 @@
    "reps": "12",
    "rest": 90,
    "video": "https://www.youtube.com/watch?v=tRV9hBDT3us",
-   "tip": "القدم كاملة على اللوح، لا تُقفلي الركبة في الأعلى، وانزلي ببطء دون أن يرتفع الحوض عن المقعد."
+   "tip": "القدم كاملة على اللوح، لا تُقفلي الركبة في الأعلى، وانزلي ببطء دون أن يرتفع الحوض عن المقعد.",
+   "alt": [
+    "goblet-squat",
+    "bulgarian-split-squat",
+    "dumbbell-step-up"
+   ]
   },
   {
    "id": "leg-extension",
@@ -675,7 +902,12 @@
    "reps": "12-15",
    "rest": 60,
    "video": "https://www.youtube.com/watch?v=3zWKiW9BBpo",
-   "tip": "الركبة عند محور الجهاز، اثبتي في الأعلى ثانية، ثم أنزلي في 2-3 ثوانٍ."
+   "tip": "الركبة عند محور الجهاز، اثبتي في الأعلى ثانية، ثم أنزلي في 2-3 ثوانٍ.",
+   "alt": [
+    "bench-leg-extension",
+    "goblet-squat",
+    "leg-press"
+   ]
   },
   {
    "id": "standing-calf-raise",
@@ -686,7 +918,10 @@
    "reps": "15",
    "rest": 45,
    "video": "https://www.youtube.com/watch?v=ndQc4mz4mBU",
-   "tip": "ارتفعي إلى أعلى نقطة واثبتي، ثم أنزلي الكعب إلى آخر مدى لتشعري بالشد."
+   "tip": "ارتفعي إلى أعلى نقطة واثبتي، ثم أنزلي الكعب إلى آخر مدى لتشعري بالشد.",
+   "alt": [
+    "dumbbell-calf-raise"
+   ]
   },
   {
    "id": "romanian-deadlift",
@@ -697,7 +932,12 @@
    "reps": "10",
    "rest": 90,
    "video": "https://www.youtube.com/watch?v=hQgFixeXdZo",
-   "tip": "الظهر مستقيم والدمبل قريب من الساقين، ادفعي الحوض إلى الخلف حتى تشعري بشدّ الخلفية، ثم ارجعي بشدّ الأرداف."
+   "tip": "الظهر مستقيم والدمبل قريب من الساقين، ادفعي الحوض إلى الخلف حتى تشعري بشدّ الخلفية، ثم ارجعي بشدّ الأرداف.",
+   "alt": [
+    "cable-pull-through",
+    "kettlebell-swing",
+    "lying-leg-curl"
+   ]
   },
   {
    "id": "cable-kickback",
@@ -708,7 +948,12 @@
    "reps": "12-15 لكل رجل",
    "rest": 45,
    "video": "https://www.youtube.com/watch?v=9sXPoONuduk",
-   "tip": "مِيلي إلى الأمام وثبّتي الظهر، الحركة من الورك لا من أسفل الظهر، وشدّي في الأعلى."
+   "tip": "مِيلي إلى الأمام وثبّتي الظهر، الحركة من الورك لا من أسفل الظهر، وشدّي في الأعلى.",
+   "alt": [
+    "ankle-weight-donkey-kick",
+    "cable-pull-through",
+    "banded-glute-bridge"
+   ]
   },
   {
    "id": "walking-lunge",
@@ -719,7 +964,12 @@
    "reps": "12 خطوة لكل رجل",
    "rest": 75,
    "video": "https://www.youtube.com/watch?v=I34ysEkPK7w",
-   "tip": "خطوة متوسطة الطول، والركبة الخلفية تقترب من الأرض، والصدر مرفوع."
+   "tip": "خطوة متوسطة الطول، والركبة الخلفية تقترب من الأرض، والصدر مرفوع.",
+   "alt": [
+    "bulgarian-split-squat",
+    "dumbbell-step-up",
+    "goblet-squat"
+   ]
   },
   {
    "id": "lying-leg-curl",
@@ -730,7 +980,12 @@
    "reps": "12",
    "rest": 60,
    "video": "https://www.youtube.com/watch?v=SbSNUXPRkc8",
-   "tip": "الحوض ملاصق للجهاز طوال الحركة، اسحبي ببطء وأنزلي بتحكم."
+   "tip": "الحوض ملاصق للجهاز طوال الحركة، اسحبي ببطء وأنزلي بتحكم.",
+   "alt": [
+    "seated-leg-curl",
+    "bench-leg-curl",
+    "romanian-deadlift"
+   ]
   },
   {
    "id": "hip-abduction",
@@ -741,7 +996,12 @@
    "reps": "15-20",
    "rest": 45,
    "video": "https://www.youtube.com/watch?v=5O_Y9l__iao",
-   "tip": "مِيلي بجسمكِ إلى الأمام قليلًا لتركّزي على الأرداف، وارجعي ببطء دون أن تصطدم الأوزان."
+   "tip": "مِيلي بجسمكِ إلى الأمام قليلًا لتركّزي على الأرداف، وارجعي ببطء دون أن تصطدم الأوزان.",
+   "alt": [
+    "banded-hip-abduction",
+    "cable-hip-abduction",
+    "banded-lateral-walk"
+   ]
   },
   {
    "id": "plank",
@@ -763,7 +1023,12 @@
    "reps": "10-12",
    "rest": 90,
    "video": "https://www.youtube.com/watch?v=CAwf7n6Luuc",
-   "tip": "اسحبي البار إلى أعلى الصدر مع خفض الكتفين، وارجعي ببطء حتى تمتد الذراعان."
+   "tip": "اسحبي البار إلى أعلى الصدر مع خفض الكتفين، وارجعي ببطء حتى تمتد الذراعان.",
+   "alt": [
+    "narrow-lat-pulldown",
+    "single-arm-row",
+    "seated-cable-row"
+   ]
   },
   {
    "id": "dumbbell-shoulder-press",
@@ -774,7 +1039,11 @@
    "reps": "10-12",
    "rest": 90,
    "video": "https://www.youtube.com/watch?v=qEwKCR5JCog",
-   "tip": "الظهر ملاصق للمسند، ادفعي إلى الأعلى دون إقفال المرفق، وأنزلي إلى مستوى الأذن."
+   "tip": "الظهر ملاصق للمسند، ادفعي إلى الأعلى دون إقفال المرفق، وأنزلي إلى مستوى الأذن.",
+   "alt": [
+    "lateral-raise",
+    "incline-dumbbell-press"
+   ]
   },
   {
    "id": "seated-cable-row",
@@ -785,7 +1054,12 @@
    "reps": "12",
    "rest": 75,
    "video": "https://www.youtube.com/watch?v=oFtfkSElE0s",
-   "tip": "الصدر مرفوع، اسحبي نحو البطن وضمّي لوحي الكتف، دون أن تميلي بجسمكِ إلى الخلف."
+   "tip": "الصدر مرفوع، اسحبي نحو البطن وضمّي لوحي الكتف، دون أن تميلي بجسمكِ إلى الخلف.",
+   "alt": [
+    "single-arm-row",
+    "narrow-lat-pulldown",
+    "lat-pulldown"
+   ]
   },
   {
    "id": "incline-dumbbell-press",
@@ -796,7 +1070,11 @@
    "reps": "10-12",
    "rest": 90,
    "video": "https://www.youtube.com/watch?v=OC7Qs_SAO2E",
-   "tip": "المقعد على 30 درجة تقريبًا، أنزلي الدمبل إلى جانب الصدر ببطء وادفعي إلى الأعلى."
+   "tip": "المقعد على 30 درجة تقريبًا، أنزلي الدمبل إلى جانب الصدر ببطء وادفعي إلى الأعلى.",
+   "alt": [
+    "dumbbell-bench-press",
+    "machine-chest-press"
+   ]
   },
   {
    "id": "lateral-raise",
@@ -807,7 +1085,11 @@
    "reps": "12-15",
    "rest": 60,
    "video": "https://www.youtube.com/watch?v=OK1k6NdNo1I",
-   "tip": "ارفعي إلى مستوى الكتف فقط، والمرفق مثنيّ قليلًا، ودون تأرجح."
+   "tip": "ارفعي إلى مستوى الكتف فقط، والمرفق مثنيّ قليلًا، ودون تأرجح.",
+   "alt": [
+    "face-pull",
+    "dumbbell-shoulder-press"
+   ]
   },
   {
    "id": "rope-pushdown",
@@ -818,7 +1100,10 @@
    "reps": "12-15",
    "rest": 60,
    "video": "https://www.youtube.com/watch?v=gCoPoVm63Rg",
-   "tip": "المرفق ثابت بجانب الجسم، افتحي الحبل في الأسفل وشدّي الترايسبس."
+   "tip": "المرفق ثابت بجانب الجسم، افتحي الحبل في الأسفل وشدّي الترايسبس.",
+   "alt": [
+    "overhead-triceps"
+   ]
   },
   {
    "id": "single-arm-row",
@@ -829,7 +1114,12 @@
    "reps": "10-12 لكل يد",
    "rest": 75,
    "video": "https://www.youtube.com/watch?v=vbechsUCn24",
-   "tip": "اليد والركبة على المقعد والظهر مستقيم، اسحبي الدمبل نحو الورك."
+   "tip": "اليد والركبة على المقعد والظهر مستقيم، اسحبي الدمبل نحو الورك.",
+   "alt": [
+    "seated-cable-row",
+    "lat-pulldown",
+    "narrow-lat-pulldown"
+   ]
   },
   {
    "id": "machine-chest-press",
@@ -840,7 +1130,11 @@
    "reps": "12",
    "rest": 75,
    "video": "https://www.youtube.com/watch?v=B-zyH8OTlsg",
-   "tip": "المقابض بمستوى منتصف الصدر، والكتفان إلى الخلف، ولا تُقفلي المرفق."
+   "tip": "المقابض بمستوى منتصف الصدر، والكتفان إلى الخلف، ولا تُقفلي المرفق.",
+   "alt": [
+    "dumbbell-bench-press",
+    "incline-dumbbell-press"
+   ]
   },
   {
    "id": "face-pull",
@@ -851,7 +1145,11 @@
    "reps": "15",
    "rest": 60,
    "video": "https://www.youtube.com/watch?v=eQaSpG7aMYQ",
-   "tip": "الحبل بمستوى العين، اسحبي باتجاه الوجه وافتحي الحبل، والمرفقان مرتفعان."
+   "tip": "الحبل بمستوى العين، اسحبي باتجاه الوجه وافتحي الحبل، والمرفقان مرتفعان.",
+   "alt": [
+    "lateral-raise",
+    "seated-cable-row"
+   ]
   },
   {
    "id": "dumbbell-curl",
@@ -862,7 +1160,10 @@
    "reps": "12",
    "rest": 60,
    "video": "https://www.youtube.com/watch?v=cldwA5ljehI",
-   "tip": "المرفق ثابت بجانب الجسم، ارفعي دون تأرجح وأنزلي ببطء."
+   "tip": "المرفق ثابت بجانب الجسم، ارفعي دون تأرجح وأنزلي ببطء.",
+   "alt": [
+    "hammer-curl"
+   ]
   },
   {
    "id": "hammer-curl",
@@ -873,7 +1174,10 @@
    "reps": "12",
    "rest": 60,
    "video": "https://www.youtube.com/watch?v=3nqezx8BEv0",
-   "tip": "قبضة محايدة (الإبهام إلى الأعلى)، والمرفق ثابت."
+   "tip": "قبضة محايدة (الإبهام إلى الأعلى)، والمرفق ثابت.",
+   "alt": [
+    "dumbbell-curl"
+   ]
   },
   {
    "id": "overhead-triceps",
@@ -884,7 +1188,10 @@
    "reps": "12",
    "rest": 60,
    "video": "https://www.youtube.com/watch?v=YbX7Wd8jQ-Q",
-   "tip": "المرفق قريب من الرأس ومتجه إلى الأعلى، أنزلي الدمبل خلف الرأس ببطء."
+   "tip": "المرفق قريب من الرأس ومتجه إلى الأعلى، أنزلي الدمبل خلف الرأس ببطء.",
+   "alt": [
+    "rope-pushdown"
+   ]
   },
   {
    "id": "dumbbell-hip-thrust",
@@ -895,7 +1202,12 @@
    "reps": "12-15",
    "rest": 75,
    "video": "https://www.youtube.com/watch?v=N4JVnHFOq50",
-   "tip": "الطريقة نفسها كما بالبار لكن الدمبل على الحوض، وهو مناسب للبيت أو للمبتدئة."
+   "tip": "الطريقة نفسها كما بالبار لكن الدمبل على الحوض، وهو مناسب للبيت أو للمبتدئة.",
+   "alt": [
+    "hip-thrust",
+    "banded-glute-bridge",
+    "kettlebell-swing"
+   ]
   },
   {
    "id": "seated-leg-curl",
@@ -906,7 +1218,12 @@
    "reps": "12",
    "rest": 60,
    "video": "https://www.youtube.com/watch?v=Z5pRnXaCjpM",
-   "tip": "الركبة عند محور الجهاز، اسحبي إلى الأسفل وارجعي ببطء."
+   "tip": "الركبة عند محور الجهاز، اسحبي إلى الأسفل وارجعي ببطء.",
+   "alt": [
+    "lying-leg-curl",
+    "bench-leg-curl",
+    "romanian-deadlift"
+   ]
   },
   {
    "id": "narrow-lat-pulldown",
@@ -917,7 +1234,12 @@
    "reps": "10-12",
    "rest": 75,
    "video": "https://www.youtube.com/watch?v=w5xa6TZdkmw",
-   "tip": "اسحبي نحو الصدر والمرفقان قريبان من الجسم."
+   "tip": "اسحبي نحو الصدر والمرفقان قريبان من الجسم.",
+   "alt": [
+    "lat-pulldown",
+    "seated-cable-row",
+    "single-arm-row"
+   ]
   },
   {
    "id": "dumbbell-step-up",
@@ -928,7 +1250,12 @@
    "reps": "10 لكل رجل",
    "rest": 75,
    "video": "https://www.youtube.com/watch?v=aKj-6hgiViA",
-   "tip": "اصعدي على البنش أو الستيب بالرِّجل العليا، وادفعي بالكعب، أما الرِّجل السفلى فللتوازن فقط."
+   "tip": "اصعدي على البنش أو الستيب بالرِّجل العليا، وادفعي بالكعب، أما الرِّجل السفلى فللتوازن فقط.",
+   "alt": [
+    "bulgarian-split-squat",
+    "walking-lunge",
+    "leg-press"
+   ]
   },
   {
    "id": "dumbbell-calf-raise",
@@ -939,7 +1266,10 @@
    "reps": "15-20",
    "rest": 45,
    "video": "https://www.youtube.com/watch?v=wxwY7GXxL4k",
-   "tip": "مقدمة القدم على حافة الستيب والكعب إلى الأسفل، ارتفعي إلى أعلى نقطة واثبتي ثانية."
+   "tip": "مقدمة القدم على حافة الستيب والكعب إلى الأسفل، ارتفعي إلى أعلى نقطة واثبتي ثانية.",
+   "alt": [
+    "standing-calf-raise"
+   ]
   },
   {
    "id": "bench-leg-extension",
@@ -950,7 +1280,12 @@
    "reps": "12-15",
    "rest": 60,
    "video": "https://www.youtube.com/watch?v=3zWKiW9BBpo",
-   "tip": "حركة الجهاز نفسها: الركبة عند طرف المقعد، اثبتي في الأعلى ثانية، ثم أنزلي في 2-3 ثوانٍ."
+   "tip": "حركة الجهاز نفسها: الركبة عند طرف المقعد، اثبتي في الأعلى ثانية، ثم أنزلي في 2-3 ثوانٍ.",
+   "alt": [
+    "leg-extension",
+    "goblet-squat",
+    "bulgarian-split-squat"
+   ]
   },
   {
    "id": "bench-leg-curl",
@@ -961,7 +1296,12 @@
    "reps": "12",
    "rest": 60,
    "video": "https://www.youtube.com/watch?v=SbSNUXPRkc8",
-   "tip": "حركة الجهاز نفسها: الحوض ملاصق للبنش، اسحبي ببطء وأنزلي بتحكم."
+   "tip": "حركة الجهاز نفسها: الحوض ملاصق للبنش، اسحبي ببطء وأنزلي بتحكم.",
+   "alt": [
+    "lying-leg-curl",
+    "seated-leg-curl",
+    "romanian-deadlift"
+   ]
   },
   {
    "id": "banded-hip-abduction",
@@ -972,7 +1312,12 @@
    "reps": "20",
    "rest": 45,
    "video": "https://www.youtube.com/watch?v=DU6W5rVb7zA",
-   "tip": "الحزام فوق الركبتين، اجلسي على طرف البنش ومِيلي إلى الأمام قليلًا، وافتحي الركبتين إلى آخر مدى وارجعي ببطء."
+   "tip": "الحزام فوق الركبتين، اجلسي على طرف البنش ومِيلي إلى الأمام قليلًا، وافتحي الركبتين إلى آخر مدى وارجعي ببطء.",
+   "alt": [
+    "hip-abduction",
+    "cable-hip-abduction",
+    "banded-lateral-walk"
+   ]
   },
   {
    "id": "banded-lateral-walk",
@@ -983,7 +1328,12 @@
    "reps": "15 خطوة لكل جهة",
    "rest": 45,
    "video": "https://www.youtube.com/watch?v=VM-0zwObWho",
-   "tip": "الحزام فوق الركبتين، انزلي قليلًا كأنكِ في نصف سكوات، واخطي جانبيًا دون أن تتقارب الركبتان."
+   "tip": "الحزام فوق الركبتين، انزلي قليلًا كأنكِ في نصف سكوات، واخطي جانبيًا دون أن تتقارب الركبتان.",
+   "alt": [
+    "banded-hip-abduction",
+    "cable-hip-abduction",
+    "hip-abduction"
+   ]
   },
   {
    "id": "banded-glute-bridge",
@@ -994,7 +1344,12 @@
    "reps": "15-20",
    "rest": 45,
    "video": "https://www.youtube.com/watch?v=GjLPEfu5PN0",
-   "tip": "الحزام فوق الركبتين، ادفعي بالكعبين وارفعي الحوض، وشدّي الأرداف في الأعلى مع فتح الركبتين على الحزام."
+   "tip": "الحزام فوق الركبتين، ادفعي بالكعبين وارفعي الحوض، وشدّي الأرداف في الأعلى مع فتح الركبتين على الحزام.",
+   "alt": [
+    "dumbbell-hip-thrust",
+    "hip-thrust",
+    "ankle-weight-donkey-kick"
+   ]
   },
   {
    "id": "dumbbell-bench-press",
@@ -1005,7 +1360,11 @@
    "reps": "10-12",
    "rest": 75,
    "video": "https://www.youtube.com/watch?v=J-gWN5hYwRU",
-   "tip": "لوحا الكتف مضمومان والقدمان ثابتتان على الأرض، أنزلي الدمبل إلى جانب الصدر دون فتح المرفقين إلى آخرهما."
+   "tip": "لوحا الكتف مضمومان والقدمان ثابتتان على الأرض، أنزلي الدمبل إلى جانب الصدر دون فتح المرفقين إلى آخرهما.",
+   "alt": [
+    "incline-dumbbell-press",
+    "machine-chest-press"
+   ]
   },
   {
    "id": "kettlebell-swing",
@@ -1016,7 +1375,12 @@
    "reps": "15",
    "rest": 60,
    "video": "https://www.youtube.com/watch?v=B_x0tp3HIbk",
-   "tip": "الحركة من الورك لا من الذراع: ادفعي الحوض إلى الخلف ثم إلى الأمام بقوة الأرداف، والظهر مستقيم."
+   "tip": "الحركة من الورك لا من الذراع: ادفعي الحوض إلى الخلف ثم إلى الأمام بقوة الأرداف، والظهر مستقيم.",
+   "alt": [
+    "romanian-deadlift",
+    "cable-pull-through",
+    "dumbbell-hip-thrust"
+   ]
   },
   {
    "id": "kettlebell-sumo-squat",
@@ -1027,7 +1391,12 @@
    "reps": "12-15",
    "rest": 60,
    "video": "https://www.youtube.com/watch?v=Sc8CRqrZcpo",
-   "tip": "القدمان أعرض من الكتفين وأصابعهما إلى الخارج، انزلي والركبة باتجاه الأصابع، واصعدي بشدّ الأرداف."
+   "tip": "القدمان أعرض من الكتفين وأصابعهما إلى الخارج، انزلي والركبة باتجاه الأصابع، واصعدي بشدّ الأرداف.",
+   "alt": [
+    "goblet-squat",
+    "leg-press",
+    "dumbbell-step-up"
+   ]
   },
   {
    "id": "cable-hip-abduction",
@@ -1038,7 +1407,12 @@
    "reps": "12-15 لكل رجل",
    "rest": 45,
    "video": "https://www.youtube.com/watch?v=bGlm-qTnfTI",
-   "tip": "حزام الكاحل على الرِّجل البعيدة عن الجهاز، ارفعيها إلى الجانب دون أن تميلي بجسمكِ."
+   "tip": "حزام الكاحل على الرِّجل البعيدة عن الجهاز، ارفعيها إلى الجانب دون أن تميلي بجسمكِ.",
+   "alt": [
+    "hip-abduction",
+    "banded-hip-abduction",
+    "banded-lateral-walk"
+   ]
   },
   {
    "id": "ankle-weight-donkey-kick",
@@ -1049,7 +1423,12 @@
    "reps": "15 لكل رجل",
    "rest": 45,
    "video": "https://www.youtube.com/watch?v=5AFwD1LgN1M",
-   "tip": "على اليدين والركبتين، ارفعي الرِّجل إلى الأعلى والركبة مثنية، دون أن يتقوّس أسفل الظهر."
+   "tip": "على اليدين والركبتين، ارفعي الرِّجل إلى الأعلى والركبة مثنية، دون أن يتقوّس أسفل الظهر.",
+   "alt": [
+    "cable-kickback",
+    "banded-glute-bridge",
+    "dumbbell-hip-thrust"
+   ]
   },
   {
    "id": "cable-pull-through",
@@ -1060,7 +1439,12 @@
    "reps": "12-15",
    "rest": 60,
    "video": "https://www.youtube.com/watch?v=VRDxdi2d-2c",
-   "tip": "الحبل من البكرة السفلية بين الساقين، ادفعي الحوض إلى الخلف ثم إلى الأمام بشدّ الأرداف."
+   "tip": "الحبل من البكرة السفلية بين الساقين، ادفعي الحوض إلى الخلف ثم إلى الأمام بشدّ الأرداف.",
+   "alt": [
+    "romanian-deadlift",
+    "kettlebell-swing",
+    "hip-thrust"
+   ]
   }
  ],
  "stretches": [

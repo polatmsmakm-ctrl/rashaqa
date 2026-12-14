@@ -63,7 +63,9 @@ enum CheckInText {
             case .maintain:
                 return up ? "وزنكِ ينقص" : "وزنكِ يزيد"
             }
-        case .keep: return r.nearGoal ? "اقتربتِ من هدفكِ!" : "أنتِ على الطريق الصحيح، استمري!"
+        case .keep:
+            if r.cycleHold { return "ارتفاع مؤقت مرتبط بالدورة" }
+            return r.nearGoal ? "اقتربتِ من هدفكِ!" : "أنتِ على الطريق الصحيح، استمري!"
         case .weigh: return "نحتاج إلى أوزان أكثر"
         case .log: return "سجّلي أكلكِ أكثر"
         case .eat: return r.step > 0 ? "أكلكِ أقل من هدفكِ" : "أكلكِ أعلى من هدفكِ"
@@ -80,6 +82,11 @@ enum CheckInText {
             let goal = aim(r.goal, weight: weight, pace: r.pace)
             return "نقترح \(change)، ليصبح هدفكِ \(Fmt.n(r.newKcal)) سعرة بدلًا من \(Fmt.n(r.oldKcal)). المطلوب \(goal)."
         case .keep:
+            if r.cycleHold {
+                let head = (r.rate ?? 0) > 0.03 ? "ارتفاع الوزن الآن" : "ثبات الوزن الآن"
+                return head + " غالبًا احتباس ماء مرتبط بالدورة، وليس دهونًا، لذا لن نُنقص السعرات هذا الأسبوع. استمري على "
+                    + Fmt.n(r.oldKcal) + " سعرة في اليوم، وسنقارن الوزن بعد انتهاء الدورة."
+            }
             let now = "معدّلكِ " + rate(r.rate ?? 0)
             if r.nearGoal && r.goal != .maintain {
                 let kg = Fmt.n(weight, digits: 1)

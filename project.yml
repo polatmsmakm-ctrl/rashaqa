@@ -21,6 +21,10 @@ targets:
     platform: iOS
     sources:
       - path: Rashaqa
+      - path: Shared
+    dependencies:
+      - target: RashaqaWidgets
+        embed: true
     settings:
       base:
         PRODUCT_NAME: Rashaqa
@@ -35,6 +39,32 @@ targets:
         STRIP_STYLE: all
         DEAD_CODE_STRIPPING: YES
         CODE_SIGN_STYLE: Automatic
+        # App Group shared with the widgets; CI builds unsigned, scripts/package_ipa.sh signs with it.
+        "CODE_SIGN_ENTITLEMENTS[sdk=iphoneos*]": Rashaqa/Widgets/Rashaqa.entitlements
+
+  RashaqaWidgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: RashaqaWidgets
+      - path: Shared
+    settings:
+      base:
+        PRODUCT_NAME: RashaqaWidgets
+        PRODUCT_BUNDLE_IDENTIFIER: com.rashaqa.app.widgets
+        INFOPLIST_FILE: RashaqaWidgets/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        IPHONEOS_DEPLOYMENT_TARGET: "16.0"
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1"
+        SUPPORTS_MACCATALYST: NO
+        SUPPORTED_PLATFORMS: "iphoneos iphonesimulator"
+        APPLICATION_EXTENSION_API_ONLY: YES
+        SKIP_INSTALL: YES
+        STRIP_STYLE: all
+        DEAD_CODE_STRIPPING: YES
+        CODE_SIGN_STYLE: Automatic
+        "CODE_SIGN_ENTITLEMENTS[sdk=iphoneos*]": RashaqaWidgets/RashaqaWidgets.entitlements
 
 schemes:
   Rashaqa:

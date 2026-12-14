@@ -14,6 +14,10 @@ struct ChatMessage: Identifiable {
     var actions: [AssistantAction] = []
     /// For an error: what to send again.
     var retry: PendingRequest? = nil
+    /// A saved answer from AssistantOffline (no key or no internet), labelled «إجابة محفوظة».
+    var offline: Bool = false
+    /// Questions to tap next, shown as chips under a saved answer.
+    var suggestions: [String] = []
 }
 
 struct PendingRequest {
@@ -147,7 +151,8 @@ final class AssistantModel: ObservableObject {
             return
         }
         guard let key = Keychain.get(Self.keyName), !key.isEmpty else {
-            messages.append(ChatMessage(role: .error, text: GeminiError.noKey.message, retry: request))
+            // No key: answer from the saved answers (AssistantOffline.swift).
+            answerOffline(request.text, store: store, noKey: true)
             return
         }
         var parts: [JSONValue] = []
@@ -306,6 +311,10 @@ final class AssistantModel: ObservableObject {
             notes.removeFirst(min(notesUsed, notes.count))
             let text = replyText.isEmpty ? reason : replyText + "\n\n" + reason
             messages.append(ChatMessage(role: .assistant, text: text, actions: actions))
+        } else if case .offline? = failure, !request.text.isEmpty,
+                  AssistantOffline.reply(to: request.text, store: store, noKey: false).matched {
+            // No internet: a saved answer instead of an error.
+            answerOffline(request.text, store: store, noKey: false)
         } else {
             // Nothing changed: forget this message, so trying again starts clean.
             var retryable = true
@@ -368,11 +377,30 @@ final class AssistantModel: ObservableObject {
         .object(["role": .string("model"), "parts": .array([.object(["text": .string(text)])])])
     }
 
+    // MARK: saved answers
+
+    /// Answers from AssistantOffline, labelled «إجابة محفوظة», with questions to tap next.
+    func answerOffline(_ text: String, store: Store, noKey: Bool) {
+        let r = AssistantOffline.reply(to: text, store: store, noKey: noKey)
+        var body = r.text
+        if !noKey && r.matched {
+            body = "لا يوجد اتصال بالإنترنت الآن، وهذه إجابة محفوظة:\n\n" + body
+        }
+        messages.append(ChatMessage(role: .assistant, text: body, offline: true, suggestions: r.suggestions))
+    }
+
     // MARK: demo (CI screenshots)
 
     /// A sample conversation with numbers from the demo data. Never calls the network.
     func loadDemo(store: Store) {
         guard store.demo, messages.isEmpty else { return }
+        if Screens.name == "offline" {
+            // `-screen offline`: a saved answer, as without a key or internet
+            let q = "كم ساعة أحتاج أن أنام؟"
+            messages.append(ChatMessage(role: .user, text: q))
+            answerOffline(q, store: store, noKey: true)
+            return
+        }
         let today = Fmt.dayKey(Date())
         let target = store.targets?.kcal ?? 2000
         let proteinTarget = store.targets?.protein ?? 110

@@ -28,7 +28,7 @@ extension Store {
         let input = CheckInInput(today: today, weights: d.weights, eaten: eatenBefore(today, days: 7),
                                  goal: p.goal, goalWeight: p.goalWeight, adjust: d.kcalAdjust,
                                  kcalFor: { a in Nutrition.targets(p, adjust: a).kcal },
-                                 pace: GoalPace.of(p))
+                                 pace: GoalPace.of(p), cycleHold: cycleHoldsCheckIn(today: today))
         return CheckInEngine.evaluate(input)
     }
 

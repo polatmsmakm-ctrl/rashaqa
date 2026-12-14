@@ -34,6 +34,57 @@
 	<true/>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>لكي تحفظي تقريركِ الأسبوعي في الصور</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>com.rashaqa.app</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>rashaqa</string>
+			</array>
+		</dict>
+	</array>
+	<key>NSFaceIDUsageDescription</key>
+	<string>لفتح رشاقة بـ Face ID عندما يكون قفل التطبيق مفعّلًا</string>
+	<key>LSSupportsOpeningDocumentsInPlace</key>
+	<false/>
+	<key>CFBundleDocumentTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeName</key>
+			<string>Rashaqa progress share</string>
+			<key>CFBundleTypeRole</key>
+			<string>Viewer</string>
+			<key>LSHandlerRank</key>
+			<string>Owner</string>
+			<key>LSItemContentTypes</key>
+			<array>
+				<string>com.rashaqa.app.share</string>
+			</array>
+		</dict>
+	</array>
+	<key>UTExportedTypeDeclarations</key>
+	<array>
+		<dict>
+			<key>UTTypeIdentifier</key>
+			<string>com.rashaqa.app.share</string>
+			<key>UTTypeDescription</key>
+			<string>Rashaqa progress share</string>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>public.json</string>
+				<string>public.data</string>
+			</array>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array>
+					<string>rashaqa-share</string>
+				</array>
+			</dict>
+		</dict>
+	</array>
 	<key>NSMotionUsageDescription</key>
 	<string>نستخدم «الحركة واللياقة» لحساب خطواتكِ اليومية وعرضها في رشاقة.</string>
 	<key>NSCameraUsageDescription</key>

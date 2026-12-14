@@ -240,6 +240,9 @@ struct Exercise: Codable, Identifiable, Hashable {
     var rest: Int
     var video: String
     var tip: String
+    /// Ids of library exercises that can replace this one (AlternativesSheet, Training/WorkoutExtras.swift).
+    /// Optional and last: saved workouts without it still open.
+    var alt: [String]? = nil
 
     /// The first number of the reps text ("8-12" gives 8).
     var defaultReps: String {
@@ -352,6 +355,8 @@ struct BodyMeasurement: Codable, Identifiable, Hashable {
     var hips: Double? = nil
     var thigh: Double? = nil
     var arm: Double? = nil
+    /// Neck circumference in cm, for the body-fat estimate (Body/BodyFat.swift); added later.
+    var neck: Double? = nil
 
     /// Waist divided by hips; smaller means a more defined waist.
     var waistToHip: Double? {

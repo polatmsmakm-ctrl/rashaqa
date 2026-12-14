@@ -5,6 +5,8 @@ struct FoodLogView: View {
     @State private var date = Date()
     @State private var adding: AddRequest?
     @State private var editing: LogEntry?
+    @State private var tool: FoodTool?
+    @State private var saving: Meal?
 
     private var day: String { Fmt.dayKey(date) }
 
@@ -15,10 +17,12 @@ struct FoodLogView: View {
                     DayStepper(date: $date)
                     DaySummary(day: day)
                 }
-                ForEach(Meal.allCases) { meal in
+                FoodToolsSection(day: day) { tool = $0 }
+                ForEach(store.mealOrder) { meal in
                     MealSection(meal: meal, day: day,
                                 add: { adding = AddRequest(meal: meal, scan: false) },
-                                edit: { editing = $0 })
+                                edit: { editing = $0 },
+                                save: { saving = meal })
                 }
                 Section {
                     Text("القيم تقريبية لكل 100 غرام من الطعام المطبوخ، وللمشروبات لكل 100 مل. قيم المنتجات المعلبة من ملصقاتها في قاعدة Open Food Facts، وما كُتب عليه «قيم تقديرية» لا يتوفر لدينا ملصقه، فقيمه تقريبية.")
@@ -30,10 +34,10 @@ struct FoodLogView: View {
             .navigationTitle("حاسبة السعرات")
             .toolbar {
                 ToolbarItemGroup(placement: .primaryAction) {
-                    Button { adding = AddRequest(meal: Meal.current(), scan: true) } label: {
+                    Button { adding = AddRequest(meal: store.currentMeal(), scan: true) } label: {
                         Image(systemName: "barcode.viewfinder")
                     }
-                    Button { adding = AddRequest(meal: Meal.current(), scan: false) } label: {
+                    Button { adding = AddRequest(meal: store.currentMeal(), scan: false) } label: {
                         Image(systemName: "plus.circle.fill")
                     }
                 }
@@ -44,7 +48,11 @@ struct FoodLogView: View {
             .sheet(item: $editing) { e in
                 AmountSheet(food: store.food(for: e), mode: .edit(e), initialGrams: e.grams)
             }
+            .sheet(item: $tool) { t in FoodToolSheet(tool: t, day: day) }
+            .sheet(item: $saving) { m in SaveMealSheet(meal: m, day: day) }
+            .foodNudges()
             .onAppear {
+                if let t = FoodTool.fromScreens() { tool = t }
                 if Screens.take("search") { adding = AddRequest(meal: .lunch, scan: false) }
                 if Screens.take("market") { adding = AddRequest(meal: .breakfast, scan: false, query: "حليب المراعي") }
                 if Screens.take("kdd") { adding = AddRequest(meal: .breakfast, scan: false, query: "كي دي دي") }
@@ -66,6 +74,7 @@ private struct MealSection: View {
     let day: String
     var add: () -> Void
     var edit: (LogEntry) -> Void
+    var save: () -> Void = {}
 
     var body: some View {
         let items = store.entries(day).filter { $0.meal == meal }
@@ -81,12 +90,15 @@ private struct MealSection: View {
                     }
             }
             Button(action: add) {
-                Label("إضافة إلى " + meal.title, systemImage: "plus.circle.fill")
+                Label("إضافة إلى " + store.mealTitle(meal), systemImage: "plus.circle.fill")
                     .font(.subheadline.weight(.semibold))
+            }
+            if items.count >= 2 {
+                SaveMealButton(action: save)
             }
         } header: {
             HStack {
-                Label(meal.title, systemImage: meal.icon)
+                Label(store.mealTitle(meal), systemImage: store.ramadanActive ? meal.ramadanIcon : meal.icon)
                 Spacer()
                 Text(Fmt.n(kcal) + " سعرة").monospacedDigit()
             }

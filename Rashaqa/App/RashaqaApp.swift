@@ -4,18 +4,31 @@ import SwiftUI
 struct RashaqaApp: App {
     @StateObject private var store = Store(demo: UserDefaults.standard.bool(forKey: "demo"))
     @Environment(\.scenePhase) private var phase
+    /// Home-screen quick actions (Privacy/QuickActions.swift).
+    @UIApplicationDelegateAdaptor(QuickActionsAppDelegate.self) private var quickActionsDelegate
 
     var body: some Scene {
         WindowGroup {
-            RootView()
+            RootView().foodNudges()
                 .environmentObject(store)
                 .environment(\.layoutDirection, .rightToLeft)
                 .tint(Theme.primary)
                 .onAppear { ProductDB.shared.preload { store.objectWillChange.send() } }
                 .onAppear { CloudSync.shared.attach(store) }
+                .onAppear { WidgetPublisher.shared.attach(store) }
+                .onAppear {
+                    AppLock.shared.start(demo: store.demo)
+                    QuickActions.install(demo: store.demo)
+                }
+                // rashaqa:// links (Widgets/DeepLinks.swift), else a coach share file opened with the app
+                .onOpenURL { url in
+                    if !DeepLinks.shared.open(url) { CoachStore.shared.open(url) }
+                }
         }
         .onChange(of: phase) { p in
             if p != .active { store.saveNow() }
+            AppLock.shared.phase(p)
+            if p == .background { QuickActions.install(demo: store.demo) }
         }
     }
 }
@@ -27,10 +40,10 @@ enum Screens {
 
     static var initialTab: RootTab {
         switch name {
-        case "food", "search", "market", "kdd": return .food
-        case "plan", "gain": return .plan
-        case "workouts", "workout", "home", "homeworkout", "stretch", "stretchsession", "pilates", "pilatessession": return .workouts
-        case "profile", "body", "account", "reminders", "backup", "photos", "photogallery", "checkins", "report", "goal", "guide", "guidegain": return .profile
+        case "food", "search", "market", "kdd", "savedmeals", "mealphoto", "kuwaiti", "restaurants", "recipes": return .food
+        case "plan", "gain", "shopping": return .plan
+        case "workouts", "workout", "home", "homeworkout", "stretch", "stretchsession", "pilates", "pilatessession", "records", "calendar", "plates", "alternatives": return .workouts
+        case "profile", "body", "account", "reminders", "backup", "photos", "photogallery", "checkins", "report", "goal", "guide", "guidegain", "monthly", "measuregoals", "slider", "cycle", "bodyfat", "sleep", "coach", "widgets", "lockwidgets": return .profile
         default: return .today
         }
     }

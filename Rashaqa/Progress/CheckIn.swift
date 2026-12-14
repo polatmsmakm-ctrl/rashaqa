@@ -78,6 +78,9 @@ struct CheckInInput {
     var kcalFor: (Double) -> Double
     /// The pace she chose (Profile.pace); sets the weekly change the check-ins aim for.
     var pace: GoalPace? = nil
+    /// Her latest weigh-ins are in the ~5 days before her period or during it (Body/CycleModels.swift):
+    /// a weight rise is then mostly water, so calories are not lowered for it.
+    var cycleHold: Bool = false
 }
 
 struct CheckInResult {
@@ -104,6 +107,8 @@ struct CheckInResult {
     var goal: Goal
     var goalWeight: Double
     var pace: GoalPace? = nil
+    /// A lower-calorie suggestion was held back because the weigh-ins fell near her period.
+    var cycleHold: Bool = false
 
     var thisWeek: Double? { weeks.count > 2 ? weeks[2] : nil }
     var thisWeekCount: Int { counts.count > 2 ? counts[2] : 0 }
@@ -185,6 +190,11 @@ enum CheckInEngine {
         if r.nearGoal {
             if input.goal == .gain && step > 0 { step = 0 }
             if (input.goal == .lose || input.goal == .loseSlow) && step < 0 { step = 0 }
+        }
+        // Before or during her period a rise is mostly water: never lower the calories for it.
+        if step < 0 && input.cycleHold {
+            step = 0
+            r.cycleHold = true
         }
         r.step = step
         if step == 0 {

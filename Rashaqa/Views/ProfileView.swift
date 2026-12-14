@@ -22,8 +22,11 @@ struct ProfileView: View {
                                 Button { editing = true } label: { Label("تعديل بياناتي", systemImage: "pencil") }
                             }
                             Section { GuideRow() }
+                            Section { WidgetsGalleryRow() }
                             CloudAccountSection(cloud: CloudSync.shared)
                             BackupSection()
+                            AppLockSection()
+                            CoachSection()
                         }
                         Section {
                             TargetsView(targets: t, profile: p)
@@ -35,6 +38,7 @@ struct ProfileView: View {
                         Group {
                             GoalPaceSection()
                             CheckInSettingsSection()
+                            CycleSection()
                         }
                         Section("تقدم الوزن") {
                             WeightChart(entries: store.d.weights, goal: p.goalWeight)
@@ -44,6 +48,7 @@ struct ProfileView: View {
                                 HStack {
                                     Text(Fmt.date(w.day).map(Fmt.longDate) ?? w.day)
                                     Spacer()
+                                    CycleWeightMark(day: w.day)
                                     Text(Fmt.n(w.kg, digits: 1) + " كغ").monospacedDigit().foregroundStyle(.secondary)
                                 }
                                 .swipeActions {
@@ -70,8 +75,17 @@ struct ProfileView: View {
                         } footer: {
                             Text("الوزن وحده لا يُظهر شكل الجسم. قيسي كل أسبوعين صباحًا قبل الأكل: الخصر من أضيق نقطة، والأرداف والفخذ والذراع من أعرض نقطة.")
                         }
-                        Section { WeeklyReportRow() }
-                        ProgressPhotosSection()
+                        Group {
+                            BodyFatSection()
+                            MeasureGoalsSection()
+                            Section {
+                                WeeklyReportRow()
+                                AwardsRow()
+                                MonthlyReportRow()
+                            }
+                            ProgressPhotosSection()
+                            SleepSection()
+                        }
                         Section {
                             RemindersSection()
                         } header: {
@@ -119,6 +133,7 @@ struct ProfileView: View {
                     if Screens.take("backup") {
                         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { proxy.scrollTo("backup", anchor: .top) }
                     }
+                    ProfileExtrasScreens.scroll(proxy)
                     if Screens.take("goal") {
                         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { proxy.scrollTo("goal", anchor: .top) }
                     }
@@ -135,6 +150,7 @@ struct ProfileView: View {
             .sheet(isPresented: $addingMeasure) { MeasurementSheet() }
             .modifier(CloudPresenter(cloud: CloudSync.shared))
             .modifier(WeeklyReportScreenHook())
+            .modifier(WidgetsGalleryScreenHook())
             .confirmationDialog("مسح كل البيانات؟", isPresented: $confirmReset, titleVisibility: .visible) {
                 Button("مسح كل شيء", role: .destructive) { store.resetAll() }
             } message: {
@@ -318,6 +334,7 @@ private struct RemindersSection: View {
         TimedReminderRows(kind: .dinner, value: reminder(.dinner), on: switchFor(.dinner))
         TimedReminderRows(kind: .weighIn, value: reminder(.weighIn), on: switchFor(.weighIn))
         TimedReminderRows(kind: .protein, value: reminder(.protein), on: switchFor(.protein))
+        RamadanSettingsLink()
         if denied {
             Text("الإشعارات معطّلة. فعّليها من الإعدادات ← رشاقة ← الإشعارات.")
                 .font(.footnote)
@@ -500,6 +517,7 @@ private struct MeasurementRow: View {
         if let v = m.hips { out.append("أرداف " + Fmt.n(v, digits: 1)) }
         if let v = m.thigh { out.append("فخذ " + Fmt.n(v, digits: 1)) }
         if let v = m.arm { out.append("ذراع " + Fmt.n(v, digits: 1)) }
+        if let v = m.neck { out.append("رقبة " + Fmt.n(v, digits: 1)) }
         return out
     }
 }
@@ -511,6 +529,7 @@ private struct MeasurementSheet: View {
     @State private var hips = 0.0
     @State private var thigh = 0.0
     @State private var arm = 0.0
+    @State private var neck = 0.0
     @State private var date = Date()
 
     var body: some View {
@@ -521,6 +540,7 @@ private struct MeasurementSheet: View {
                     row("الأرداف", "أعرض نقطة", $hips, last: store.latestMeasurement({ $0.hips }))
                     row("الفخذ", "أعرض نقطة، رِجل واحدة", $thigh, last: store.latestMeasurement({ $0.thigh }))
                     row("الذراع", "منتصف الذراع، يد واحدة", $arm, last: store.latestMeasurement({ $0.arm }))
+                    NeckField(value: $neck, last: store.latestMeasurement({ $0.neck }))
                 } footer: {
                     Text("بالسنتيمتر. اجعلي شريط القياس ملاصقًا للجلد دون شدّه، وقيسي دائمًا في المكان نفسه.")
                 }
@@ -535,10 +555,10 @@ private struct MeasurementSheet: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("حفظ") {
                         store.addMeasurement(BodyMeasurement(day: Fmt.dayKey(date), waist: value(waist),
-                                                             hips: value(hips), thigh: value(thigh), arm: value(arm)))
+                                                             hips: value(hips), thigh: value(thigh), arm: value(arm), neck: value(neck)))
                         dismiss()
                     }
-                    .disabled([waist, hips, thigh, arm].allSatisfy { value($0) == nil })
+                    .disabled([waist, hips, thigh, arm, neck].allSatisfy { value($0) == nil })
                 }
             }
         }

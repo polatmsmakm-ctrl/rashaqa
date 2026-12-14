@@ -11,6 +11,8 @@ struct WorkoutsView: View {
                     StepsMiniCard()
                     PlacePicker()
                     WeekSchedule()
+                    DeloadSuggestionCard()
+                    TrainingEntry()
                     SectionTitle(text: store.trainsAtHome ? "برامج التمرين المنزلي" : "برامج التمرين")
                     ForEach(store.programs) { w in
                         NavigationLink(value: w.id) { WorkoutCard(workout: w) }
@@ -27,7 +29,9 @@ struct WorkoutsView: View {
             .navigationTitle("جدول التمارين")
             .navigationDestination(for: String.self) { WorkoutDetailView(workoutId: $0) }
             .onAppear {
-                if Screens.take("workout") || Screens.take("homeworkout"), let first = store.programs.first {
+                // "alternatives" opens the first workout; its screen takes the name and opens the sheet
+                if Screens.take("workout") || Screens.take("homeworkout") || (Screens.name == "alternatives" && !Screens.shown),
+                   let first = store.programs.first {
                     path = [first.id]
                 }
             }
@@ -41,7 +45,7 @@ private struct PlacePicker: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("أين تتمرّنين؟").font(.headline)
+            Text(gw("أين تتمرّنين؟", "أين تتمرّن؟")).font(.headline)
             Picker("مكان التمرين", selection: Binding(
                 get: { store.trainsAtHome },
                 set: { home in withAnimation { store.setTrainsAtHome(home) } }
@@ -52,7 +56,8 @@ private struct PlacePicker: View {
             .pickerStyle(.segmented)
             Text(store.trainsAtHome
                  ? "برنامج بأدوات النادي المنزلي: بار وأوزان، بنش، دمبلز، أحزمة، وكيبل."
-                 : "برنامج بأجهزة النادي. إذا كنتِ تتمرّنين في البيت فاختاري «البيت».")
+                 : gw("برنامج بأجهزة النادي. إذا كنتِ تتمرّنين في البيت فاختاري «البيت».",
+                       "برنامج بأجهزة النادي. إذا كنت تتمرّن في البيت فاختر «البيت»."))
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
@@ -89,7 +94,7 @@ private struct WeekSchedule: View {
                     }
                 }
             }
-            Text("اضغطي على أي يوم لتغيير تمرينه.")
+            Text(gw("اضغطي على أي يوم لتغيير تمرينه.", "اضغط على أي يوم لتغيير تمرينه."))
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
@@ -170,8 +175,10 @@ private struct TrainingTips: View {
                 .font(.headline)
                 .foregroundStyle(Theme.carbs)
             step("1", "إحماء 5-10 دقائق: مشي سريع أو دراجة، ثم جولة خفيفة من التمرين الأول.")
-            step("2", "اختاري وزنًا يمكنكِ به إكمال العدد المكتوب، على أن يكون آخر تكرارين صعبين دون أن يختلّ الأداء.")
-            step("3", "عندما تصلين إلى أعلى عدد في كل الجولات بسهولة، زيدي الوزن قليلًا في المرة القادمة.")
+            step("2", gw("اختاري وزنًا يمكنكِ به إكمال العدد المكتوب، على أن يكون آخر تكرارين صعبين دون أن يختلّ الأداء.",
+                          "اختر وزنًا يمكنك به إكمال العدد المكتوب، على أن يكون آخر تكرارين صعبين دون أن يختلّ الأداء."))
+            step("3", gw("عندما تصلين إلى أعلى عدد في كل الجولات بسهولة، زيدي الوزن قليلًا في المرة القادمة.",
+                          "عندما تصل إلى أعلى عدد في كل الجولات بسهولة، زد الوزن قليلًا في المرة القادمة."))
             step("4", "بعد التمرين: تمدد 5 دقائق، ووجبة فيها بروتين خلال ساعتين.")
         }
         .card()

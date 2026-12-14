@@ -50,6 +50,9 @@ struct OnboardingView: View {
                 .frame(maxWidth: .infinity)
             }
             .scrollDismissesKeyboard(.interactively)
+            // the texts follow the sex she or he picks
+            .onChange(of: p.sex) { sex in Gender.isMale = sex == .male }
+            .onAppear { Gender.isMale = p.sex == .male }
 
             Button(action: next) {
                 Text(step == 0 ? "هيا نبدأ" : (step == last ? "ابدئي رحلتك" : "التالي"))

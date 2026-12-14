@@ -33,6 +33,8 @@ struct FoodSearchView: View {
     @State private var didStart = false
     @State private var productHits: [Food] = []
     @State private var searchingProducts = false
+    @State private var extraPick: ExtraFood?
+    @State private var savedPick: SavedMeal?
 
     private struct SearchKey: Equatable {
         let query: String
@@ -76,6 +78,12 @@ struct FoodSearchView: View {
             }
             .sheet(item: $picked, onDismiss: { if added { dismiss() } }) { f in
                 AmountSheet(food: f, mode: mode, onAdded: { added = true })
+            }
+            .sheet(item: $extraPick, onDismiss: { if added { dismiss() } }) { x in
+                ExtraFoodSheet(extra: x, mode: mode, onAdded: { added = true })
+            }
+            .sheet(item: $savedPick, onDismiss: { if added { dismiss() } }) { saved in
+                SavedMealLogSheet(saved: saved, day: logTarget.day, meal: logTarget.meal, onLogged: { added = true })
             }
             .sheet(isPresented: $custom) {
                 CustomFoodView(initialName: customName ?? query, barcode: customBarcode) { f in
@@ -133,9 +141,15 @@ struct FoodSearchView: View {
         searchingProducts = false
     }
 
+    /// The meal and day she is adding to (today and the current meal outside the log mode).
+    private var logTarget: (meal: Meal, day: String) {
+        if case .log(let meal, let day) = mode { return (meal, day) }
+        return (store.currentMeal(), Fmt.dayKey(Date()))
+    }
+
     private var title: String {
         switch mode {
-        case .log(let meal, _): return "إضافة إلى " + meal.title
+        case .log(let meal, _): return "إضافة إلى " + store.mealTitle(meal)
         case .edit: return "تعديل"
         case .pick: return "اختيار صنف"
         }
@@ -161,6 +175,9 @@ struct FoodSearchView: View {
     @ViewBuilder private var homeSections: some View {
         let favorites = store.d.favorites.compactMap { store.food($0) }
         let recents = store.d.recents.compactMap { store.food($0) }.filter { !store.isFavorite($0.id) }
+        if mode.isLog {
+            SavedMealsSearchSection { savedPick = $0 }
+        }
         if !favorites.isEmpty {
             Section("المفضلة") { rows(favorites) }
         }
@@ -183,6 +200,12 @@ struct FoodSearchView: View {
             }
         } else if !wantsProducts {
             Section { Text("لا توجد نتائج").foregroundStyle(.secondary) }
+        }
+        if category == nil && !trimmedQuery.isEmpty {
+            if mode.isLog {
+                SavedMealsSearchSection(query: trimmedQuery, matchAll: false) { savedPick = $0 }
+            }
+            ExtraFoodsResults(query: trimmedQuery, exclude: Set(found.map { $0.id })) { extraPick = $0 }
         }
         if wantsProducts {
             productsSection
@@ -513,7 +536,7 @@ struct AmountSheet: View {
                 if !mode.isPick {
                     Section("الوجبة") {
                         Picker("الوجبة", selection: $meal) {
-                            ForEach(Meal.allCases) { Text($0.title).tag($0) }
+                            ForEach(store.mealOrder) { Text(store.mealTitle($0)).tag($0) }
                         }
                         .pickerStyle(.segmented)
                     }

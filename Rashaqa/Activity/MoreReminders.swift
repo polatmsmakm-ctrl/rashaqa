@@ -36,7 +36,8 @@ enum ReminderKind: String, CaseIterable, Identifiable {
         case .dinner: return TimedReminder(on: false, hour: 19, minute: 30)
         // Sunday, Wednesday and Friday: the weekly check-in needs three weigh-ins.
         case .weighIn: return TimedReminder(on: false, hour: 7, minute: 30, days: [1, 4, 6])
-        case .protein: return TimedReminder(on: false, hour: 21, minute: 0)
+        // in the evening, with what is left of the day's protein (Food/ProteinNudge.swift)
+        case .protein: return TimedReminder(on: false, hour: 18, minute: 0)
         }
     }
 
@@ -46,7 +47,7 @@ enum ReminderKind: String, CaseIterable, Identifiable {
         case .lunch: return "تذكير الغداء"
         case .dinner: return "تذكير العشاء"
         case .weighIn: return "تذكير الوزن"
-        case .protein: return "تذكير البروتين ليلًا"
+        case .protein: return "تذكير البروتين مساءً"
         }
     }
 
@@ -54,7 +55,8 @@ enum ReminderKind: String, CaseIterable, Identifiable {
         switch self {
         case .breakfast, .lunch, .dinner: return "يذكّركِ بوجبة جدولكِ لهذا اليوم"
         case .weighIn: return "قبل الأكل، 3 مرات في الأسبوع للمتابعة"
-        case .protein: return "إذا تبقّى لكِ بروتين، يمكنكِ إكماله"
+        case .protein: return gw("يخبركِ بما تبقّى من بروتين اليوم، ولا يرنّ إذا أكملتِه",
+                                 "يخبرك بما تبقّى من بروتين اليوم، ولا يرنّ إذا أكملته")
         }
     }
 
@@ -155,13 +157,18 @@ extension Notifier {
             }
         }
 
+        // The protein nudge says how much is left today, so Food/ProteinNudge.swift schedules it
+        // from the log ("proteinNudge-N"); this also re-applies the Ramadan water reminders.
+        // Until a view with `.foodNudges()` has appeared, the plain daily one stands in.
         let protein = r[.protein]
-        if protein.on {
+        if protein.on && !FoodNudges.isAttached {
             add(.protein, weekday: 0, hour: protein.hour, minute: protein.minute,
-                content: content("لا تنسي البروتين 💪",
-                                 "إذا تبقّى لكِ بروتين اليوم، فزبادي يوناني أو بيضتان أو علبة تونة تُكمل الهدف.",
+                content: content(gw("لا تنسي البروتين 💪", "لا تنسَ البروتين 💪"),
+                                 gw("إذا تبقّى لكِ بروتين اليوم، فزبادي يوناني أو بيضتان أو علبة تونة تُكمل الهدف.",
+                                    "إذا تبقّى لك بروتين اليوم، فزبادي يوناني أو بيضتان أو علبة تونة تُكمل الهدف."),
                                  thread: "protein"))
         }
+        FoodNudges.refreshSoon()
     }
 
     /// Changes whenever these reminders would be scheduled differently, so the store

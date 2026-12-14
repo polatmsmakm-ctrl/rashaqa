@@ -3,8 +3,9 @@ import SwiftUI
 struct WorkoutDetailView: View {
     let workoutId: String
     @EnvironmentObject var store: Store
-    @StateObject private var timer = RestTimer()
+    @StateObject private var timer = WorkoutRestTimer()
     @State private var editing = false
+    @State private var altFor: Exercise?
     @State private var editExercise: Exercise?
     @State private var adding = false
     @State private var celebrate = false
@@ -35,10 +36,17 @@ struct WorkoutDetailView: View {
         }
         .sheet(item: $editExercise) { ex in ExerciseEditor(workoutId: workoutId, exercise: ex) }
         .sheet(isPresented: $adding) { ExercisePicker(workoutId: workoutId) }
-        .alert("أحسنتِ!", isPresented: $celebrate) {
+        .sheet(item: $altFor) { ex in AlternativesSheet(workoutId: workoutId, exercise: ex) }
+        .onAppear {
+            if Screens.take("alternatives"), let first = store.workout(workoutId)?.exercises.first {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { altFor = first }
+            }
+        }
+        .alert(gw("أحسنتِ!", "أحسنت!"), isPresented: $celebrate) {
             Button("حسنًا") {}
         } message: {
-            Text("سجّلنا تمرين اليوم. الاستمرارية هي السر، فواصلي على هذا النحو.")
+            Text(gw("سجّلنا تمرين اليوم. الاستمرارية هي السر، فواصلي على هذا النحو.",
+                     "سجّلنا تمرين اليوم. الاستمرارية هي السر، فواصل على هذا النحو."))
         }
         .confirmationDialog("استرجاع التمارين الأصلية لهذا البرنامج؟", isPresented: $confirmReset, titleVisibility: .visible) {
             Button("استرجاع", role: .destructive) { store.resetWorkout(workoutId) }
@@ -51,10 +59,12 @@ struct WorkoutDetailView: View {
         ScrollView {
             VStack(spacing: 16) {
                 WorkoutHeader(workout: w, day: day)
+                DeloadBanner()
+                let warmUpId = w.exercises.first(where: { WarmUpPlan.isHeavyCompound($0) })?.id
                 ForEach(Array(w.exercises.enumerated()), id: \.element.id) { i, ex in
-                    ExerciseCard(index: i + 1, exercise: ex, day: day) {
-                        timer.start(ex.rest, label: ex.name)
-                    }
+                    ExerciseCard(index: i + 1, exercise: ex, day: day, onSetDone: {
+                        timer.start(ex.rest, label: ex.name, notify: !store.demo)
+                    }, warmUp: ex.id == warmUpId, onAlternatives: { altFor = ex })
                 }
                 Button {
                     store.finish(w, day: day)
@@ -98,7 +108,8 @@ struct WorkoutDetailView: View {
                 .onDelete { offsets in store.updateWorkout(workoutId) { $0.exercises.remove(atOffsets: offsets) } }
                 .onMove { from, to in store.updateWorkout(workoutId) { $0.exercises.move(fromOffsets: from, toOffset: to) } }
             } header: {
-                Text("اسحبي لترتيب التمارين، واضغطي على التمرين لتعديل الجولات والفيديو.")
+                Text(gw("اسحبي لترتيب التمارين، واضغطي على التمرين لتعديل الجولات والفيديو.",
+                         "اسحب لترتيب التمارين، واضغط على التمرين لتعديل الجولات والفيديو."))
                     .textCase(nil)
             }
             Section {
@@ -140,7 +151,8 @@ private struct WorkoutHeader: View {
                         .font(.caption)
                         .foregroundStyle(Theme.primary)
                 }
-                Text("ضعي علامة على كل جولة تُنهينها، وسيبدأ مؤقت الراحة تلقائيًا.")
+                Text(gw("ضعي علامة على كل جولة تُنهينها، وسيبدأ مؤقت الراحة تلقائيًا.",
+                         "ضع علامة على كل جولة تُنهيها، وسيبدأ مؤقت الراحة تلقائيًا."))
                     .font(.caption).foregroundStyle(.secondary)
             }
             Spacer(minLength: 0)
@@ -154,12 +166,19 @@ struct ExerciseCard: View {
     let exercise: Exercise
     let day: String
     var onSetDone: () -> Void
+    /// Shows the suggested warm-up sets (the first heavy compound lift of the workout).
+    var warmUp = false
+    var onAlternatives: () -> Void = {}
     @EnvironmentObject var store: Store
+    @State private var progressFor: ExerciseRef?
+    @State private var showPlates = false
 
     var body: some View {
         let sets = store.setLogs(day, exercise.id, count: exercise.sets)
         let doneCount = sets.filter { $0.done }.count
         let placeholder = store.lastWeight(exercise.id, before: day) ?? "كغ"
+        let prior = store.priorBest(exercise.id, before: day)
+        let working = store.workingWeight(exercise, day: day)
 
         VStack(alignment: .leading, spacing: 14) {
             if !exercise.video.isEmpty {
@@ -192,6 +211,18 @@ struct ExerciseCard: View {
                 InfoPill(icon: "repeat", text: Fmt.int(exercise.sets) + " جولات × " + exercise.reps + " تكرار")
                 InfoPill(icon: "timer", text: "راحة " + Fmt.int(exercise.rest) + " ث")
             }
+            VStack(alignment: .leading, spacing: 14) {
+                ExerciseToolsRow(showPlates: WarmUpPlan.usesPlates(exercise),
+                                 alternatives: onAlternatives,
+                                 progress: { progressFor = ExerciseRef(id: exercise.id) },
+                                 plates: { showPlates = true })
+                if store.deloadActive {
+                    DeloadTarget(exercise: exercise, working: working)
+                }
+                if warmUp {
+                    WarmUpCard(exercise: exercise, working: working)
+                }
+            }
             if !exercise.tip.isEmpty {
                 HStack(alignment: .top, spacing: 8) {
                     Image(systemName: "lightbulb.fill").foregroundStyle(Theme.carbs)
@@ -201,7 +232,8 @@ struct ExerciseCard: View {
             if store.readyToAddWeight(exercise, before: day) {
                 HStack(alignment: .top, spacing: 8) {
                     Image(systemName: "arrow.up.circle.fill").foregroundStyle(Theme.good)
-                    Text("في المرة الماضية أكملتِ كل الجولات بأعلى عدد. زيدي الوزن قليلًا هذه المرة.")
+                    Text(gw("في المرة الماضية أكملتِ كل الجولات بأعلى عدد. زيدي الوزن قليلًا هذه المرة.",
+                             "في المرة الماضية أكملتَ كل الجولات بأعلى عدد. زد الوزن قليلًا هذه المرة."))
                         .font(.subheadline.weight(.semibold))
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -222,7 +254,11 @@ struct ExerciseCard: View {
                            update: { change in
                                store.updateSet(day, exercise.id, index: i, count: exercise.sets, change)
                            },
-                           onDone: onSetDone)
+                           onDone: {
+                               onSetDone()
+                               store.checkRecord(exercise, day: day)
+                           },
+                           record: Store.isRecord(sets[i], prior: prior))
                 }
             }
             if let last = store.last(exercise.id, before: day) {
@@ -232,6 +268,10 @@ struct ExerciseCard: View {
             }
         }
         .card()
+        .sheet(item: $progressFor) { ref in ExerciseProgressView(exerciseId: ref.id) }
+        .sheet(isPresented: $showPlates) {
+            PlateCalculatorView(title: exercise.name, target: store.workingWeight(exercise, day: day) ?? 40)
+        }
     }
 }
 
@@ -242,11 +282,25 @@ private struct SetRow: View {
     let defaultReps: String
     var update: ((inout SetLog) -> Void) -> Void
     var onDone: () -> Void
+    /// This finished set beats her previous best (Training/TrainingStats.swift).
+    var record = false
 
     @State private var weight = ""
     @State private var reps = ""
 
     var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            row
+            if record {
+                RecordBadge()
+                    .padding(.leading, 54)
+                    .transition(.scale(scale: 0.3).combined(with: .opacity))
+            }
+        }
+        .animation(.spring(response: 0.45, dampingFraction: 0.5), value: record)
+    }
+
+    private var row: some View {
         HStack(spacing: 10) {
             Text(Fmt.int(number))
                 .font(.subheadline.weight(.bold))
@@ -325,7 +379,7 @@ struct VideoThumb: View {
                         .background(Theme.youtube, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                 }
                 .overlay(alignment: .bottomLeading) {
-                    Label("شاهدي طريقة التمرين على يوتيوب", systemImage: "play.rectangle.fill")
+                    Label(gw("شاهدي طريقة التمرين على يوتيوب", "شاهد طريقة التمرين على يوتيوب"), systemImage: "play.rectangle.fill")
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(.white)
                         .padding(12)
@@ -344,7 +398,7 @@ struct VideoThumb: View {
 }
 
 private struct RestBar: View {
-    @ObservedObject var timer: RestTimer
+    @ObservedObject var timer: WorkoutRestTimer
 
     var body: some View {
         HStack(spacing: 14) {
@@ -422,13 +476,14 @@ struct ExerciseEditor: View {
                         Button {
                             YouTube.search(exercise.en.isEmpty ? exercise.name : exercise.en)
                         } label: {
-                            Label("ابحثي عن فيديو في يوتيوب", systemImage: "magnifyingglass")
+                            Label(gw("ابحثي عن فيديو في يوتيوب", "ابحث عن فيديو في يوتيوب"), systemImage: "magnifyingglass")
                         }
                     }
                 } header: {
                     Text("فيديو يوتيوب")
                 } footer: {
-                    Text("في يوتيوب: افتحي الفيديو ← مشاركة ← نسخ الرابط، ثم الصقيه هنا.")
+                    Text(gw("في يوتيوب: افتحي الفيديو ← مشاركة ← نسخ الرابط، ثم الصقيه هنا.",
+                             "في يوتيوب: افتح الفيديو ← مشاركة ← نسخ الرابط، ثم الصقه هنا."))
                 }
                 Section("نصيحة الأداء") {
                     TextField("مثال: الظهر مستقيم والحركة ببطء", text: $exercise.tip, axis: .vertical)
