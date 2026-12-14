@@ -1327,5 +1327,253 @@
     "lying-twist"
    ]
   }
+ ],
+ "pilates": [
+  {
+   "id": "shoulder-bridge",
+   "name": "الجسر",
+   "en": "Pilates shoulder bridge",
+   "area": "الأرداف",
+   "reps": 10,
+   "sides": false,
+   "video": "https://www.youtube.com/watch?v=N2EQq_UN9CQ",
+   "tip": "استلقي والركبتان مثنيتان، ومع الزفير ارفعي الحوض فقرةً فقرة حتى تصبح الكتفان والركبتان على خط واحد، ثم انزلي ببطء مع الشهيق. ستشعرين بالأرداف والخلفية؛ لا ترفعي الحوض إلى حدّ يتقوّس معه ظهرك."
+  },
+  {
+   "id": "clamshell",
+   "name": "المحارة",
+   "en": "Clamshell",
+   "area": "الأرداف",
+   "reps": 15,
+   "sides": true,
+   "video": "https://www.youtube.com/watch?v=EG5_gXcfozw",
+   "tip": "استلقي على جنبك والركبتان مثنيتان والقدمان متلاصقتان، وافتحي الركبة العليا دون أن يدور الحوض إلى الخلف، ثم أغلقيها ببطء. زفير مع الفتح، وستشعرين بالأرداف الجانبية."
+  },
+  {
+   "id": "side-kick",
+   "name": "الركلة الجانبية",
+   "en": "Side kick front and back",
+   "area": "الأرداف",
+   "reps": 10,
+   "sides": true,
+   "video": "https://www.youtube.com/watch?v=ojpjdf4rqGQ",
+   "tip": "استلقي على جنبك والجسم مستقيم، وحرّكي الساق العليا إلى الأمام ثم إلى الخلف بتحكم والجذع ثابت. ستشعرين بالأرداف والورك؛ لا تتأرجحي بجسمك ولا تقوّسي ظهرك عند الرجوع."
+  },
+  {
+   "id": "donkey-kick",
+   "name": "الركلة الخلفية على الركبتين",
+   "en": "Donkey kick",
+   "area": "الأرداف",
+   "reps": 12,
+   "sides": true,
+   "video": "https://www.youtube.com/watch?v=LO3D1SLRp2I",
+   "tip": "على يديك وركبتيك والبطن مشدود، ارفعي ساقًا مثنية نحو السقف بقوة الأرداف ثم أنزليها ببطء مع الشهيق. زفير مع الرفع؛ لا ترفعيها أعلى من مستوى الظهر حتى لا يتقوّس أسفل ظهرك."
+  },
+  {
+   "id": "fire-hydrant",
+   "name": "رفع الركبة الجانبي",
+   "en": "Fire hydrant",
+   "area": "الأرداف",
+   "reps": 12,
+   "sides": true,
+   "video": "https://www.youtube.com/watch?v=phrt6uZRIvo",
+   "tip": "على يديك وركبتيك، ارفعي الركبة المثنية إلى الجانب حتى مستوى الورك تقريبًا دون أن يميل جسمك، ثم أنزليها ببطء. زفير مع الرفع، وستشعرين بالأرداف الجانبية."
+  },
+  {
+   "id": "hundred",
+   "name": "المئة",
+   "en": "The hundred",
+   "area": "البطن والخصر",
+   "seconds": 40,
+   "sides": false,
+   "video": "https://www.youtube.com/watch?v=bUQdYY5QZVg",
+   "tip": "استلقي والركبتان مثنيتان على شكل طاولة، ارفعي رأسك وكتفيك وحرّكي ذراعيك صعودًا ونزولًا بخفة. شهيق لخمس عدّات وزفير لخمس؛ أبقي أسفل ظهرك على الأرض، وأنزلي رأسك إن تعبت رقبتك."
+  },
+  {
+   "id": "half-roll-back",
+   "name": "الرجوع النصفي",
+   "en": "Half roll back",
+   "area": "البطن والخصر",
+   "reps": 8,
+   "sides": false,
+   "video": "https://www.youtube.com/watch?v=3eF3h82yKaQ",
+   "tip": "اجلسي والقدمان على الأرض، ومع الزفير ارجعي إلى الخلف إلى منتصف الطريق بظهر مستدير كحرف C، ومع الشهيق عودي. ستشعرين بعمل البطن، ولا تشدّي رقبتك."
+  },
+  {
+   "id": "leg-circles",
+   "name": "دوائر الساق",
+   "en": "Single leg circles",
+   "area": "البطن والخصر",
+   "reps": 8,
+   "sides": true,
+   "video": "https://www.youtube.com/watch?v=FG4poRt6QF8",
+   "tip": "استلقي وارفعي ساقًا نحو السقف، وارسمي بها دوائر صغيرة هادئة والحوض ثابت تمامًا، وتنفسي بانتظام. ستشعرين بالبطن ومفصل الورك؛ اثني الركبة قليلًا إن شدّتك الخلفية."
+  },
+  {
+   "id": "single-leg-stretch",
+   "name": "مدّ الساق الواحدة",
+   "en": "Single leg stretch",
+   "area": "البطن والخصر",
+   "reps": 10,
+   "sides": false,
+   "video": "https://www.youtube.com/watch?v=LtMatZ9SmfA",
+   "tip": "ارفعي رأسك وكتفيك، واسحبي ركبة نحو صدرك وأنتِ تمدّين الأخرى، ثم بدّلي مع زفير في كل تبديل. ارفعي الساق الممدودة أعلى إن ارتفع أسفل ظهرك عن الأرض."
+  },
+  {
+   "id": "double-leg-stretch",
+   "name": "مدّ الساقين",
+   "en": "Double leg stretch",
+   "area": "البطن والخصر",
+   "reps": 8,
+   "sides": false,
+   "video": "https://www.youtube.com/watch?v=QppGr_K_mQE",
+   "tip": "من وضع الكرة على ظهرك، مدّي ذراعيك وساقيك معًا مع الشهيق، ثم ضمّيهما إلى المركز مع الزفير. ستشعرين بوسط البطن؛ لا تُنزلي الساقين إلى حدّ يرتفع معه أسفل ظهرك."
+  },
+  {
+   "id": "criss-cross",
+   "name": "التقاطع",
+   "en": "Criss-cross",
+   "area": "البطن والخصر",
+   "reps": 10,
+   "sides": false,
+   "video": "https://www.youtube.com/watch?v=fQiCxMwfjX0",
+   "tip": "يداك خلف رأسك والكتفان مرفوعان، لفّي جذعك نحو الركبة المقابلة وأنتِ تمدّين الساق الأخرى، ثم بدّلي مع زفير في كل لفّة. ستشعرين بعضلات الخصر الجانبية؛ اللفّ من الصدر لا من المرفقين."
+  },
+  {
+   "id": "toe-taps",
+   "name": "النقر بالقدم",
+   "en": "Curl up with toe taps",
+   "area": "البطن والخصر",
+   "reps": 10,
+   "sides": false,
+   "video": "https://www.youtube.com/watch?v=2WI486lq-3I",
+   "tip": "الركبتان مثنيتان على شكل طاولة، أنزلي قدمًا لتلمس الأرض بأطراف أصابعها ثم أعيديها وبدّلي، مع زفير عند النزول. ستشعرين بأسفل البطن؛ أبقي الحوض ثابتًا وأسفل الظهر هادئًا."
+  },
+  {
+   "id": "dead-bug",
+   "name": "الحشرة الميتة",
+   "en": "Dead bug",
+   "area": "البطن والخصر",
+   "reps": 10,
+   "sides": false,
+   "video": "https://www.youtube.com/watch?v=qxY_0Wrkxw8",
+   "tip": "استلقي والذراعان نحو السقف والركبتان على شكل طاولة، ومدّي ذراعًا والساق المقابلة ببطء مع الزفير، ثم عودي وبدّلي. ستشعرين بعمق البطن؛ أبقي أسفل ظهرك قريبًا من الأرض ولا تقوّسيه."
+  },
+  {
+   "id": "side-plank",
+   "name": "البلانك الجانبي على الركبتين",
+   "en": "Side plank (knees bent)",
+   "area": "البطن والخصر",
+   "seconds": 20,
+   "sides": true,
+   "video": "https://www.youtube.com/watch?v=s8Hh8UI0l_Q",
+   "tip": "استندي على ساعدك والمرفق تحت الكتف والركبتان مثنيتان، ثم ارفعي الحوض حتى يصبح جسمك خطًا مستقيمًا، وتنفسي بهدوء. ستشعرين بالخصر الجانبي؛ لا تتركي الحوض يهبط."
+  },
+  {
+   "id": "swimming",
+   "name": "السباحة",
+   "en": "Swimming",
+   "area": "الظهر والقوام",
+   "seconds": 30,
+   "sides": false,
+   "video": "https://www.youtube.com/watch?v=dVlIT-WZ-N4",
+   "tip": "انبطحي والذراعان ممدودتان، وارفعي الصدر والساقين قليلًا، ثم حرّكي الذراع والساق المتقابلتين بإيقاع صغير مع تنفس منتظم. ستشعرين بالظهر والأرداف؛ شدّي البطن وأبقي رقبتك ممدودة."
+  },
+  {
+   "id": "swan-prep",
+   "name": "تمهيد البجعة",
+   "en": "Swan prep",
+   "area": "الظهر والقوام",
+   "reps": 6,
+   "sides": false,
+   "video": "https://www.youtube.com/watch?v=KAotX1bDGps",
+   "tip": "انبطحي والكفّان بجانب الكتفين، ومع الشهيق ارفعي صدرك قليلًا ونظرك إلى الأمام، ومع الزفير انزلي. ستشعرين بأعلى الظهر؛ شدّي البطن ولا تضغطي على أسفل الظهر."
+  },
+  {
+   "id": "spine-stretch",
+   "name": "مدّ العمود الفقري للأمام",
+   "en": "Spine stretch forward",
+   "area": "الظهر والقوام",
+   "reps": 6,
+   "sides": false,
+   "video": "https://www.youtube.com/watch?v=W261gg5PnNE",
+   "tip": "اجلسي مستقيمة والساقان مفتوحتان بعرض الكتفين، ومع الزفير انحني إلى الأمام فقرةً فقرة كأنك تلتفين فوق كرة، ومع الشهيق عودي. ستشعرين بتمدد الظهر؛ اثني ركبتيك إن شدّتك الخلفية."
+  },
+  {
+   "id": "saw",
+   "name": "المنشار",
+   "en": "Saw",
+   "area": "الظهر والقوام",
+   "reps": 8,
+   "sides": false,
+   "video": "https://www.youtube.com/watch?v=Q2_YPi8vvs8",
+   "tip": "اجلسي والساقان مفتوحتان والذراعان إلى الجانبين، لفّي جذعك ومدّي يدك نحو القدم المقابلة مع الزفير، ثم عودي وبدّلي. ستشعرين بتمدد الظهر والخصر؛ أبقي الحوض ثابتًا على الأرض."
+  }
+ ],
+ "pilatesRoutines": [
+  {
+   "id": "glutes",
+   "title": "بيلاتيس للأرداف",
+   "subtitle": "الأرداف والورك مع ثبات البطن",
+   "ids": [
+    "hundred",
+    "shoulder-bridge",
+    "clamshell",
+    "side-kick",
+    "donkey-kick",
+    "fire-hydrant",
+    "swimming"
+   ]
+  },
+  {
+   "id": "core",
+   "title": "بيلاتيس للبطن والخصر",
+   "subtitle": "البطن والخصر بتحكّم وتنفس",
+   "ids": [
+    "hundred",
+    "half-roll-back",
+    "leg-circles",
+    "single-leg-stretch",
+    "double-leg-stretch",
+    "criss-cross",
+    "toe-taps",
+    "dead-bug",
+    "side-plank",
+    "saw"
+   ]
+  },
+  {
+   "id": "beginner",
+   "title": "بيلاتيس لكامل الجسم للمبتدئات",
+   "subtitle": "التمارين الأساسية من الرأس إلى القدم",
+   "ids": [
+    "hundred",
+    "half-roll-back",
+    "leg-circles",
+    "single-leg-stretch",
+    "toe-taps",
+    "shoulder-bridge",
+    "clamshell",
+    "side-kick",
+    "fire-hydrant",
+    "swimming",
+    "swan-prep",
+    "spine-stretch",
+    "saw"
+   ]
+  },
+  {
+   "id": "quick",
+   "title": "بيلاتيس سريع",
+   "subtitle": "حين يكون وقتك قصيرًا",
+   "ids": [
+    "hundred",
+    "dead-bug",
+    "shoulder-bridge",
+    "clamshell",
+    "swan-prep",
+    "spine-stretch"
+   ]
+  }
  ]
 }

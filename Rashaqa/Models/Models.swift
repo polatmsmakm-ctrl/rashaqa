@@ -283,6 +283,9 @@ struct WorkoutBundle: Codable {
     /// memberwise `WorkoutBundle(workouts:schedule:library:)` call keeps working.
     var stretches: [Stretch]? = nil
     var stretchRoutines: [StretchRoutine]? = nil
+    /// The optional Pilates section (Pilates/PilatesModels.swift); routines share StretchRoutine's shape.
+    var pilates: [PilatesExercise]? = nil
+    var pilatesRoutines: [StretchRoutine]? = nil
 }
 
 struct SetLog: Codable, Hashable {

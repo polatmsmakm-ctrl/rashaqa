@@ -8,7 +8,7 @@ DEVICE="$2"
 OUT="$3"
 shift 3
 SCREENS=("$@")
-[ ${#SCREENS[@]} -eq 0 ] && SCREENS=(today checkin steps walk food search market kdd plan gain workouts workout home homeworkout stretch stretchsession profile goal body account reminders photos photogallery backup report assistant onboarding result)
+[ ${#SCREENS[@]} -eq 0 ] && SCREENS=(today checkin steps walk food search market kdd plan gain workouts workout home homeworkout stretch stretchsession pilates pilatessession profile goal body account reminders photos photogallery backup report assistant onboarding result)
 BUNDLE_ID="com.rashaqa.app"
 mkdir -p "$OUT"
 

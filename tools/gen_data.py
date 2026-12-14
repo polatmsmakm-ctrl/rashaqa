@@ -844,6 +844,115 @@ def build_stretches():
     return stretches, routines
 
 
+# ---------------------------------------------------------------- Pilates (optional)
+# (id, arabic name, english name, area, amount, per side, youtube id, tip)
+# amount is ("reps", n) or ("seconds", n). Alternating moves (single leg stretch, criss-cross…)
+# count both legs together and are not "per side". Grouped by area in this order.
+PILATES = {
+    "shoulder-bridge": ("الجسر", "Pilates shoulder bridge", "الأرداف", ("reps", 10), False, "N2EQq_UN9CQ",
+                        "استلقي والركبتان مثنيتان، ومع الزفير ارفعي الحوض فقرةً فقرة حتى تصبح الكتفان والركبتان على خط واحد، ثم انزلي ببطء مع الشهيق. "
+                        "ستشعرين بالأرداف والخلفية؛ لا ترفعي الحوض إلى حدّ يتقوّس معه ظهرك."),
+    "clamshell": ("المحارة", "Clamshell", "الأرداف", ("reps", 15), True, "EG5_gXcfozw",
+                  "استلقي على جنبك والركبتان مثنيتان والقدمان متلاصقتان، وافتحي الركبة العليا دون أن يدور الحوض إلى الخلف، ثم أغلقيها ببطء. "
+                  "زفير مع الفتح، وستشعرين بالأرداف الجانبية."),
+    "side-kick": ("الركلة الجانبية", "Side kick front and back", "الأرداف", ("reps", 10), True, "ojpjdf4rqGQ",
+                  "استلقي على جنبك والجسم مستقيم، وحرّكي الساق العليا إلى الأمام ثم إلى الخلف بتحكم والجذع ثابت. "
+                  "ستشعرين بالأرداف والورك؛ لا تتأرجحي بجسمك ولا تقوّسي ظهرك عند الرجوع."),
+    "donkey-kick": ("الركلة الخلفية على الركبتين", "Donkey kick", "الأرداف", ("reps", 12), True, "LO3D1SLRp2I",
+                    "على يديك وركبتيك والبطن مشدود، ارفعي ساقًا مثنية نحو السقف بقوة الأرداف ثم أنزليها ببطء مع الشهيق. "
+                    "زفير مع الرفع؛ لا ترفعيها أعلى من مستوى الظهر حتى لا يتقوّس أسفل ظهرك."),
+    "fire-hydrant": ("رفع الركبة الجانبي", "Fire hydrant", "الأرداف", ("reps", 12), True, "phrt6uZRIvo",
+                     "على يديك وركبتيك، ارفعي الركبة المثنية إلى الجانب حتى مستوى الورك تقريبًا دون أن يميل جسمك، ثم أنزليها ببطء. "
+                     "زفير مع الرفع، وستشعرين بالأرداف الجانبية."),
+    "hundred": ("المئة", "The hundred", "البطن والخصر", ("seconds", 40), False, "bUQdYY5QZVg",
+                "استلقي والركبتان مثنيتان على شكل طاولة، ارفعي رأسك وكتفيك وحرّكي ذراعيك صعودًا ونزولًا بخفة. "
+                "شهيق لخمس عدّات وزفير لخمس؛ أبقي أسفل ظهرك على الأرض، وأنزلي رأسك إن تعبت رقبتك."),
+    "half-roll-back": ("الرجوع النصفي", "Half roll back", "البطن والخصر", ("reps", 8), False, "3eF3h82yKaQ",
+                       "اجلسي والقدمان على الأرض، ومع الزفير ارجعي إلى الخلف إلى منتصف الطريق بظهر مستدير كحرف C، ومع الشهيق عودي. "
+                       "ستشعرين بعمل البطن، ولا تشدّي رقبتك."),
+    "leg-circles": ("دوائر الساق", "Single leg circles", "البطن والخصر", ("reps", 8), True, "FG4poRt6QF8",
+                    "استلقي وارفعي ساقًا نحو السقف، وارسمي بها دوائر صغيرة هادئة والحوض ثابت تمامًا، وتنفسي بانتظام. "
+                    "ستشعرين بالبطن ومفصل الورك؛ اثني الركبة قليلًا إن شدّتك الخلفية."),
+    "single-leg-stretch": ("مدّ الساق الواحدة", "Single leg stretch", "البطن والخصر", ("reps", 10), False, "LtMatZ9SmfA",
+                           "ارفعي رأسك وكتفيك، واسحبي ركبة نحو صدرك وأنتِ تمدّين الأخرى، ثم بدّلي مع زفير في كل تبديل. "
+                           "ارفعي الساق الممدودة أعلى إن ارتفع أسفل ظهرك عن الأرض."),
+    "double-leg-stretch": ("مدّ الساقين", "Double leg stretch", "البطن والخصر", ("reps", 8), False, "QppGr_K_mQE",
+                           "من وضع الكرة على ظهرك، مدّي ذراعيك وساقيك معًا مع الشهيق، ثم ضمّيهما إلى المركز مع الزفير. "
+                           "ستشعرين بوسط البطن؛ لا تُنزلي الساقين إلى حدّ يرتفع معه أسفل ظهرك."),
+    "criss-cross": ("التقاطع", "Criss-cross", "البطن والخصر", ("reps", 10), False, "fQiCxMwfjX0",
+                    "يداك خلف رأسك والكتفان مرفوعان، لفّي جذعك نحو الركبة المقابلة وأنتِ تمدّين الساق الأخرى، ثم بدّلي مع زفير في كل لفّة. "
+                    "ستشعرين بعضلات الخصر الجانبية؛ اللفّ من الصدر لا من المرفقين."),
+    "toe-taps": ("النقر بالقدم", "Curl up with toe taps", "البطن والخصر", ("reps", 10), False, "2WI486lq-3I",
+                 "الركبتان مثنيتان على شكل طاولة، أنزلي قدمًا لتلمس الأرض بأطراف أصابعها ثم أعيديها وبدّلي، مع زفير عند النزول. "
+                 "ستشعرين بأسفل البطن؛ أبقي الحوض ثابتًا وأسفل الظهر هادئًا."),
+    "dead-bug": ("الحشرة الميتة", "Dead bug", "البطن والخصر", ("reps", 10), False, "qxY_0Wrkxw8",
+                 "استلقي والذراعان نحو السقف والركبتان على شكل طاولة، ومدّي ذراعًا والساق المقابلة ببطء مع الزفير، ثم عودي وبدّلي. "
+                 "ستشعرين بعمق البطن؛ أبقي أسفل ظهرك قريبًا من الأرض ولا تقوّسيه."),
+    "side-plank": ("البلانك الجانبي على الركبتين", "Side plank (knees bent)", "البطن والخصر", ("seconds", 20), True, "s8Hh8UI0l_Q",
+                   "استندي على ساعدك والمرفق تحت الكتف والركبتان مثنيتان، ثم ارفعي الحوض حتى يصبح جسمك خطًا مستقيمًا، وتنفسي بهدوء. "
+                   "ستشعرين بالخصر الجانبي؛ لا تتركي الحوض يهبط."),
+    "swimming": ("السباحة", "Swimming", "الظهر والقوام", ("seconds", 30), False, "dVlIT-WZ-N4",
+                 "انبطحي والذراعان ممدودتان، وارفعي الصدر والساقين قليلًا، ثم حرّكي الذراع والساق المتقابلتين بإيقاع صغير مع تنفس منتظم. "
+                 "ستشعرين بالظهر والأرداف؛ شدّي البطن وأبقي رقبتك ممدودة."),
+    "swan-prep": ("تمهيد البجعة", "Swan prep", "الظهر والقوام", ("reps", 6), False, "KAotX1bDGps",
+                  "انبطحي والكفّان بجانب الكتفين، ومع الشهيق ارفعي صدرك قليلًا ونظرك إلى الأمام، ومع الزفير انزلي. "
+                  "ستشعرين بأعلى الظهر؛ شدّي البطن ولا تضغطي على أسفل الظهر."),
+    "spine-stretch": ("مدّ العمود الفقري للأمام", "Spine stretch forward", "الظهر والقوام", ("reps", 6), False, "W261gg5PnNE",
+                      "اجلسي مستقيمة والساقان مفتوحتان بعرض الكتفين، ومع الزفير انحني إلى الأمام فقرةً فقرة كأنك تلتفين فوق كرة، ومع الشهيق عودي. "
+                      "ستشعرين بتمدد الظهر؛ اثني ركبتيك إن شدّتك الخلفية."),
+    "saw": ("المنشار", "Saw", "الظهر والقوام", ("reps", 8), False, "Q2_YPi8vvs8",
+            "اجلسي والساقان مفتوحتان والذراعان إلى الجانبين، لفّي جذعك ومدّي يدك نحو القدم المقابلة مع الزفير، ثم عودي وبدّلي. "
+            "ستشعرين بتمدد الظهر والخصر؛ أبقي الحوض ثابتًا على الأرض."),
+}
+
+# (id, title, subtitle, exercise ids). Minutes are worked out in the app (see PILATES_TIMING).
+PILATES_ROUTINES = [
+    ("glutes", "بيلاتيس للأرداف", "الأرداف والورك مع ثبات البطن",
+     ["hundred", "shoulder-bridge", "clamshell", "side-kick", "donkey-kick", "fire-hydrant", "swimming"]),
+    ("core", "بيلاتيس للبطن والخصر", "البطن والخصر بتحكّم وتنفس",
+     ["hundred", "half-roll-back", "leg-circles", "single-leg-stretch", "double-leg-stretch", "criss-cross",
+      "toe-taps", "dead-bug", "side-plank", "saw"]),
+    ("beginner", "بيلاتيس لكامل الجسم للمبتدئات", "التمارين الأساسية من الرأس إلى القدم",
+     ["hundred", "half-roll-back", "leg-circles", "single-leg-stretch", "toe-taps", "shoulder-bridge",
+      "clamshell", "side-kick", "fire-hydrant", "swimming", "swan-prep", "spine-stretch", "saw"]),
+    ("quick", "بيلاتيس سريع", "حين يكون وقتك قصيرًا",
+     ["hundred", "dead-bug", "shoulder-bridge", "clamshell", "swan-prep", "spine-stretch"]),
+]
+
+# The same estimate the app uses (Pilates/PilatesModels.swift): seconds per rep, the get-ready
+# pause before each side, and the rest between exercises.
+PILATES_TIMING = {"rep": 4, "prep": 5, "rest": 10}
+
+
+def pilates_seconds(ids):
+    t = PILATES_TIMING
+    total = 0
+    for n, pid in enumerate(ids):
+        kind, amount = PILATES[pid][3]
+        work = amount * t["rep"] if kind == "reps" else amount
+        total += (2 if PILATES[pid][4] else 1) * (work + t["prep"]) + (t["rest"] if n else 0)
+    return total
+
+
+def build_pilates():
+    items = []
+    for pid, (ar, en, area, (kind, amount), sides, vid, tip) in PILATES.items():
+        assert VIDEO_ID.fullmatch(vid), f"pilates {pid}: bad video id {vid!r}"
+        assert kind in ("reps", "seconds") and isinstance(amount, int) and amount > 0, pid
+        assert amount <= 30 if kind == "reps" else 10 <= amount <= 90, pid
+        assert isinstance(sides, bool), pid
+        items.append({"id": pid, "name": ar, "en": en, "area": area, kind: amount,
+                      "sides": sides, "video": yt(vid), "tip": tip})
+    routines = []
+    for rid, title, sub, ids in PILATES_ROUTINES:
+        missing = [p for p in ids if p not in PILATES]
+        assert not missing, f"pilates routine {rid}: unknown exercises {missing}"
+        assert len(ids) == len(set(ids)), rid
+        routines.append({"id": rid, "title": title, "subtitle": sub, "ids": ids})
+    assert len({r["id"] for r in routines}) == len(routines)
+    return items, routines
+
+
 def exercise(eid):
     ar, en, muscle, sets, reps, rest, vid, tip = EX[eid]
     return {"id": eid, "name": ar, "en": en, "muscle": muscle, "sets": sets,
@@ -866,8 +975,10 @@ def build_workouts():
                          "gear": gear, "exercises": [exercise(e) for e in ids]})
     library = [exercise(e) for e in EX]
     stretches, routines = build_stretches()
+    pilates, pilates_routines = build_pilates()
     return {"workouts": workouts, "schedule": SCHEDULE, "library": library,
-            "stretches": stretches, "stretchRoutines": routines}
+            "stretches": stretches, "stretchRoutines": routines,
+            "pilates": pilates, "pilatesRoutines": pilates_routines}
 
 
 def main():
@@ -893,6 +1004,8 @@ def main():
     print("gain plan kcal per day:", gain_totals)
     print(f"{len(workouts['workouts'])} workouts, {len(workouts['library'])} exercises in the library")
     print(f"{len(workouts['stretches'])} stretches, {len(workouts['stretchRoutines'])} stretch routines")
+    print(f"{len(workouts['pilates'])} Pilates exercises, {len(workouts['pilatesRoutines'])} Pilates routines:",
+          ", ".join(f"{r['id']} {-(-pilates_seconds(r['ids']) // 60)} min" for r in workouts['pilatesRoutines']))
 
 
 if __name__ == "__main__":

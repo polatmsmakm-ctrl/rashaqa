@@ -29,7 +29,7 @@ enum Screens {
         switch name {
         case "food", "search", "market", "kdd": return .food
         case "plan", "gain": return .plan
-        case "workouts", "workout", "home", "homeworkout", "stretch", "stretchsession": return .workouts
+        case "workouts", "workout", "home", "homeworkout", "stretch", "stretchsession", "pilates", "pilatessession": return .workouts
         case "profile", "body", "account", "reminders", "backup", "photos", "photogallery", "checkins", "report", "goal": return .profile
         default: return .today
         }

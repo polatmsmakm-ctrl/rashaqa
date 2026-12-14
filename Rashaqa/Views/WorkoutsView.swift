@@ -17,6 +17,7 @@ struct WorkoutsView: View {
                             .buttonStyle(.plain)
                     }
                     StretchEntryLink()
+                    PilatesEntryLink()
                     TrainingTips()
                 }
                 .padding(.horizontal, 16)
