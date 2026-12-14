@@ -109,7 +109,7 @@ enum RestAlert {
     static func cancel() {
         wanted = nil
         Notifier.center.removePendingNotificationRequests(withIdentifiers: [id])
-        Notifier.center.removeDeliveredNotificationRequests(withIdentifiers: [id])
+        Notifier.center.removeDeliveredNotifications(withIdentifiers: [id])
         Notifier.cancelRest()  // the older "rest" request, if one is still pending
     }
 }
