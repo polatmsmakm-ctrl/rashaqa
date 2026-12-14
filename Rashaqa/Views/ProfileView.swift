@@ -21,6 +21,7 @@ struct ProfileView: View {
                                 ProfileHeader(profile: p)
                                 Button { editing = true } label: { Label("تعديل بياناتي", systemImage: "pencil") }
                             }
+                            Section { GuideRow() }
                             CloudAccountSection(cloud: CloudSync.shared)
                             BackupSection()
                         }
@@ -128,6 +129,7 @@ struct ProfileView: View {
             }
             .navigationTitle("حسابي")
             .modifier(ProgressPhotosScreens())
+            .modifier(GuideScreens())
             .sheet(isPresented: $editing) { ProfileEditor() }
             .sheet(isPresented: $addingWeight) { WeightSheet() }
             .sheet(isPresented: $addingMeasure) { MeasurementSheet() }

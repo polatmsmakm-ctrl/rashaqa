@@ -30,7 +30,7 @@ enum Screens {
         case "food", "search", "market", "kdd": return .food
         case "plan", "gain": return .plan
         case "workouts", "workout", "home", "homeworkout", "stretch", "stretchsession", "pilates", "pilatessession": return .workouts
-        case "profile", "body", "account", "reminders", "backup", "photos", "photogallery", "checkins", "report", "goal": return .profile
+        case "profile", "body", "account", "reminders", "backup", "photos", "photogallery", "checkins", "report", "goal", "guide", "guidegain": return .profile
         default: return .today
         }
     }
