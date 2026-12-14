@@ -371,14 +371,23 @@ private struct CelebrationBadge: View {
             Circle()
                 .stroke(style.glow.opacity(0.5), lineWidth: 2)
                 .frame(width: 160, height: 160)
-                .scaleEffect(CGFloat(1 + 0.25 * (t * 0.8 - floor(t * 0.8))))
-                .opacity(1 - (t * 0.8 - floor(t * 0.8)))
+                .scaleEffect(1 + 0.25 * ripple(t))
+                .opacity(Double(1 - ripple(t)))
         }
     }
 
+    /// 0…1 sawtooth for the streak ripple.
+    private func ripple(_ t: Double) -> CGFloat {
+        let x: Double = t * 0.8
+        return CGFloat(x - x.rounded(.down))
+    }
+
     private func icon(_ t: Double) -> some View {
-        let flickerX: CGFloat = celebration.kind == .streak ? CGFloat(1 + 0.04 * sin(t * 11)) : 1
-        let flickerY: CGFloat = celebration.kind == .streak ? CGFloat(1 + 0.08 * sin(t * 8.3) + 0.03 * sin(t * 17)) : 1
+        let streak: Bool = celebration.kind == .streak
+        let fx: Double = 1 + 0.04 * sin(t * 11)
+        let fy: Double = 1 + 0.08 * sin(t * 8.3) + 0.03 * sin(t * 17)
+        let flickerX: CGFloat = streak ? CGFloat(fx) : 1
+        let flickerY: CGFloat = streak ? CGFloat(fy) : 1
         return Image(systemName: celebration.icon)
             .font(.system(size: 60, weight: .bold))
             .foregroundStyle(.white)
