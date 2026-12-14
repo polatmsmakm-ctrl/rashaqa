@@ -254,7 +254,9 @@ enum Notifier {
         }
     }
 
-    static func apply(_ r: Reminders, schedule: [String: String], workouts: [Workout]) {
+    /// `plan` and `food` name each day's meal in the meal reminders.
+    static func apply(_ r: Reminders, schedule: [String: String], workouts: [Workout],
+                      plan: [PlanDay] = [], food: (String) -> Food? = { _ in nil }) {
         let ids = (0..<24).map { "water-\($0)" } + (1...7).map { "workout-\($0)" }
         center.removePendingNotificationRequests(withIdentifiers: ids)
 
@@ -284,6 +286,8 @@ enum Notifier {
                 center.add(UNNotificationRequest(identifier: "workout-\(wd)", content: c, trigger: t))
             }
         }
+        // meals, weigh-in and protein (Activity/MoreReminders.swift)
+        applyMore(r, plan: plan, food: food)
     }
 
     /// Rings when a rest ends while the app is in the background.

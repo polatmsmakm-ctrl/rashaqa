@@ -60,6 +60,8 @@ enum DemoData {
             let day = Fmt.dayKey(Fmt.addDays(Date(), -7 * (weights.count - 1 - i)))
             d.weights.append(WeightEntry(day: day, kg: kg))
         }
+        // Progress photos: drawn in memory for the screenshots, never written to disk.
+        d.photos = ProgressPhotoDemo.photos(weights: d.weights)
 
         let lastWeek = Fmt.dayKey(Fmt.addDays(Date(), -7))
         d.setLogs[lastWeek] = [
@@ -78,6 +80,9 @@ enum DemoData {
         }
         d.favorites = ["chicken-kabsa", "greek-yogurt-nonfat", "sukkari-dates"]
         d.recents = ["spanish-latte", "boiled-egg", "whole-wheat-toast", "chicken-kabsa"]
+        d.reminders = Reminders.demo  // a few reminders on (Activity/MoreReminders.swift); never scheduled
+        if Screens.name == "report" { WeeklyReportDemo.fill(&d) }  // a full week (Backup/WeeklyReport.swift)
+        if Screens.name == "checkin" || Screens.name == "checkins" { CheckInDemo.fill(&d) }  // lean gain + a due check-in (Progress/CheckInDemo.swift)
         return d
     }
 }

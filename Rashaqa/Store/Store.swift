@@ -22,12 +22,22 @@ struct AppData: Codable {
     var favorites: [String] = []
     var recents: [String] = []
     var reminders = Reminders()
+    /// kcal the weekly check-ins added to the calculated target (−500…+500). Not used while the coach sets the calories.
+    var kcalAdjust: Double = 0
+    /// The weekly check-ins she answered, oldest first.
+    var checkIns: [CheckIn] = []
+    /// Weekly check-ins that suggest a calorie change ("تعديل السعرات تلقائياً").
+    var autoAdjust = true
+    /// Progress photos (front/side/back). Only these details are kept here; the JPEGs are in Application Support/ProgressPhotos.
+    var photos: [ProgressPhoto] = []
 
     init() {}
 
     enum CodingKeys: String, CodingKey {
         case profile, log, water, weights, workouts, schedule, setLogs, sessions, place
         case plan, planKind, measurements, customFoods, favorites, recents, reminders
+        case kcalAdjust, checkIns, autoAdjust
+        case photos
     }
 
     // Every field is optional on reading, so files from older versions still open.
@@ -49,6 +59,10 @@ struct AppData: Codable {
         favorites = (try? c.decodeIfPresent([String].self, forKey: .favorites)) ?? []
         recents = (try? c.decodeIfPresent([String].self, forKey: .recents)) ?? []
         reminders = (try? c.decodeIfPresent(Reminders.self, forKey: .reminders)) ?? Reminders()
+        kcalAdjust = (try? c.decodeIfPresent(Double.self, forKey: .kcalAdjust)) ?? 0
+        checkIns = (try? c.decodeIfPresent([CheckIn].self, forKey: .checkIns)) ?? []
+        autoAdjust = (try? c.decodeIfPresent(Bool.self, forKey: .autoAdjust)) ?? true
+        photos = (try? c.decodeIfPresent([ProgressPhoto].self, forKey: .photos)) ?? []
     }
 }
 
@@ -78,7 +92,7 @@ final class Store: ObservableObject {
         // goal, moves to that week once; after that her own choice and edits stay.
         let wanted = Store.planKind(for: data.profile?.goal)
         if data.plan.isEmpty || (data.planKind == nil && wanted == "gain") {
-            data.plan = Store.defaultPlan(wanted, for: data.profile)
+            data.plan = Store.defaultPlan(wanted, for: data.profile, adjust: data.kcalAdjust)
         }
         if data.planKind == nil { data.planKind = wanted }
         d = data
@@ -129,7 +143,8 @@ final class Store: ObservableObject {
         let key = Store.reminderSignature(d)
         if key != reminderKey {
             reminderKey = key
-            Notifier.apply(d.reminders, schedule: d.schedule, workouts: d.workouts)
+            Notifier.apply(d.reminders, schedule: d.schedule, workouts: d.workouts,
+                           plan: d.plan, food: { self.food($0) })
         }
     }
 
@@ -137,11 +152,12 @@ final class Store: ObservableObject {
         let days = (1...7).map { d.schedule[String($0)] ?? "" }.joined(separator: ",")
         let names = d.workouts.map { "\($0.id)=\($0.title)" }.joined(separator: ",")
         return "\(d.reminders.water)|\(d.reminders.workout)|\(d.reminders.hour):\(d.reminders.minute)|\(days)|\(names)"
+            + "|" + Notifier.moreSignature(d.reminders, plan: d.plan)
     }
 
     // MARK: profile
 
-    var targets: Targets? { d.profile.map(Nutrition.targets) }
+    var targets: Targets? { d.profile.map { Nutrition.targets($0, adjust: d.kcalAdjust) } }
 
     func complete(_ p: Profile) {
         var data = d
@@ -155,7 +171,7 @@ final class Store: ObservableObject {
             data.planKind = kind
         }
         d = data
-        scalePlan(to: Nutrition.targets(p).kcal)
+        scalePlan(to: Nutrition.targets(p, adjust: d.kcalAdjust).kcal)
     }
 
     func updateProfile(_ p: Profile) {
@@ -167,7 +183,7 @@ final class Store: ObservableObject {
             usePlan(kind)  // a new goal brings the week made for it
             return
         }
-        let new = Nutrition.targets(p).kcal
+        let new = Nutrition.targets(p, adjust: d.kcalAdjust).kcal
         if old != new { scalePlan(to: new) }
     }
 
@@ -177,6 +193,7 @@ final class Store: ObservableObject {
         fresh.schedule = Defaults.workouts.schedule
         fresh.plan = Defaults.plan
         fresh.planKind = "lose"
+        for photo in d.photos { ProgressPhotoFiles.delete(photo.file, demo: demo) }
         d = fresh
     }
 
@@ -455,17 +472,17 @@ final class Store: ObservableObject {
     static func planKind(for goal: Goal?) -> String { goal == .gain ? "gain" : "lose" }
 
     /// The bundled week of this kind, with portions fitted to the profile's calories.
-    static func defaultPlan(_ kind: String, for profile: Profile?) -> [PlanDay] {
+    static func defaultPlan(_ kind: String, for profile: Profile?, adjust: Double = 0) -> [PlanDay] {
         let days = Defaults.plan(kind)
         guard let p = profile else { return days }
-        let kcal = Nutrition.targets(p).kcal
+        let kcal = Nutrition.targets(p, adjust: adjust).kcal
         return days.map { scaled($0, to: kcal, lookup: { FoodDB.shared.byId[$0] }) }
     }
 
     /// Replaces the plan with the bundled week of this kind ("lose" or "gain").
     func usePlan(_ kind: String) {
         var data = d
-        data.plan = Store.defaultPlan(kind, for: d.profile)
+        data.plan = Store.defaultPlan(kind, for: d.profile, adjust: d.kcalAdjust)
         data.planKind = kind
         d = data
     }

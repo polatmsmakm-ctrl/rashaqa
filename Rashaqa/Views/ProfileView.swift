@@ -15,11 +15,15 @@ struct ProfileView: View {
             ScrollViewReader { proxy in
                 List {
                     if let p = store.d.profile, let t = store.targets {
-                        Section {
-                            ProfileHeader(profile: p)
-                            Button { editing = true } label: { Label("تعديل بياناتي", systemImage: "pencil") }
+                        // grouped: a List block may hold at most 10 views on iOS 16
+                        Group {
+                            Section {
+                                ProfileHeader(profile: p)
+                                Button { editing = true } label: { Label("تعديل بياناتي", systemImage: "pencil") }
+                            }
+                            CloudAccountSection(cloud: CloudSync.shared)
+                            BackupSection()
                         }
-                        CloudAccountSection(cloud: CloudSync.shared)
                         Section {
                             TargetsView(targets: t, profile: p)
                         } header: {
@@ -27,6 +31,7 @@ struct ProfileView: View {
                         } footer: {
                             Text("محسوب بمعادلة Mifflin-St Jeor حسب وزنك وطولك وعمرك ونشاطك. أي سعرات تحددها المدربة تتقدم على الحساب.")
                         }
+                        CheckInSettingsSection()
                         Section("تقدم الوزن") {
                             WeightChart(entries: store.d.weights, goal: p.goalWeight)
                                 .padding(.vertical, 8)
@@ -61,11 +66,14 @@ struct ProfileView: View {
                         } footer: {
                             Text("الوزن لحاله ما يبيّن شكل الجسم. قيسي كل أسبوعين الصبح قبل الأكل: الخصر من أضيق نقطة، والأرداف والفخذ والذراع من أعرض نقطة.")
                         }
+                        Section { WeeklyReportRow() }
+                        ProgressPhotosSection()
                         Section {
                             RemindersSection()
                         } header: {
                             Text("التذكيرات")
                         }
+                        Group {
                         Section("الجدول والتمارين") {
                             Button { store.scalePlan(to: t.kcal) } label: {
                                 Label("ضبط كميات الجدول الغذائي على " + Fmt.n(t.kcal) + " سعرة", systemImage: "scalemass")
@@ -94,6 +102,7 @@ struct ProfileView: View {
                                 Label("مسح كل البيانات والبدء من جديد", systemImage: "trash")
                             }
                         }
+                        }
                     }
                 }
                 .onAppear {
@@ -103,13 +112,21 @@ struct ProfileView: View {
                     if Screens.take("account") {
                         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { proxy.scrollTo("account", anchor: .top) }
                     }
+                    if Screens.take("backup") {
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { proxy.scrollTo("backup", anchor: .top) }
+                    }
+                    if Screens.take("reminders") {
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { proxy.scrollTo("reminders", anchor: .top) }
+                    }
                 }
             }
             .navigationTitle("حسابي")
+            .modifier(ProgressPhotosScreens())
             .sheet(isPresented: $editing) { ProfileEditor() }
             .sheet(isPresented: $addingWeight) { WeightSheet() }
             .sheet(isPresented: $addingMeasure) { MeasurementSheet() }
             .modifier(CloudPresenter(cloud: CloudSync.shared))
+            .modifier(WeeklyReportScreenHook())
             .confirmationDialog("مسح كل البيانات؟", isPresented: $confirmReset, titleVisibility: .visible) {
                 Button("مسح كل شيء", role: .destructive) { store.resetAll() }
             } message: {
@@ -281,12 +298,18 @@ private struct RemindersSection: View {
         Toggle(isOn: binding(\.water)) {
             Label("تذكير الماء كل ساعتين", systemImage: "drop.fill")
         }
+        .id("reminders")
         Toggle(isOn: binding(\.workout)) {
             Label("تذكير بأيام التمرين", systemImage: "dumbbell.fill")
         }
         if store.d.reminders.workout {
             DatePicker("وقت التذكير", selection: timeBinding, displayedComponents: .hourAndMinute)
         }
+        TimedReminderRows(kind: .breakfast, value: reminder(.breakfast), on: switchFor(.breakfast))
+        TimedReminderRows(kind: .lunch, value: reminder(.lunch), on: switchFor(.lunch))
+        TimedReminderRows(kind: .dinner, value: reminder(.dinner), on: switchFor(.dinner))
+        TimedReminderRows(kind: .weighIn, value: reminder(.weighIn), on: switchFor(.weighIn))
+        TimedReminderRows(kind: .protein, value: reminder(.protein), on: switchFor(.protein))
         if denied {
             Text("الإشعارات مقفلة. فعّليها من الإعدادات ← رشاقة ← الإشعارات.")
                 .font(.footnote)
@@ -295,16 +318,33 @@ private struct RemindersSection: View {
     }
 
     private func binding(_ key: WritableKeyPath<Reminders, Bool>) -> Binding<Bool> {
+        permissioned(get: { store.d.reminders[keyPath: key] },
+                     set: { on in store.d.reminders[keyPath: key] = on })
+    }
+
+    /// The switch of a meal, weigh-in or protein reminder.
+    private func switchFor(_ kind: ReminderKind) -> Binding<Bool> {
+        permissioned(get: { store.d.reminders[kind].on },
+                     set: { on in store.d.reminders[kind].on = on })
+    }
+
+    private func reminder(_ kind: ReminderKind) -> Binding<TimedReminder> {
+        Binding(get: { store.d.reminders[kind] },
+                set: { r in store.d.reminders[kind] = r })
+    }
+
+    /// Turning a reminder on first asks for notification permission.
+    private func permissioned(get: @escaping () -> Bool, set: @escaping (Bool) -> Void) -> Binding<Bool> {
         Binding(
-            get: { store.d.reminders[keyPath: key] },
+            get: get,
             set: { on in
                 if on {
                     Notifier.requestAuth { ok in
                         denied = !ok
-                        if ok { store.d.reminders[keyPath: key] = true }
+                        if ok { set(true) }
                     }
                 } else {
-                    store.d.reminders[keyPath: key] = false
+                    set(false)
                 }
             }
         )
@@ -541,7 +581,7 @@ struct ProfileEditor: View {
                     Text("لو المدربة حددت لك رقم، فعّلي هذا الخيار والتطبيق يمشي عليه بدل الحساب.")
                 }
                 Section {
-                    let t = Nutrition.targets(edited)
+                    let t = store.adjustedTargets(edited)
                     HStack {
                         Text("احتياجك الجديد")
                         Spacer()
@@ -571,7 +611,7 @@ struct ProfileEditor: View {
                 loaded = true
                 p = current
                 coach = current.customKcal != nil
-                coachKcal = current.customKcal ?? Nutrition.targets(current).kcal
+                coachKcal = current.customKcal ?? store.adjustedTargets(current).kcal
             }
         }
     }

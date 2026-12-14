@@ -32,6 +32,10 @@
 	</array>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>عشان تحفظين تقريرك الأسبوعي بالصور</string>
+	<key>NSMotionUsageDescription</key>
+	<string>نستخدم «الحركة واللياقة» عشان نحسب خطواتك اليومية ونعرضها في رشاقة.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>لمسح باركود المنتجات، ولتصوير ملصق منتج أو وجبة وإرساله للمساعد</string>
 	<key>UIApplicationSceneManifest</key>

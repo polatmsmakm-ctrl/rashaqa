@@ -62,6 +62,7 @@ struct OnboardingView: View {
             .frame(maxWidth: 560)
 
             if step == 0 { CloudOnboardingLink(cloud: CloudSync.shared) }
+            if step == 0 { BackupOnboardingLink() }
         }
         .background(Theme.bg.ignoresSafeArea())
         .toolbar {

@@ -20,13 +20,34 @@ enum Nutrition {
     /// 30): 1.8 g when losing, 2 g when building muscle, 1.6 g otherwise.
     /// Fat 28 % of calories, carbs the rest.
     static func targets(_ p: Profile) -> Targets {
+        targets(p, adjust: 0)
+    }
+
+    /// The most the weekly check-ins may move the calculated calories, either way.
+    static let maxAdjust = 500.0
+
+    /// The lowest daily calories the app suggests.
+    static func floorKcal(_ p: Profile) -> Double { p.sex == .female ? 1200 : 1500 }
+
+    /// The coach's calories when she set a usable number; nil otherwise.
+    static func coachKcal(_ p: Profile?) -> Double? {
+        guard let c = p?.customKcal, c >= 800 else { return nil }
+        return c
+    }
+
+    /// Same as `targets(_:)`, with `adjust` kcal from the weekly check-ins added to the
+    /// calculated calories before the macro split (clamped to ±500, never under the floor).
+    /// Protein stays per kg; fat and carbs take the change. Calories set by the coach
+    /// are used as they are, without the adjustment.
+    static func targets(_ p: Profile, adjust: Double) -> Targets {
         let s = p.sex == .female ? -161.0 : 5.0
         let bmr = 10 * p.weight + 6.25 * p.height - 5 * Double(p.age) + s
         let tdee = bmr * p.activity.factor
         var kcal = tdee * p.goal.factor
-        let floor = p.sex == .female ? 1200.0 : 1500.0
+        if adjust.isFinite { kcal += min(max(adjust, -maxAdjust), maxAdjust) }
+        let floor = floorKcal(p)
         kcal = max(kcal, floor)
-        if let c = p.customKcal, c >= 800 { kcal = c }
+        if let c = coachKcal(p) { kcal = c }
         kcal = (kcal / 10).rounded() * 10
 
         let m = p.height / 100

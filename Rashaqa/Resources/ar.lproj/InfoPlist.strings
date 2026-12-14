@@ -1,2 +1,4 @@
 "CFBundleDisplayName" = "رشاقة";
-"NSCameraUsageDescription" = "لمسح باركود المنتجات وحساب سعراتها";
+"NSCameraUsageDescription" = "لمسح باركود المنتجات، ولتصوير ملصق منتج أو صور التقدم";
+"NSMotionUsageDescription" = "نستخدم «الحركة واللياقة» عشان نحسب خطواتك اليومية ونعرضها في رشاقة";
+"NSPhotoLibraryAddUsageDescription" = "عشان تحفظين تقريرك الأسبوعي بالصور";

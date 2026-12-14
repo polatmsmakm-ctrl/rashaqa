@@ -356,4 +356,11 @@ struct Reminders: Codable, Equatable {
     var workout = false
     var hour = 17
     var minute = 0
+    // Added later, optional so reminders saved by older versions still open. nil means off at
+    // the usual time; read and write them as `reminders[.lunch]` (Activity/MoreReminders.swift).
+    var breakfast: TimedReminder? = nil
+    var lunch: TimedReminder? = nil
+    var dinner: TimedReminder? = nil
+    var weighIn: TimedReminder? = nil
+    var protein: TimedReminder? = nil
 }
