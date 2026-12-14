@@ -195,10 +195,10 @@ enum CloudStore {
             let g = CloudHTTP.parseError(data, status: status)
             let m = g.message.lowercased()
             if (200..<300).contains(status) || (status == 404 && m.contains("document") && m.contains("not found")) {
-                return CloudCheck(ok: false, text: "قاعدة البيانات شغالة، بس القواعد مفتوحة للكل! حطي القواعد اللي تخلي كل مستخدمة تقرا ملفها بس.")
+                return CloudCheck(ok: false, text: "قاعدة البيانات تعمل، لكن القواعد مفتوحة للجميع! ضعي قواعد تسمح لكل مستخدمة بقراءة ملفها فقط.")
             }
             if m.contains("insufficient permissions") {
-                return CloudCheck(ok: true, text: "قاعدة البيانات شغالة ومحمية: اللي ما سجّل دخول ما يقدر يقرا. تأكدي إن القواعد تسمح لكل مستخدمة بملفها users/{uid} بس.")
+                return CloudCheck(ok: true, text: "قاعدة البيانات تعمل ومحمية: من لم يسجّل الدخول لا يستطيع القراءة. تأكدي أن القواعد تسمح لكل مستخدمة بملفها users/{uid} فقط.")
             }
             return CloudCheck(ok: false, text: CloudError.firestore(g).message
                               + (g.message.isEmpty ? "" : "\n" + g.message))
@@ -225,14 +225,14 @@ enum CloudDiagnostics {
             do {
                 _ = try await FirebaseAuth.signIn(email: "connection-test@example.com",
                                                   password: "connection-test-only", apiKey: apiKey)
-                out.append(CloudCheck(ok: true, text: "الاتصال شغال."))
+                out.append(CloudCheck(ok: true, text: "الاتصال يعمل."))
             } catch let e as CloudError {
                 switch e.code {
                 case "EMAIL_NOT_FOUND", "INVALID_LOGIN_CREDENTIALS", "INVALID_PASSWORD", "USER_DISABLED",
                      "TOO_MANY_ATTEMPTS_TRY_LATER":
-                    out.append(CloudCheck(ok: true, text: "الاتصال شغال: مفتاح API صحيح والدخول بالإيميل مفعّل."))
+                    out.append(CloudCheck(ok: true, text: "الاتصال يعمل: مفتاح API صحيح والدخول بالبريد الإلكتروني مفعّل."))
                 case "OPERATION_NOT_ALLOWED", "PASSWORD_LOGIN_DISABLED":
-                    out.append(CloudCheck(ok: false, text: "مفتاح API صحيح، بس الدخول بالإيميل وكلمة السر مو مفعّل: Authentication ← Sign-in method ← Email/Password."))
+                    out.append(CloudCheck(ok: false, text: "مفتاح API صحيح، لكن الدخول بالبريد الإلكتروني وكلمة السر غير مفعّل: Authentication ← Sign-in method ← Email/Password."))
                 default:
                     out.append(CloudCheck(ok: false, text: e.message))
                 }

@@ -26,7 +26,7 @@ struct MealPlanView: View {
                     PlanTips(gain: store.plansForGain)
                 }
                 .padding(.horizontal, 16)
-                .padding(.bottom, 24)
+                .padding(.bottom, 84)   // room under the last card for the floating assistant button
             }
             .background(Theme.bg.ignoresSafeArea())
             .navigationTitle("الجدول الغذائي")
@@ -42,10 +42,10 @@ struct MealPlanView: View {
                         }
                         Section("نوع الجدول") {
                             Button { if !store.plansForGain { switchTo = "gain" } } label: {
-                                Label("زيادة وزن وعضل", systemImage: store.plansForGain ? "checkmark" : "arrow.up.circle")
+                                Label("زيادة الوزن والعضل", systemImage: store.plansForGain ? "checkmark" : "arrow.up.circle")
                             }
                             Button { if store.plansForGain { switchTo = "lose" } } label: {
-                                Label("نزول وزن", systemImage: store.plansForGain ? "arrow.down.circle" : "checkmark")
+                                Label("إنقاص الوزن", systemImage: store.plansForGain ? "arrow.down.circle" : "checkmark")
                             }
                         }
                         Button(role: .destructive) { confirmReset = true } label: {
@@ -57,7 +57,7 @@ struct MealPlanView: View {
                 }
             }
             .sheet(item: $editing) { t in PlanMealEditor(target: t) }
-            .confirmationDialog(switchTo == "gain" ? "التبديل لجدول زيادة الوزن والعضل؟" : "التبديل لجدول نزول الوزن؟",
+            .confirmationDialog(switchTo == "gain" ? "التبديل إلى جدول زيادة الوزن والعضل؟" : "التبديل إلى جدول إنقاص الوزن؟",
                                 isPresented: Binding(get: { switchTo != nil }, set: { if !$0 { switchTo = nil } }),
                                 titleVisibility: .visible) {
                 Button("تبديل") {
@@ -65,12 +65,12 @@ struct MealPlanView: View {
                     switchTo = nil
                 }
             } message: {
-                Text("ينحط جدول الأسبوع الجديد بكميات تناسب هدفك، وتنمسح تعديلاتك على الجدول الحالي.")
+                Text("سيُوضع جدول الأسبوع الجديد بكميات تناسب هدفكِ، وستُحذف تعديلاتكِ على الجدول الحالي.")
             }
             .confirmationDialog("استرجاع الجدول الأصلي؟", isPresented: $confirmReset, titleVisibility: .visible) {
                 Button("استرجاع", role: .destructive) { store.resetPlan() }
             } message: {
-                Text("تنمسح تعديلاتك على الوجبات وترجع الأصناف الأصلية بكميات تناسب هدفك.")
+                Text("ستُحذف تعديلاتكِ على الوجبات وتعود الأصناف الأصلية بكميات تناسب هدفكِ.")
             }
         }
     }
@@ -130,7 +130,7 @@ private struct PlanTotals: View {
                     .font(.subheadline)
                     .foregroundStyle(abs(diff) < 60 ? Theme.good : Theme.carbs)
                 MacroRow(title: "بروتين", value: m.p, target: t.protein, color: Theme.protein)
-                MacroRow(title: "كارب", value: m.c, target: t.carbs, color: Theme.carbs)
+                MacroRow(title: "نشويات", value: m.c, target: t.carbs, color: Theme.carbs)
                 MacroRow(title: "دهون", value: m.f, target: t.fat, color: Theme.fat)
             }
         }
@@ -180,7 +180,7 @@ private struct PlanMealCard: View {
     private func macroLine(_ m: Macros) -> String {
         let parts: [String] = [
             "بروتين " + Fmt.n(m.p) + " غ",
-            "كارب " + Fmt.n(m.c) + " غ",
+            "نشويات " + Fmt.n(m.c) + " غ",
             "دهون " + Fmt.n(m.f) + " غ",
         ]
         return parts.joined(separator: " · ")
@@ -261,15 +261,15 @@ private struct PlanTips: View {
                 .font(.headline)
                 .foregroundStyle(Theme.carbs)
             if gain {
-                tip("لا تفوّتين ولا وجبة: الزيادة تجي من مجموع اليوم كله، مو من وجبة كبيرة.")
-                tip("سناك العصر خليه قبل التمرين بساعة أو بعده، فيه كارب وبروتين.")
-                tip("وزني نفسك كل أسبوع. إذا ما زاد شي بعد أسبوعين، زيدي الرز أو الخبز شوي.")
-                tip("تقدرين تبدلين أي صنف بصنف من نفس النوع: دجاج بسمك، رز ببرغل، تفاح ببرتقال.")
-                tip("الكميات للأكل المطبوخ. استخدمي ميزان مطبخ أول أسبوعين لين تتعودين على الحصص.")
+                tip("لا تفوّتي أي وجبة: الزيادة تأتي من مجموع اليوم كله، لا من وجبة كبيرة.")
+                tip("اجعلي وجبة العصر الخفيفة قبل التمرين بساعة أو بعده، ففيها نشويات وبروتين.")
+                tip("زِني نفسكِ كل أسبوع. إذا لم يزد وزنكِ بعد أسبوعين، فزيدي الأرز أو الخبز قليلًا.")
+                tip("يمكنكِ استبدال أي صنف بصنف من النوع نفسه: دجاج بسمك، أرز ببرغل، تفاح ببرتقال.")
+                tip("الكميات للطعام المطبوخ. استخدمي ميزان مطبخ في أول أسبوعين حتى تعتادي على الحصص.")
             } else {
-                tip("الخضار الورقية والخيار والطماط مفتوحة، كلي منها براحتك.")
-                tip("تقدرين تبدلين أي صنف بصنف من نفس النوع: دجاج بسمك، رز ببرغل، تفاح ببرتقال.")
-                tip("الكميات للأكل المطبوخ. استخدمي ميزان مطبخ أول أسبوعين لين تتعودين على الحصص.")
+                tip("الخضار الورقية والخيار والطماطم مفتوحة، فكلي منها كما تشائين.")
+                tip("يمكنكِ استبدال أي صنف بصنف من النوع نفسه: دجاج بسمك، أرز ببرغل، تفاح ببرتقال.")
+                tip("الكميات للطعام المطبوخ. استخدمي ميزان مطبخ في أول أسبوعين حتى تعتادي على الحصص.")
                 tip("كوب ماء قبل كل وجبة يساعد على الشبع.")
             }
         }

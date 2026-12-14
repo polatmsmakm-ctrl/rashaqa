@@ -263,8 +263,8 @@ enum Notifier {
         if r.water {
             for h in stride(from: 10, through: 20, by: 2) {
                 let c = UNMutableNotificationContent()
-                c.title = "وقت كوب ماء"
-                c.body = "كوب ماء الحين يقرّبك من هدف اليوم. سجّليه في رشاقة."
+                c.title = "حان وقت كوب ماء"
+                c.body = "كوب ماء الآن يقرّبكِ من هدف اليوم. سجّليه في رشاقة."
                 c.sound = .default
                 let t = UNCalendarNotificationTrigger(dateMatching: DateComponents(hour: h, minute: 0), repeats: true)
                 center.add(UNNotificationRequest(identifier: "water-\(h)", content: c, trigger: t))
@@ -276,7 +276,7 @@ enum Notifier {
                       let w = workouts.first(where: { $0.id == id }) else { continue }
                 let c = UNMutableNotificationContent()
                 c.title = "تمرين اليوم: \(w.title)"
-                c.body = "\(w.subtitle) · \(w.exercises.count) تمارين. يلا نبدأ!"
+                c.body = "\(w.subtitle) · \(w.exercises.count) تمارين. هيا نبدأ!"
                 c.sound = .default
                 var comps = DateComponents()
                 comps.weekday = wd
@@ -297,8 +297,8 @@ enum Notifier {
         center.getNotificationSettings { s in
             guard s.authorizationStatus == .authorized else { return }
             let c = UNMutableNotificationContent()
-            c.title = "خلصت الراحة"
-            c.body = "يلا الجولة الجاية."
+            c.title = "انتهت الراحة"
+            c.body = "هيا إلى الجولة التالية."
             c.sound = .default
             let t = UNTimeIntervalNotificationTrigger(timeInterval: TimeInterval(seconds), repeats: false)
             Notifier.center.add(UNNotificationRequest(identifier: "rest", content: c, trigger: t))

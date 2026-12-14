@@ -206,7 +206,7 @@ struct AssistantTools {
         if t.contains("فطور") || t.contains("ريوق") || t.contains("breakfast") { return .breakfast }
         if t.contains("غدا") || t.contains("lunch") { return .lunch }
         if t.contains("عشا") || t.contains("dinner") { return .dinner }
-        if t.contains("سناك") || t.contains("snack") { return .snack }
+        if t.contains("سناك") || t.contains("خفيف") || t.contains("snack") { return .snack }
         return Meal.current()
     }
 
@@ -401,7 +401,7 @@ struct AssistantTools {
             "note": .string("Saved to her foods. Use food_id with log_food if she wants to log it."),
         ]
         if food.isEstimate { o["estimate"] = .bool(true) }
-        let title = "إضافة لأكلاتي: \(name) · \(Fmt.n(food.kcal)) سعرة لكل 100 \(food.amountUnit)"
+        let title = "إضافة إلى أكلاتي: \(name) · \(Fmt.n(food.kcal)) سعرة لكل 100 \(food.amountUnit)"
         return Outcome(response: .object(o), action: AssistantAction(title: title, undo: .removeCustomFood(id)))
     }
 
@@ -557,7 +557,7 @@ struct AssistantTools {
             } else if let g = amount {
                 if g <= 0 {
                     items.remove(at: idx)
-                    title = "الجدول: شلت " + oldName
+                    title = "الجدول: أزلتُ " + oldName
                 } else {
                     guard g <= 3000 else { return fail("amount must be 1-3000 grams (ml).") }
                     items[idx].grams = g
@@ -605,7 +605,7 @@ struct AssistantTools {
         let oldPlan = store.d.plan
         let oldKind = store.d.planKind
         store.usePlan(kind)
-        let title = kind == "gain" ? "الجدول: صار جدول زيادة الوزن والعضل" : "الجدول: صار جدول نزول الوزن"
+        let title = kind == "gain" ? "الجدول: أصبح جدول زيادة الوزن والعضل" : "الجدول: أصبح جدول إنقاص الوزن"
         return Outcome(response: .object([
             "ok": .bool(true),
             "plan": .string(kind),
@@ -761,7 +761,7 @@ struct AssistantTools {
             return Outcome(response: .object(["ok": .bool(true), "note": .string("Already set; nothing changed.")]))
         }
         store.setTrainsAtHome(home)
-        let title = home ? "التمارين: صار برنامج البيت" : "التمارين: صار برنامج النادي"
+        let title = home ? "التمارين: أصبح برنامج البيت" : "التمارين: أصبح برنامج النادي"
         return Outcome(response: .object(["ok": .bool(true), "place": .string(p)]),
                        action: AssistantAction(title: title, undo: .restorePlace(home: !home)))
     }
@@ -838,7 +838,7 @@ struct AssistantTools {
         store.setWater(total, day: day)
         var o: [String: JSONValue] = ["ok": .bool(true), "water_ml": .int(store.water(day)), "day": .string(day)]
         if let t = store.targets { o["target_ml"] = .num(t.water) }
-        var title = "الماي: "
+        var title = "الماء: "
         if add {
             let sign = ml >= 0 ? "+" : ""
             title += "\(sign)\(ml) مل · المجموع "
@@ -1105,21 +1105,21 @@ enum AssistantToolSpec {
     /// A few words for the typing indicator while a tool runs.
     static func status(_ name: String) -> String {
         switch name {
-        case "search_foods": return "أدوّر على الأكل…"
-        case "lookup_barcode": return "أدوّر على الباركود…"
+        case "search_foods": return "أبحث عن الطعام…"
+        case "lookup_barcode": return "أبحث عن الباركود…"
         case "log_food", "log_plan_meal": return "أسجّل…"
         case "add_custom_food": return "أضيف الأكلة…"
         case "delete_log_entry": return "أحذف…"
-        case "get_day_summary": return "أشوف يومك…"
-        case "get_meal_plan": return "أشوف جدولك…"
+        case "get_day_summary": return "أراجع يومكِ…"
+        case "get_meal_plan": return "أراجع جدولكِ…"
         case "update_meal_plan_item", "switch_plan": return "أعدّل الجدول…"
-        case "shopping_list": return "أرتب لستة المقاضي…"
-        case "get_workout_schedule", "get_workout": return "أشوف تمارينك…"
+        case "shopping_list": return "أُعدّ قائمة المشتريات…"
+        case "get_workout_schedule", "get_workout": return "أراجع تمارينكِ…"
         case "set_workout_day", "set_training_place": return "أعدّل التمارين…"
         case "log_weight": return "أسجّل الوزن…"
-        case "set_water", "add_water": return "أسجّل الماي…"
+        case "set_water", "add_water": return "أسجّل الماء…"
         case "add_measurement": return "أسجّل القياسات…"
-        case "get_progress": return "أشوف تقدمك…"
+        case "get_progress": return "أراجع تقدّمكِ…"
         default: return "أفكر…"
         }
     }

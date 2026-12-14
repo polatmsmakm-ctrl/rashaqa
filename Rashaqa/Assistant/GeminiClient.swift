@@ -16,25 +16,25 @@ enum GeminiError: Error {
     var message: String {
         switch self {
         case .noKey:
-            return "ضيفي مفتاح Gemini من الإعدادات أول (رمز الترس فوق)."
+            return "أضيفي مفتاح Gemini من الإعدادات أولًا (رمز الترس في الأعلى)."
         case .badKey:
-            return "المفتاح غير صحيح. تأكدي منه من الإعدادات (رمز الترس فوق)."
+            return "المفتاح غير صحيح. تحقّقي منه في الإعدادات (رمز الترس في الأعلى)."
         case .rateLimited:
-            return "وصلتي الحد، جربي بعد شوي."
+            return "بلغتِ الحد، حاولي بعد قليل."
         case .offline:
-            return "ما فيه إنترنت. تأكدي من الاتصال وجربي مرة ثانية."
+            return "لا يوجد اتصال بالإنترنت. تحقّقي من الاتصال وحاولي مرة أخرى."
         case .timeout:
-            return "الرد تأخر وايد. جربي مرة ثانية."
+            return "تأخّر الرد كثيرًا. حاولي مرة أخرى."
         case .modelNotFound:
-            return "نموذج Gemini مو متوفر الحين. جربي مرة ثانية بعد شوي."
+            return "نموذج Gemini غير متوفر الآن. حاولي مرة أخرى بعد قليل."
         case .busy:
-            return "Gemini مشغول الحين، جربي بعد شوي."
+            return "Gemini مشغول الآن، حاولي بعد قليل."
         case .blocked:
-            return "ما أقدر أرد على هذا الطلب. جربي تكتبينه بطريقة ثانية."
+            return "لا أستطيع الرد على هذا الطلب. حاولي كتابته بطريقة أخرى."
         case .badReply:
-            return "وصلني رد غريب من Gemini. جربي مرة ثانية."
+            return "وصلني رد غير متوقع من Gemini. حاولي مرة أخرى."
         case .server(let code, let detail):
-            let head = "صار خطأ من Gemini (" + String(code) + "). جربي مرة ثانية."
+            let head = "حدث خطأ من Gemini (" + String(code) + "). حاولي مرة أخرى."
             return detail.isEmpty ? head : head + "\n" + detail
         }
     }

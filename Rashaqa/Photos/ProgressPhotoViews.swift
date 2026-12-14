@@ -61,7 +61,7 @@ struct ProgressPhotoMissing: View {
             VStack(spacing: 6) {
                 Image(systemName: "iphone")
                     .font(compact ? .body : .title2)
-                Text("الصورة محفوظة على جهاز ثاني")
+                Text("الصورة محفوظة على جهاز آخر")
                     .font(compact ? .caption2 : .subheadline)
                     .multilineTextAlignment(.center)
                     .minimumScaleFactor(0.7)
@@ -82,7 +82,7 @@ struct ProgressPoseSlot: View {
             VStack(spacing: 4) {
                 Image(systemName: "figure.stand")
                     .font(.title3)
-                Text("ما في صورة")
+                Text("لا توجد صورة")
                     .font(.caption2)
             }
             .foregroundStyle(.secondary)

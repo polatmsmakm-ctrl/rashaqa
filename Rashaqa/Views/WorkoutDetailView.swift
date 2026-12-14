@@ -36,9 +36,9 @@ struct WorkoutDetailView: View {
         .sheet(item: $editExercise) { ex in ExerciseEditor(workoutId: workoutId, exercise: ex) }
         .sheet(isPresented: $adding) { ExercisePicker(workoutId: workoutId) }
         .alert("أحسنتِ!", isPresented: $celebrate) {
-            Button("تمام") {}
+            Button("حسنًا") {}
         } message: {
-            Text("سجّلنا تمرين اليوم. الاستمرارية هي السر، كملي على كذا.")
+            Text("سجّلنا تمرين اليوم. الاستمرارية هي السر، فواصلي على هذا النحو.")
         }
         .confirmationDialog("استرجاع التمارين الأصلية لهذا البرنامج؟", isPresented: $confirmReset, titleVisibility: .visible) {
             Button("استرجاع", role: .destructive) { store.resetWorkout(workoutId) }
@@ -67,6 +67,7 @@ struct WorkoutDetailView: View {
                 }
                 .buttonStyle(FilledButton(color: Theme.good))
                 .padding(.top, 4)
+                StretchSuggestionCard(kind: w.kind)
             }
             .padding(.horizontal, 16)
             .padding(.bottom, 24)
@@ -84,7 +85,7 @@ struct WorkoutDetailView: View {
                     Button { editExercise = ex } label: {
                         HStack {
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(ex.name.isEmpty ? "بدون اسم" : ex.name)
+                                Text(ex.name.isEmpty ? "بلا اسم" : ex.name)
                                 Text([Fmt.int(ex.sets) + " × " + ex.reps, "راحة " + Fmt.int(ex.rest) + " ث"].joined(separator: " · "))
                                     .font(.caption).foregroundStyle(.secondary)
                             }
@@ -139,7 +140,7 @@ private struct WorkoutHeader: View {
                         .font(.caption)
                         .foregroundStyle(Theme.primary)
                 }
-                Text("علّمي كل جولة تخلصينها، ويبدأ مؤقت الراحة تلقائياً.")
+                Text("ضعي علامة على كل جولة تُنهينها، وسيبدأ مؤقت الراحة تلقائيًا.")
                     .font(.caption).foregroundStyle(.secondary)
             }
             Spacer(minLength: 0)
@@ -188,7 +189,7 @@ struct ExerciseCard: View {
                 }
             }
             HStack(spacing: 8) {
-                InfoPill(icon: "repeat", text: Fmt.int(exercise.sets) + " جولات × " + exercise.reps + " عدة")
+                InfoPill(icon: "repeat", text: Fmt.int(exercise.sets) + " جولات × " + exercise.reps + " تكرار")
                 InfoPill(icon: "timer", text: "راحة " + Fmt.int(exercise.rest) + " ث")
             }
             if !exercise.tip.isEmpty {
@@ -200,7 +201,7 @@ struct ExerciseCard: View {
             if store.readyToAddWeight(exercise, before: day) {
                 HStack(alignment: .top, spacing: 8) {
                     Image(systemName: "arrow.up.circle.fill").foregroundStyle(Theme.good)
-                    Text("آخر مرة كملتي كل الجولات بأعلى عدد. زيدي الوزن شوي هالمرة.")
+                    Text("في المرة الماضية أكملتِ كل الجولات بأعلى عدد. زيدي الوزن قليلًا هذه المرة.")
                         .font(.subheadline.weight(.semibold))
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -211,7 +212,7 @@ struct ExerciseCard: View {
                 HStack(spacing: 10) {
                     Text("الجولة").frame(width: 44)
                     Text("الوزن (كغ)").frame(maxWidth: .infinity)
-                    Text("العدات").frame(maxWidth: .infinity)
+                    Text("التكرارات").frame(maxWidth: .infinity)
                     Text("تم").frame(width: 44)
                 }
                 .font(.caption.weight(.semibold))
@@ -336,7 +337,7 @@ struct VideoThumb: View {
         .contextMenu {
             Button { YouTube.open(link) } label: { Label("فتح الفيديو", systemImage: "play.rectangle") }
             if !searchName.isEmpty {
-                Button { YouTube.search(searchName) } label: { Label("بحث عن فيديو ثاني", systemImage: "magnifyingglass") }
+                Button { YouTube.search(searchName) } label: { Label("البحث عن فيديو آخر", systemImage: "magnifyingglass") }
             }
         }
     }
@@ -393,7 +394,7 @@ struct ExerciseEditor: View {
             Form {
                 Section("التمرين") {
                     TextField("الاسم", text: $exercise.name)
-                    TextField("الاسم بالإنجليزي (للبحث في يوتيوب)", text: $exercise.en)
+                    TextField("الاسم بالإنجليزية (للبحث في يوتيوب)", text: $exercise.en)
                         .autocorrectionDisabled()
                     TextField("العضلة المستهدفة", text: $exercise.muscle)
                 }
@@ -401,7 +402,7 @@ struct ExerciseEditor: View {
                     Stepper(value: $exercise.sets, in: 1...10) {
                         Text("الجولات: " + Fmt.int(exercise.sets))
                     }
-                    LabeledRow(title: "العدات") {
+                    LabeledRow(title: "التكرارات") {
                         TextField("8-12", text: $exercise.reps).multilineTextAlignment(.trailing)
                     }
                     Stepper(value: $exercise.rest, in: 15...300, step: 15) {
@@ -421,7 +422,7 @@ struct ExerciseEditor: View {
                         Button {
                             YouTube.search(exercise.en.isEmpty ? exercise.name : exercise.en)
                         } label: {
-                            Label("دوري فيديو في يوتيوب", systemImage: "magnifyingglass")
+                            Label("ابحثي عن فيديو في يوتيوب", systemImage: "magnifyingglass")
                         }
                     }
                 } header: {

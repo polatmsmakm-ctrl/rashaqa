@@ -47,7 +47,7 @@ struct AccountView: View {
                     Button("تم") { hideKeyboard() }
                 }
             }
-            .alert("نسخة محفوظة بحسابك", isPresented: $cloud.offerInSheet, presenting: cloud.offer) { offer in
+            .alert("نسخة محفوظة في حسابكِ", isPresented: $cloud.offerInSheet, presenting: cloud.offer) { offer in
                 CloudPrompts.offerButtons(offer, cloud: cloud)
             } message: { offer in
                 Text(CloudPrompts.offerMessage(offer))
@@ -66,8 +66,8 @@ struct AccountView: View {
                     .font(.system(size: 40))
                     .foregroundStyle(Theme.primary)
                 Text(signUp
-                     ? "سوّي حسابك بإيميلك وكلمة سر، وتقدمك كله ينحفظ تلقائياً: الأكل والأوزان والتمارين والقياسات."
-                     : "ادخلي بحسابك ونرجّع لك بياناتك المحفوظة على هالجهاز.")
+                     ? "أنشئي حسابكِ ببريدكِ الإلكتروني وكلمة سر، وسيُحفظ تقدّمكِ كله تلقائيًا: الأكل والأوزان والتمارين والقياسات."
+                     : "سجّلي الدخول بحسابكِ لنستعيد بياناتكِ المحفوظة على هذا الجهاز.")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
             }
@@ -75,7 +75,7 @@ struct AccountView: View {
         }
 
         Section {
-            TextField("الإيميل", text: $email)
+            TextField("البريد الإلكتروني", text: $email)
                 .textContentType(.emailAddress)
                 .keyboardType(.emailAddress)
                 .textInputAutocapitalization(.never)
@@ -124,7 +124,7 @@ struct AccountView: View {
             }
         } footer: {
             if signUp {
-                Text("كلمة السر 6 حروف أو أرقام على الأقل.")
+                Text("كلمة السر من 6 حروف أو أرقام على الأقل.")
             }
         }
 
@@ -171,10 +171,10 @@ struct AccountView: View {
 
         Section {
             if !signUp {
-                Button("نسيتي كلمة السر؟") { forgot() }
+                Button("نسيتِ كلمة السر؟") { forgot() }
                     .disabled(working)
             }
-            Button(signUp ? "عندك حساب؟ سجّلي دخولك" : "ما عندك حساب؟ سوّي حساب جديد") {
+            Button(signUp ? "لديكِ حساب؟ سجّلي الدخول" : "ليس لديكِ حساب؟ أنشئي حسابًا جديدًا") {
                 withAnimation { signUp.toggle() }
                 problem = nil
                 info = nil
@@ -198,7 +198,7 @@ struct AccountView: View {
             .padding(.vertical, 14)
         }
         Section {
-            Button("تمام") { close() }
+            Button("حسنًا") { close() }
                 .buttonStyle(FilledButton())
                 .listRowInsets(EdgeInsets())
                 .listRowBackground(Color.clear)
@@ -218,16 +218,16 @@ struct AccountView: View {
         info = nil
         let mail = email.trimmingCharacters(in: .whitespacesAndNewlines)
         guard AccountView.looksLikeEmail(mail) else {
-            problem = "اكتبي إيميل صحيح."
+            problem = "اكتبي بريدًا إلكترونيًا صحيحًا."
             return
         }
         if signUp {
             guard password.count >= 6 else {
-                problem = "كلمة السر لازم تكون 6 حروف أو أرقام على الأقل."
+                problem = "يجب أن تتكوّن كلمة السر من 6 حروف أو أرقام على الأقل."
                 return
             }
             guard confirm == password else {
-                problem = "تأكيد كلمة السر مو نفس كلمة السر."
+                problem = "تأكيد كلمة السر لا يطابق كلمة السر."
                 return
             }
         } else if password.isEmpty {
@@ -266,13 +266,13 @@ struct AccountView: View {
         case .nothingYet:
             noticeOK = true
             notice = creating
-                ? "انسوى حسابك! كمّلي التسجيل وتقدمك بينحفظ تلقائياً."
-                : "دخلتي حسابك، بس ما فيه نسخة محفوظة فيه للحين. كمّلي التسجيل وتقدمك بينحفظ تلقائياً."
+                ? "أُنشئ حسابكِ! أكملي التسجيل وسيُحفظ تقدّمكِ تلقائيًا."
+                : "دخلتِ إلى حسابكِ، لكن لا توجد فيه نسخة محفوظة بعد. أكملي التسجيل وسيُحفظ تقدّمكِ تلقائيًا."
         case .failed(let message):
             noticeOK = false
-            notice = (creating ? "انسوى حسابك" : "دخلتي حسابك")
-                + "، بس ما قدرنا نوصل للنسخة الاحتياطية الحين:\n" + message
-                + "\nبنحاول مرة ثانية تلقائياً."
+            notice = (creating ? "أُنشئ حسابكِ" : "دخلتِ إلى حسابكِ")
+                + "، لكن تعذّر الوصول إلى النسخة الاحتياطية الآن:\n" + message
+                + "\nسنحاول مرة أخرى تلقائيًا."
         }
     }
 
@@ -282,7 +282,7 @@ struct AccountView: View {
         info = nil
         let mail = email.trimmingCharacters(in: .whitespacesAndNewlines)
         guard AccountView.looksLikeEmail(mail) else {
-            problem = "اكتبي إيميلك فوق أول، وبعدين اضغطي «نسيتي كلمة السر؟»."
+            problem = "اكتبي بريدكِ الإلكتروني في الأعلى أولًا، ثم اضغطي «نسيتِ كلمة السر؟»."
             return
         }
         working = true
@@ -291,7 +291,7 @@ struct AccountView: View {
             do {
                 try await c.resetPassword(email: mail)
                 working = false
-                info = "أرسلنا رابط تغيير كلمة السر على " + mail + ". شيكي بريدك، وحتى مجلد الـ Spam."
+                info = "أرسلنا رابط تغيير كلمة السر إلى " + mail + ". تفقّدي بريدكِ، ومجلد Spam أيضًا."
             } catch {
                 working = false
                 problem = CloudError.text(error)
@@ -311,11 +311,11 @@ struct AccountView: View {
 @MainActor
 enum CloudPrompts {
     static func offerMessage(_ offer: CloudRestoreOffer) -> String {
-        var s = "عندك نسخة محفوظة"
+        var s = "لديكِ نسخة محفوظة"
         if let d = offer.backup.updated { s += " بتاريخ " + CloudFmt.stamp(d) }
-        s += "، تبين ترجعينها؟ (بيتم استبدال البيانات اللي على الجهاز)"
+        s += "، هل تريدين استرجاعها؟ (ستُستبدل البيانات التي على الجهاز)"
         if offer.kind == .afterSignIn {
-            s += "\n\nولو خليتي بيانات هالجهاز، بتنحفظ هي بحسابك بدال النسخة القديمة."
+            s += "\n\nوإذا أبقيتِ بيانات هذا الجهاز، فستُحفظ هي في حسابكِ بدلًا من النسخة القديمة."
         }
         return s
     }
@@ -324,7 +324,7 @@ enum CloudPrompts {
     static func offerButtons(_ offer: CloudRestoreOffer, cloud: CloudSync) -> some View {
         if offer.kind == .afterSignIn {
             Button("استرجاع النسخة المحفوظة", role: .destructive) { cloud.acceptOffer() }
-            Button("إبقاء بيانات هالجهاز", role: .cancel) { cloud.declineOffer() }
+            Button("إبقاء بيانات هذا الجهاز", role: .cancel) { cloud.declineOffer() }
         } else {
             Button("استرجاع", role: .destructive) { cloud.acceptOffer() }
             Button("إلغاء", role: .cancel) { cloud.declineOffer() }

@@ -165,7 +165,7 @@ struct FoodSearchView: View {
             Section("المفضلة") { rows(favorites) }
         }
         if !recents.isEmpty {
-            Section("آخر ما سجلتيه") { rows(Array(recents.prefix(12))) }
+            Section("آخر ما سجّلتِه") { rows(Array(recents.prefix(12))) }
         }
         if !store.d.customFoods.isEmpty {
             Section("أكلاتي") { rows(store.d.customFoods) }
@@ -182,7 +182,7 @@ struct FoodSearchView: View {
                 rows(found)
             }
         } else if !wantsProducts {
-            Section { Text("ما فيه نتائج").foregroundStyle(.secondary) }
+            Section { Text("لا توجد نتائج").foregroundStyle(.secondary) }
         }
         if wantsProducts {
             productsSection
@@ -200,7 +200,7 @@ struct FoodSearchView: View {
                     Label("إضافة «" + query + "» كأكلة جديدة", systemImage: "square.and.pencil")
                 }
             } footer: {
-                Text("المنتجات المعلبة من قاعدة Open Food Facts العالمية، وتحتاج إنترنت.")
+                Text("المنتجات المعلبة من قاعدة Open Food Facts العالمية، وتحتاج إلى إنترنت.")
             }
         }
     }
@@ -214,7 +214,7 @@ struct FoodSearchView: View {
                         Text("نبحث في منتجات السوبرماركت…").foregroundStyle(.secondary)
                     }
                 } else {
-                    Text("ما لقينا منتج بهذا الاسم. جربي اسم الماركة، أو امسحي الباركود.")
+                    Text("لم نجد منتجًا بهذا الاسم. جرّبي اسم العلامة التجارية، أو امسحي الباركود.")
                         .foregroundStyle(.secondary)
                 }
             }
@@ -222,7 +222,7 @@ struct FoodSearchView: View {
         } header: {
             Text(productsTitle)
         } footer: {
-            Text("القيم من ملصقات المنتجات في قاعدة Open Food Facts، إلا اللي مكتوب عليها «قيم تقديرية». المشروبات بالمل. تأكدي من الملصق إذا الرقم غريب.")
+            Text("القيم من ملصقات المنتجات في قاعدة Open Food Facts، إلا ما كُتب عليه «قيم تقديرية». المشروبات بالمل. تأكدي من الملصق إذا بدا الرقم غريبًا.")
         }
     }
 
@@ -273,12 +273,12 @@ struct FoodSearchView: View {
     }
 
     private var notFoundTitle: String {
-        notFoundName == nil ? "ما لقينا هذا المنتج" : "المنتج ما عليه قيم غذائية"
+        notFoundName == nil ? "لم نجد هذا المنتج" : "المنتج بلا قيم غذائية"
     }
 
     private var notFoundMessage: String {
-        var s = notFoundName.map { "لقينا «" + $0 + "» بس بدون قيم غذائية. " } ?? "الباركود مو موجود في قاعدة المنتجات. "
-        s += "صوري جدول القيم الغذائية ويعبيها لك المساعد، أو اكتبيها بنفسك. وبعدها كل ما تمسحين الباركود يطلع لك على طول."
+        var s = notFoundName.map { "وجدنا «" + $0 + "» لكن دون قيم غذائية. " } ?? "الباركود غير موجود في قاعدة المنتجات. "
+        s += "صوّري جدول القيم الغذائية ليملأها المساعد، أو اكتبيها بنفسكِ. بعدها سيظهر لكِ المنتج مباشرةً كلما مسحتِ الباركود."
         return s
     }
 
@@ -454,7 +454,7 @@ struct AmountSheet: View {
                         Text(perHundred)
                             .font(.caption).foregroundStyle(.secondary)
                         if food.isEstimate {
-                            InfoPill(icon: "info.circle", text: "قيم تقديرية، مو من ملصق المنتج")
+                            InfoPill(icon: "info.circle", text: "قيم تقديرية، ليست من ملصق المنتج")
                                 .padding(.top, 2)
                         }
                     }
@@ -589,7 +589,7 @@ struct MacroSummary: View {
             Divider()
             cell(Fmt.n(m.p, digits: 1), "بروتين غ", Theme.protein)
             Divider()
-            cell(Fmt.n(m.c, digits: 1), "كارب غ", Theme.carbs)
+            cell(Fmt.n(m.c, digits: 1), "نشويات غ", Theme.carbs)
             Divider()
             cell(Fmt.n(m.f, digits: 1), "دهون غ", Theme.fat)
         }
@@ -651,7 +651,7 @@ struct CustomFoodView: View {
                             .foregroundStyle(readFailed ? Color.red : Color.secondary)
                     }
                 } footer: {
-                    Text("صوري جدول القيم الغذائية، ويعبي المساعد القيم لكل 100 غ أو 100 مل. راجعيها قبل الحفظ.")
+                    Text("صوّري جدول القيم الغذائية، وسيملأ المساعد القيم لكل 100 غ أو 100 مل. راجعيها قبل الحفظ.")
                 }
                 Section("الاسم") {
                     TextField("مثال: سلطة الجرجير من المطعم", text: $name)
@@ -672,12 +672,12 @@ struct CustomFoodView: View {
                     }
                     LabeledRow(title: "السعرات") { NumberField(placeholder: "0", value: $kcal).multilineTextAlignment(.trailing) }
                     LabeledRow(title: "بروتين (غ)") { NumberField(placeholder: "0", value: $p).multilineTextAlignment(.trailing) }
-                    LabeledRow(title: "كارب (غ)") { NumberField(placeholder: "0", value: $c).multilineTextAlignment(.trailing) }
+                    LabeledRow(title: "نشويات (غ)") { NumberField(placeholder: "0", value: $c).multilineTextAlignment(.trailing) }
                     LabeledRow(title: "دهون (غ)") { NumberField(placeholder: "0", value: $f).multilineTextAlignment(.trailing) }
                 } header: {
                     Text("القيم الغذائية")
                 } footer: {
-                    Text("تلقينها في جدول القيم الغذائية على الملصق. الأكلة تنحفظ في «أكلاتي» وتقدرين تستخدمينها كل مرة.")
+                    Text("تجدينها في جدول القيم الغذائية على الملصق. تُحفظ الأكلة في «أكلاتي» ويمكنكِ استخدامها في كل مرة.")
                 }
             }
             .navigationTitle("أكلة جديدة")
@@ -707,7 +707,7 @@ struct CustomFoodView: View {
     private func choosePhoto(_ source: UIImagePickerController.SourceType) {
         guard LabelReader.hasKey else {
             readFailed = true
-            readNote = "قراءة الملصق تحتاج مفتاح Gemini: افتحي المساعد ✨ ثم رمز الترس وضيفي المفتاح. أو اكتبي القيم بنفسك."
+            readNote = "قراءة الملصق تحتاج إلى مفتاح Gemini: افتحي المساعد ✨ ثم رمز الترس وأضيفي المفتاح، أو اكتبي القيم بنفسكِ."
             return
         }
         photoSource = source
@@ -731,7 +731,7 @@ struct CustomFoodView: View {
                     f = v.f
                     reading = false
                     readFailed = false
-                    readNote = "عبّيت القيم من الملصق (لكل 100 " + (v.liquid ? "مل" : "غ") + "). راجعيها واضغطي حفظ."
+                    readNote = "ملأتُ القيم من الملصق (لكل 100 " + (v.liquid ? "مل" : "غ") + "). راجعيها واضغطي حفظ."
                 }
             } catch {
                 await MainActor.run {
@@ -787,10 +787,10 @@ struct OnlineSearchView: View {
                     Text("نبحث في المنتجات…").foregroundStyle(.secondary)
                 }
             } else if failed {
-                Text("ما قدرنا نوصل للقاعدة. تأكدي من الإنترنت وجربي مرة ثانية.").foregroundStyle(.secondary)
+                Text("تعذّر الوصول إلى القاعدة. تأكدي من اتصال الإنترنت وحاولي مرة أخرى.").foregroundStyle(.secondary)
                 Button("إعادة المحاولة") { Task { await load() } }
             } else if results.isEmpty {
-                Text("ما فيه منتجات بهذا الاسم. جربي الاسم بالإنجليزي أو اسم الماركة، أو امسحي الباركود.")
+                Text("لا توجد منتجات بهذا الاسم. جرّبي الاسم بالإنجليزية أو اسم العلامة التجارية، أو امسحي الباركود.")
                     .foregroundStyle(.secondary)
             } else {
                 Section {

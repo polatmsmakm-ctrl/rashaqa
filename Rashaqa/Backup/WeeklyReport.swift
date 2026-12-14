@@ -278,20 +278,20 @@ extension WeeklyReport {
 
     static func workoutsText(_ n: Int) -> String {
         switch n {
-        case 0: return "ولا تمرين"
+        case 0: return "لا تمارين"
         case 1: return "تمرين واحد"
-        case 2: return "تمرينين"
+        case 2: return "تمرينان"
         case 3...10: return Fmt.int(n) + " تمارين"
-        default: return Fmt.int(n) + " تمرين"
+        default: return Fmt.int(n) + " تمرينًا"
         }
     }
 
     static func daysText(_ n: Int) -> String {
         switch n {
-        case 1: return "يوم واحد"
+        case 1: return "يومًا واحدًا"
         case 2: return "يومين"
         case 3...10: return Fmt.int(n) + " أيام"
-        default: return Fmt.int(n) + " يوم"
+        default: return Fmt.int(n) + " يومًا"
         }
     }
 
@@ -308,7 +308,7 @@ extension WeeklyReport {
 
     /// One line in Arabic: «أسبوع ممتاز: 4 تمارين من 4 والبروتين فوق الهدف».
     var summary: String {
-        guard hasData else { return "ما فيه تسجيلات بهالأسبوع" }
+        guard hasData else { return "لا توجد تسجيلات في هذا الأسبوع" }
         var weightCheck: Bool? = nil
         if let c = weightChange { weightCheck = weightGood(c) }
         let logged: Bool = daysLogged >= 5
@@ -320,9 +320,9 @@ extension WeeklyReport {
         if ratio >= 0.8 {
             opening = "أسبوع ممتاز"
         } else if ratio >= 0.5 {
-            opening = "أسبوع حلو"
+            opening = "أسبوع جيد"
         } else {
-            opening = "أسبوع يبيله شدّة حيل"
+            opening = "أسبوع يحتاج إلى مزيد من الجهد"
         }
         var parts: [String] = []
         if workoutsPlanned > 0 || workoutsDone > 0 { parts.append(workoutsLine) }
@@ -349,13 +349,13 @@ extension WeeklyReport {
         }
         lines.append("التمارين: " + workoutsLine)
         if daysLogged > 0 {
-            var s = "الأكل: سجّلت " + Self.daysText(daysLogged) + " من 7 · متوسط " + Fmt.n(avgKcal) + " سعرة"
+            var s = "الأكل: سجّلتُ " + Self.daysText(daysLogged) + " من 7 · متوسط " + Fmt.n(avgKcal) + " سعرة"
             if let t = kcalTarget { s += " من " + Fmt.n(t) }
             s += " · بروتين " + Fmt.n(avgProtein) + " غ"
             if let t = proteinTarget { s += " من " + Fmt.n(t) }
             lines.append(s)
         } else {
-            lines.append("الأكل: ما سجّلت هالأسبوع")
+            lines.append("الأكل: لم أسجّل شيئًا هذا الأسبوع")
         }
         if waterDays > 0 {
             var s = "الماء: متوسط " + Fmt.n(avgWater / 1000, digits: 1) + " لتر"
@@ -370,7 +370,7 @@ extension WeeklyReport {
                 }
                 return s
             }
-            lines.append("القياسات بالسم مقارنة بأول قياس: " + parts.joined(separator: " · "))
+            lines.append("القياسات بالسم مقارنةً بأول قياس: " + parts.joined(separator: " · "))
         }
         if !lifts.isEmpty {
             let parts: [String] = lifts.map { (l: Lift) -> String in

@@ -45,7 +45,7 @@ struct CloudAccountSection: View {
         .id("account")
         if cloud.offer != nil && !cloud.offerOnPage && !cloud.offerInSheet {
             Button { cloud.offerOnPage = true } label: {
-                Label("عندك نسخة محفوظة بحسابك تنتظر قرارك", systemImage: "exclamationmark.icloud.fill")
+                Label("لديكِ نسخة محفوظة في حسابكِ تنتظر قراركِ", systemImage: "exclamationmark.icloud.fill")
                     .foregroundStyle(Theme.carbs)
             }
         }
@@ -80,11 +80,11 @@ struct CloudAccountSection: View {
     private var signedOut: some View {
         VStack(alignment: .leading, spacing: 8) {
             Label {
-                Text("احفظي تقدمك بحساب").font(.headline)
+                Text("احفظي تقدّمكِ في حساب").font(.headline)
             } icon: {
                 Image(systemName: "icloud.and.arrow.up").foregroundStyle(Theme.primary)
             }
-            Text("سجّلي حساب عشان ينحفظ تقدمك كله: الأكل والأوزان والتمارين والقياسات، وترجعينه على أي جهاز.")
+            Text("أنشئي حسابًا لكي يُحفظ تقدّمكِ كله: الأكل والأوزان والتمارين والقياسات، وتستعيديه على أي جهاز.")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
         }
@@ -107,7 +107,7 @@ struct CloudAccountSection: View {
                 .frame(width: 34)
             VStack(alignment: .leading, spacing: 3) {
                 Text("الحساب غير مفعّل بعد").font(.headline)
-                Text("حفظ تقدمك بحساب يشتغل أول ما ينربط التطبيق بالخادم.")
+                Text("يعمل حفظ تقدّمكِ في حساب بمجرد ربط التطبيق بالخادم.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -151,7 +151,7 @@ struct CloudAccountSection: View {
         if cloud.isAvailable {
             VStack(alignment: .leading, spacing: 6) {
                 if cloud.isSignedIn {
-                    Text("ينحفظ تلقائياً بعد كل تعديل، وكل ما طلعتي من التطبيق.")
+                    Text("يُحفظ تلقائيًا بعد كل تعديل، وكلما خرجتِ من التطبيق.")
                 }
                 Button("إعدادات الخادم") { cloud.sheet = .server }
                     .font(.caption)
@@ -183,7 +183,7 @@ struct CloudPresenter: ViewModifier {
                     CloudServerView(cloud: cloud)
                 }
             }
-            .alert("نسخة محفوظة بحسابك", isPresented: $cloud.offerOnPage, presenting: cloud.offer) { offer in
+            .alert("نسخة محفوظة في حسابكِ", isPresented: $cloud.offerOnPage, presenting: cloud.offer) { offer in
                 CloudPrompts.offerButtons(offer, cloud: cloud)
             } message: { offer in
                 Text(CloudPrompts.offerMessage(offer))
@@ -191,9 +191,9 @@ struct CloudPresenter: ViewModifier {
             .confirmationDialog("تسجيل الخروج؟", isPresented: $cloud.confirmSignOut, titleVisibility: .visible) {
                 Button("تسجيل الخروج", role: .destructive) { cloud.finishAndSignOut() }
             } message: {
-                Text("بياناتك تبقى على هالجهاز، بس ما بتنحفظ نسخ جديدة لين تدخلين مرة ثانية.")
+                Text("تبقى بياناتكِ على هذا الجهاز، لكن لن تُحفظ نسخ جديدة حتى تسجّلي الدخول مرة أخرى.")
             }
-            .alert("حذف الحساب نهائياً؟", isPresented: $cloud.confirmDelete) {
+            .alert("حذف الحساب نهائيًا؟", isPresented: $cloud.confirmDelete) {
                 SecureField("كلمة السر", text: $deletePassword)
                 Button("حذف الحساب", role: .destructive) {
                     let pw = deletePassword
@@ -202,7 +202,7 @@ struct CloudPresenter: ViewModifier {
                 }
                 Button("إلغاء", role: .cancel) { deletePassword = "" }
             } message: {
-                Text("ينحذف حسابك ونسختك المحفوظة من الخادم نهائياً، والبيانات اللي على هالجهاز تبقى. اكتبي كلمة السر للتأكيد.")
+                Text("سيُحذف حسابكِ ونسختكِ المحفوظة من الخادم نهائيًا، وتبقى البيانات التي على هذا الجهاز. اكتبي كلمة السر للتأكيد.")
             }
     }
 }
@@ -224,7 +224,7 @@ struct CloudOnboardingLink: View {
                         if cloud.status.isBusy {
                             ProgressView()
                         }
-                        Text("عندي حساب — رجّعي بياناتي")
+                        Text("لديّ حساب — استرجاع بياناتي")
                     }
                     .font(.subheadline.weight(.semibold))
                     .frame(maxWidth: .infinity, minHeight: 40)
@@ -268,7 +268,7 @@ struct CloudServerView: View {
                 } header: {
                     Text("مشروع Firebase")
                 } footer: {
-                    Text("من Firebase console ← Project settings ← General ← Your apps ← تطبيق الويب: انسخي قيمة apiKey وقيمة projectId. القيمتين مو سرّية، والحماية من قواعد Firestore.")
+                    Text("من Firebase console ← Project settings ← General ← Your apps ← تطبيق الويب: انسخي قيمة apiKey وقيمة projectId. القيمتان ليستا سرّيتين، والحماية تأتي من قواعد Firestore.")
                 }
                 Section {
                     Button { test() } label: {
@@ -292,7 +292,7 @@ struct CloudServerView: View {
                 }
                 if CloudConfig.hasOverride && CloudConfig.hasBuiltIn {
                     Section {
-                        Button("رجوع للإعدادات المدمجة بالتطبيق") {
+                        Button("العودة إلى الإعدادات المدمجة في التطبيق") {
                             if CloudConfig.useBuiltIn() { cloud.configChanged() }
                             dismiss()
                         }

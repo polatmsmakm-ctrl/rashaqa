@@ -40,14 +40,14 @@ struct AssistantLauncher: View {
 // MARK: - Chat
 
 enum AssistantSuggestions {
-    static let photo = "صورت ملصق منتج، ضيفيه"
+    static let photo = "صوّرتُ ملصق منتج، أضيفيه"
     static let all = [
-        "كم باقي لي سعرات اليوم؟",
-        "سجّلي لي كوب حليب بالفطور",
-        "رتبي لي لستة مقاضي الأسبوع",
-        "بدّلي غداء اليوم بشي فيه بروتين أكثر",
+        "كم تبقّى لي من السعرات اليوم؟",
+        "سجّلي لي كوب حليب في الفطور",
+        "أعدّي لي قائمة مشتريات الأسبوع",
+        "استبدلي غداء اليوم بطبق فيه بروتين أكثر",
         photo,
-        "شنو تمريني اليوم؟",
+        "ما تمريني اليوم؟",
     ]
 }
 
@@ -179,7 +179,7 @@ struct AssistantView: View {
             }
             HStack(alignment: .bottom, spacing: 8) {
                 photoMenu
-                TextField("اكتبي رسالتك…", text: $input, axis: .vertical)
+                TextField("اكتبي رسالتكِ…", text: $input, axis: .vertical)
                     .lineLimit(1...5)
                     .padding(.horizontal, 14)
                     .padding(.vertical, 10)
@@ -282,9 +282,9 @@ struct AssistantWelcome: View {
                 .frame(width: 70, height: 70)
                 .background(Theme.soft, in: Circle())
                 .padding(.top, 12)
-            Text("هلا! أنا مساعدتك في رشاقة")
+            Text("مرحبًا! أنا مساعدتكِ في رشاقة")
                 .font(.title3.bold())
-            Text("أسجّل أكلك، أدوّر لك منتجات السوبرماركت، أرتب جدولك ولستة مقاضيك، وأعلمك تمرين اليوم.")
+            Text("أسجّل طعامكِ، وأبحث لكِ عن منتجات السوبرماركت، وأرتّب جدولكِ وقائمة مشترياتكِ، وأخبركِ بتمرين اليوم.")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
@@ -321,7 +321,7 @@ struct AssistantSetupCard: View {
             Label("فعّلي المساعدة", systemImage: "key.fill")
                 .font(.headline)
                 .foregroundStyle(Theme.primary)
-            Text("المساعدة تشتغل بـ Google Gemini، وتحتاجين مفتاح مجاني ياخذ دقيقة وحدة.")
+            Text("تعمل المساعدة بـ Google Gemini، وتحتاجين إلى مفتاح مجاني يستغرق دقيقة واحدة.")
                 .font(.subheadline)
             Button(action: openSettings) {
                 Text("إضافة المفتاح")

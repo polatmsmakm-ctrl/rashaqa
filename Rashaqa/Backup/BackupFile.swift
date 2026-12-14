@@ -63,7 +63,7 @@ enum BackupFile {
         case 1: return "أمس"
         case 2: return "قبل يومين"
         case 3...10: return "قبل " + Fmt.int(days) + " أيام"
-        default: return "قبل " + Fmt.int(days) + " يوم"
+        default: return "قبل " + Fmt.int(days) + " يومًا"
         }
     }
 
@@ -306,11 +306,11 @@ enum BackupError: Error {
 
     var message: String {
         switch self {
-        case .unreadable: return "ما قدرنا نفتح الملف. تأكدي إنه محفوظ على الجهاز أو بالملفات وجربي مرة ثانية."
-        case .notRashaqa: return "هذا الملف مو نسخة من رشاقة. اختاري الملف اللي اسمه يبدأ بـ «رشاقة-نسخة»."
-        case .damaged: return "النسخة ناقصة أو خربانة، ما قدرنا نقرا البيانات اللي فيها."
-        case .empty: return "النسخة فاضية، ما فيها بيانات ترجع."
-        case .write: return "ما قدرنا نسوي الملف. تأكدي إن فيه مساحة بالجهاز وجربي مرة ثانية."
+        case .unreadable: return "تعذّر فتح الملف. تأكدي أنه محفوظ على الجهاز أو في تطبيق الملفات وحاولي مرة أخرى."
+        case .notRashaqa: return "هذا الملف ليس نسخة من رشاقة. اختاري الملف الذي يبدأ اسمه بـ «رشاقة-نسخة»."
+        case .damaged: return "النسخة ناقصة أو تالفة، وتعذّرت قراءة البيانات التي فيها."
+        case .empty: return "النسخة فارغة، ولا توجد فيها بيانات لاسترجاعها."
+        case .write: return "تعذّر إنشاء الملف. تأكدي من وجود مساحة كافية في الجهاز وحاولي مرة أخرى."
         }
     }
 

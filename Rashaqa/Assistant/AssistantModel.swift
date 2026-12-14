@@ -86,7 +86,7 @@ final class AssistantModel: ObservableObject {
             } else {
                 modelName = GeminiClient.fallbackModel
             }
-            keyCheck = "المفتاح شغال ✓"
+            keyCheck = "المفتاح يعمل ✓"
         } catch let e as GeminiError {
             keyCheck = e.message
         } catch {
@@ -143,7 +143,7 @@ final class AssistantModel: ObservableObject {
     private func start(_ request: PendingRequest, upload: Data?, store: Store) {
         if store.demo {
             messages.append(ChatMessage(role: .assistant,
-                                        text: "هذي نسخة العرض، فما أتصل بالإنترنت هني. بالتطبيق أرد عليك وأسوي لك اللي تبينه."))
+                                        text: "هذه نسخة العرض، لذا لا أتصل بالإنترنت هنا. في التطبيق أردّ عليكِ وأنفّذ لكِ ما تريدين."))
             return
         }
         guard let key = Keychain.get(Self.keyName), !key.isEmpty else {
@@ -162,7 +162,7 @@ final class AssistantModel: ObservableObject {
                 "data": .string(data.base64EncodedString()),
             ])]))
         }
-        let text = request.text.isEmpty ? "شوفي هالصورة." : request.text
+        let text = request.text.isEmpty ? "انظري إلى هذه الصورة." : request.text
         parts.append(.object(["text": .string(text)]))
         let userContent: JSONValue = .object(["role": .string("user"), "parts": .array(parts)])
 
@@ -296,11 +296,11 @@ final class AssistantModel: ObservableObject {
             return
         }
 
-        let reason = cancelled ? "وقّفتي الرد." : (failure ?? GeminiError.badReply).message
+        let reason = cancelled ? "أوقفتِ الرد." : (failure ?? GeminiError.badReply).message
         if !actions.isEmpty {
             // Changes were made: keep them in the conversation so the model knows about them.
             if h.last?["role"]?.stringValue != "model" {
-                h.append(Self.modelText(replyText.isEmpty ? "(انقطع الرد قبل ما أكمل.)" : replyText))
+                h.append(Self.modelText(replyText.isEmpty ? "(انقطع الرد قبل أن أُكمله.)" : replyText))
             }
             history = h
             notes.removeFirst(min(notesUsed, notes.count))
@@ -346,7 +346,7 @@ final class AssistantModel: ObservableObject {
               let parts = content["parts"]?.arrayValue,
               parts.contains(where: { $0["inlineData"] != nil }) else { return content }
         let kept: [JSONValue] = parts.map { p -> JSONValue in
-            if p["inlineData"] != nil { return JSONValue.object(["text": .string("(صورة أرسلتها قبل)")]) }
+            if p["inlineData"] != nil { return JSONValue.object(["text": .string("(صورة أُرسلت سابقًا)")]) }
             return p
         }
         return .object(["role": .string("user"), "parts": .array(kept)])
@@ -381,22 +381,22 @@ final class AssistantModel: ObservableObject {
         let left = max(0, target - eaten.kcal)
         let proteinLeft = max(0, proteinTarget - eaten.p)
 
-        messages.append(ChatMessage(role: .user, text: "كم باقي لي سعرات اليوم؟"))
+        messages.append(ChatMessage(role: .user, text: "كم تبقّى لي من السعرات اليوم؟"))
         let first = """
-        باقي لك **\(Fmt.n(left)) سعرة** من هدفك \(Fmt.n(target)) اليوم.
-        - أكلتي لين الحين \(Fmt.n(eaten.kcal)) سعرة
-        - البروتين باقي لك \(Fmt.n(proteinLeft)) غ، خلي عشاك فيه دجاج أو سمك
-        - شربتي \(store.water(today)) مل ماي من \(Fmt.n(waterTarget))
+        تبقّى لكِ **\(Fmt.n(left)) سعرة** من هدفكِ \(Fmt.n(target)) اليوم.
+        - أكلتِ حتى الآن \(Fmt.n(eaten.kcal)) سعرة
+        - تبقّى لكِ من البروتين \(Fmt.n(proteinLeft)) غ، اجعلي في عشائكِ دجاجًا أو سمكًا
+        - شربتِ \(store.water(today)) مل ماء من \(Fmt.n(waterTarget))
         """
         messages.append(ChatMessage(role: .assistant, text: first))
 
         guard let milk = store.food("whole-milk") else { return }
-        messages.append(ChatMessage(role: .user, text: "سجّلي لي كوب حليب بالفطور"))
+        messages.append(ChatMessage(role: .user, text: "سجّلي لي كوب حليب في الفطور"))
         let entry = store.log(milk, grams: 250, meal: .breakfast, day: today)
         let leftAfter = max(0, target - store.totals(today).kcal)
         let amount = assistantAmountText(milk, 250)
         let title = "تسجيل: \(milk.name) \(amount) · \(Meal.breakfast.title) · \(Fmt.n(entry.kcal)) سعرة"
-        let second = "تم ✓ سجلت لك \(milk.name) \(amount) بالفطور.\nصار باقي لك **\(Fmt.n(leftAfter)) سعرة**."
+        let second = "تم ✓ سجّلتُ لكِ \(milk.name) \(amount) في الفطور.\nتبقّى لكِ الآن **\(Fmt.n(leftAfter)) سعرة**."
         messages.append(ChatMessage(role: .assistant, text: second,
                                     actions: [AssistantAction(title: title, undo: .deleteLog(entry.id))]))
     }

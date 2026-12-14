@@ -26,9 +26,9 @@ struct BackupSection: View {
             .modifier(BackupRestoreFlow(picking: $picking, onRestored: { refresh() }))
             BackupLastExportRow(lastExport: lastExport)
         } header: {
-            Text("نسخة احتياطية بملف")
+            Text("نسخة احتياطية في ملف")
         } footer: {
-            Text("احفظي النسخة بتطبيق الملفات أو أرسليها لنفسك بالواتساب. لو انحذف التطبيق أو خلصت صلاحيته، ترجع كل بياناتك من الملف بدون حساب.")
+            Text("احفظي النسخة في تطبيق الملفات أو أرسليها إلى نفسكِ عبر واتساب. إذا حُذف التطبيق أو انتهت صلاحيته، تعود كل بياناتكِ من الملف دون حساب.")
         }
     }
 
@@ -39,8 +39,8 @@ struct BackupSection: View {
             HStack(spacing: 12) {
                 Label {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(exporting ? "جاري تجهيز الملف…" : "حفظ نسخة بملف")
-                        Text("الحجم تقريباً " + BackupFile.sizeText(stats.estimate(includePhotos: includePhotos)))
+                        Text(exporting ? "جارٍ تجهيز الملف…" : "حفظ نسخة في ملف")
+                        Text("الحجم تقريبًا " + BackupFile.sizeText(stats.estimate(includePhotos: includePhotos)))
                             .font(.caption)
                             .foregroundStyle(.secondary)
                             .monospacedDigit()
@@ -54,7 +54,7 @@ struct BackupSection: View {
         }
         .disabled(exporting)
         .alert(notice?.title ?? "", isPresented: noticeShown) {
-            Button("تمام", role: .cancel) {}
+            Button("حسنًا", role: .cancel) {}
         } message: {
             Text(notice?.text ?? "")
         }
@@ -77,12 +77,12 @@ struct BackupSection: View {
     }
 
     private var photosCaption: String {
-        if stats.photoCount == 0 { return "ما فيه صور للحين" }
+        if stats.photoCount == 0 { return "لا توجد صور بعد" }
         let n = stats.photoCount
         let count: String
         switch n {
-        case 1: count = "صورة وحدة"
-        case 2: count = "صورتين"
+        case 1: count = "صورة واحدة"
+        case 2: count = "صورتان"
         case 3...10: count = Fmt.int(n) + " صور"
         default: count = Fmt.int(n) + " صورة"
         }
@@ -124,7 +124,7 @@ struct BackupSection: View {
                 }
             } catch {
                 exporting = false
-                notice = BackupNotice(title: "ما انحفظت النسخة", text: BackupError.text(error))
+                notice = BackupNotice(title: "لم تُحفظ النسخة", text: BackupError.text(error))
             }
         }
     }
@@ -138,7 +138,7 @@ private struct BackupLastExportRow: View {
         if let last = lastExport {
             let days = BackupFile.daysSince(last)
             if days > 30 {
-                Label("آخر نسخة: " + BackupFile.agoText(days) + " — سوّي نسخة جديدة",
+                Label("آخر نسخة: " + BackupFile.agoText(days) + " — احفظي نسخة جديدة",
                       systemImage: "exclamationmark.triangle.fill")
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(Theme.carbs)
@@ -148,7 +148,7 @@ private struct BackupLastExportRow: View {
                     .foregroundStyle(.secondary)
             }
         } else {
-            Label("ما سوّيتي نسخة بملف للحين", systemImage: "exclamationmark.triangle.fill")
+            Label("لم تحفظي نسخة في ملف بعد", systemImage: "exclamationmark.triangle.fill")
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(Theme.carbs)
         }
@@ -189,7 +189,7 @@ struct BackupRestoreFlow: ViewModifier {
                 BackupRestoreSheet(preview: p, current: store.d) { restore(p) }
             }
             .alert(notice?.title ?? "", isPresented: noticeShown) {
-                Button("تمام", role: .cancel) {}
+                Button("حسنًا", role: .cancel) {}
             } message: {
                 Text(notice?.text ?? "")
             }
@@ -202,7 +202,7 @@ struct BackupRestoreFlow: ViewModifier {
     private func picked(_ result: Result<URL, Error>) {
         switch result {
         case .failure:
-            notice = BackupNotice(title: "ما انفتح الملف", text: BackupError.unreadable.message)
+            notice = BackupNotice(title: "تعذّر فتح الملف", text: BackupError.unreadable.message)
         case .success(let url):
             working = true
             Task {
@@ -217,7 +217,7 @@ struct BackupRestoreFlow: ViewModifier {
                 } catch {
                     working = false
                     try? await Task.sleep(nanoseconds: 400_000_000)
-                    notice = BackupNotice(title: "ما قدرنا نسترجع", text: BackupError.text(error))
+                    notice = BackupNotice(title: "تعذّر الاسترجاع", text: BackupError.text(error))
                 }
             }
         }
@@ -241,10 +241,10 @@ struct BackupRestoreFlow: ViewModifier {
             working = false
             onRestored()
             try? await Task.sleep(nanoseconds: 450_000_000)
-            var text = "رجعت كل بياناتك من النسخة"
-            if let d = p.exported { text += " اللي حفظتيها " + BackupFile.dateText(d) }
+            var text = "استُعيدت كل بياناتكِ من النسخة"
+            if let d = p.exported { text += " التي حفظتِها " + BackupFile.dateText(d) }
             text += "."
-            if written > 0 { text += " ورجعت معها " + Fmt.int(written) + " من صور التقدم." }
+            if written > 0 { text += " واستُعيدت معها " + Fmt.int(written) + " من صور التقدم." }
             notice = BackupNotice(title: "تم الاسترجاع", text: text)
         }
     }
@@ -269,8 +269,8 @@ struct BackupRestoreSheet: View {
                 Section {
                     BackupRestoreHeader(preview: preview)
                 }
-                Section("اللي بالنسخة") {
-                    BackupCountRow(title: "أيام سجل الأكل", value: Fmt.int(preview.foodDays), icon: "fork.knife")
+                Section("محتوى النسخة") {
+                    BackupCountRow(title: "أيام سجل الطعام", value: Fmt.int(preview.foodDays), icon: "fork.knife")
                     BackupCountRow(title: "تسجيلات الوزن", value: Fmt.int(preview.data.weights.count), icon: "scalemass.fill")
                     BackupCountRow(title: "التمارين المنجزة", value: Fmt.int(preview.data.sessions.count), icon: "dumbbell.fill")
                     BackupCountRow(title: "القياسات", value: Fmt.int(preview.data.measurements.count), icon: "ruler.fill")
@@ -282,7 +282,7 @@ struct BackupRestoreSheet: View {
                     }
                 }
                 Section {
-                    Label("بيتم استبدال كل البيانات اللي على الجهاز بالنسخة هذي", systemImage: "exclamationmark.triangle.fill")
+                    Label("ستُستبدل كل البيانات التي على الجهاز بهذه النسخة", systemImage: "exclamationmark.triangle.fill")
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(Theme.carbs)
                     Text(currentText)
@@ -308,7 +308,7 @@ struct BackupRestoreSheet: View {
 
     private var currentText: String {
         let days = Set(current.log.map { $0.day }).count
-        return "على الجهاز الحين: " + Fmt.int(days) + " يوم أكل، " + Fmt.int(current.weights.count)
+        return "على الجهاز الآن: " + Fmt.int(days) + " يوم أكل، " + Fmt.int(current.weights.count)
             + " وزن، " + Fmt.int(current.sessions.count) + " تمرين."
     }
 }
@@ -369,7 +369,7 @@ struct BackupOnboardingLink: View {
 
     var body: some View {
         Button { picking = true } label: {
-            Label("عندي نسخة بملف — رجّعي بياناتي", systemImage: "square.and.arrow.down")
+            Label("لديّ نسخة في ملف — استرجاع بياناتي", systemImage: "square.and.arrow.down")
                 .font(.subheadline.weight(.semibold))
                 .frame(maxWidth: .infinity, minHeight: 40)
         }

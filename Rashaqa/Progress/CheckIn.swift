@@ -76,6 +76,8 @@ struct CheckInInput {
     var adjust: Double
     /// The day's calorie target for a given adjustment (`Nutrition.targets(profile, adjust:)`).
     var kcalFor: (Double) -> Double
+    /// The pace she chose (Profile.pace); sets the weekly change the check-ins aim for.
+    var pace: GoalPace? = nil
 }
 
 struct CheckInResult {
@@ -101,6 +103,7 @@ struct CheckInResult {
     var nearGoal: Bool
     var goal: Goal
     var goalWeight: Double
+    var pace: GoalPace? = nil
 
     var thisWeek: Double? { weeks.count > 2 ? weeks[2] : nil }
     var thisWeekCount: Int { counts.count > 2 ? counts[2] : 0 }
@@ -159,7 +162,7 @@ enum CheckInEngine {
                               loggedDays: logged.count, avgEaten: average(logged) ?? 0,
                               step: 0, adjust: input.adjust, newAdjust: input.adjust,
                               oldKcal: oldKcal, newKcal: oldKcal, nearGoal: false,
-                              goal: input.goal, goalWeight: input.goalWeight)
+                              goal: input.goal, goalWeight: input.goalWeight, pace: input.pace)
 
         // Daily weight swings by water; two weeks of at least 3 weigh-ins each say more.
         guard counts[2] >= minWeighIns, counts[1] >= minWeighIns else {
@@ -177,7 +180,7 @@ enum CheckInEngine {
         case .maintain: r.nearGoal = false
         }
 
-        var step = stepFor(input.goal, rate: rate, weight: current)
+        var step = stepFor(input.goal, rate: rate, weight: current, pace: input.pace)
         // At the goal, suggest maintaining instead of pushing further.
         if r.nearGoal {
             if input.goal == .gain && step > 0 { step = 0 }
@@ -219,15 +222,16 @@ enum CheckInEngine {
     /// under +0.1 → +100 (losing more than 0.1 → +150), over +0.5 → −100. Losing: aim for
     /// −0.25…−0.6 and at most 1 % of body weight a week (slow loss: −0.15…−0.45); too slow → −100,
     /// too fast → +100. Maintaining: more than 0.2 either way → 100 the other way.
-    static func stepFor(_ goal: Goal, rate: Double, weight: Double) -> Double {
+    static func stepFor(_ goal: Goal, rate: Double, weight: Double, pace: GoalPace? = nil) -> Double {
         switch goal {
         case .gain:
+            let b = band(goal, weight: weight, pace: pace)
             if rate < -0.1 { return 150 }
-            if rate < 0.1 { return 100 }
-            if rate > 0.5 { return -100 }
+            if rate < b.low - 0.1 { return 100 }
+            if rate > b.high + 0.15 { return -100 }
             return 0
         case .lose, .loseSlow:
-            let b = band(goal, weight: weight)
+            let b = band(goal, weight: weight, pace: pace)
             let loss = -rate
             if loss < -b.high { return -100 }
             if loss > -b.low { return 100 }
@@ -240,8 +244,17 @@ enum CheckInEngine {
     }
 
     /// The weekly change she aims for in kg (negative = losing), lowest to highest.
-    static func band(_ goal: Goal, weight: Double) -> (low: Double, high: Double) {
+    /// With a chosen pace the band is centred on its kg per week instead.
+    static func band(_ goal: Goal, weight: Double, pace: GoalPace? = nil) -> (low: Double, high: Double) {
         let onePercent = weight > 0 ? weight * 0.01 : 0.6
+        if let pace = pace, goal != .maintain {
+            var p = Profile()
+            p.goal = goal
+            p.weight = weight > 0 ? weight : 60
+            let t = pace.kgPerWeek(p)
+            if goal == .gain { return (low: t - 0.05, high: t + 0.1) }
+            return (low: -(t + 0.15), high: -max(0.1, t - 0.15))
+        }
         switch goal {
         case .gain: return (low: 0.2, high: 0.35)
         case .lose: return (low: -min(0.6, onePercent), high: -0.25)

@@ -15,7 +15,7 @@ struct TimedReminderRows: View {
             if kind == .weighIn {
                 WeekdayPicker(days: daysBinding)
                 if daysBinding.wrappedValue.count < 3 {
-                    Text("المتابعة الأسبوعية تحتاج 3 أوزان بالأسبوع على الأقل.")
+                    Text("تحتاج المتابعة الأسبوعية إلى 3 أوزان في الأسبوع على الأقل.")
                         .font(.footnote)
                         .foregroundStyle(Theme.carbs)
                 }

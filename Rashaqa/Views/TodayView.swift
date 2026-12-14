@@ -18,7 +18,7 @@ struct TodayView: View {
                     WeekCard()
                 }
                 .padding(.horizontal, 16)
-                .padding(.bottom, 24)
+                .padding(.bottom, 84)   // room under the last card for the floating assistant button
             }
             .background(Theme.bg.ignoresSafeArea())
             .navigationTitle(title)
@@ -59,7 +59,7 @@ private struct HeroCard: View {
                             .monospacedDigit()
                             .minimumScaleFactor(0.6)
                             .lineLimit(1)
-                        Text(left >= 0 ? "سعرة متبقية" : "سعرة زيادة")
+                        Text(left >= 0 ? "سعرة متبقية" : "سعرة زائدة")
                             .font(.caption.weight(.medium))
                     }
                     .foregroundStyle(.white)
@@ -77,7 +77,7 @@ private struct HeroCard: View {
 
             VStack(spacing: 10) {
                 HeroMacro(title: "بروتين", value: eaten.p, target: t?.protein ?? 100)
-                HeroMacro(title: "كارب", value: eaten.c, target: t?.carbs ?? 200)
+                HeroMacro(title: "نشويات", value: eaten.c, target: t?.carbs ?? 200)
                 HeroMacro(title: "دهون", value: eaten.f, target: t?.fat ?? 60)
             }
         }
@@ -219,7 +219,7 @@ private struct TodayWorkoutCard: View {
                 WorkoutBadge(workout: nil)
                 VStack(alignment: .leading, spacing: 4) {
                     Text("يوم راحة").font(.headline)
-                    Text("مشي خفيف 30 دقيقة أو 8000 خطوة يكفي اليوم، والعضلات تبني نفسها وقت الراحة.")
+                    Text("مشي خفيف 30 دقيقة أو 8000 خطوة يكفي اليوم، فالعضلات تُبنى أثناء الراحة.")
                         .font(.subheadline).foregroundStyle(.secondary)
                 }
             }
@@ -242,11 +242,11 @@ private struct NextMealCard: View {
 
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Label("وجبتك الجاية", systemImage: "fork.knife")
+                Label("وجبتكِ التالية", systemImage: "fork.knife")
                     .font(.headline)
                     .foregroundStyle(Theme.primary)
                 Spacer()
-                Button("الجدول كامل") { tab = .plan }
+                Button("الجدول كاملًا") { tab = .plan }
                     .font(.subheadline.weight(.semibold))
             }
             if let m = next {
@@ -276,11 +276,11 @@ private struct NextMealCard: View {
                 }
                 .buttonStyle(FilledButton())
             } else if meals.isEmpty {
-                Text("ما فيه جدول لهذا اليوم.").foregroundStyle(.secondary)
+                Text("لا يوجد جدول لهذا اليوم.").foregroundStyle(.secondary)
             } else {
                 HStack(spacing: 10) {
                     Image(systemName: "checkmark.seal.fill").foregroundStyle(Theme.good).font(.title2)
-                    Text("سجّلتِ كل وجبات اليوم. عاشت إيدك!").font(.subheadline.weight(.semibold))
+                    Text("سجّلتِ كل وجبات اليوم. أحسنتِ!").font(.subheadline.weight(.semibold))
                 }
             }
         }

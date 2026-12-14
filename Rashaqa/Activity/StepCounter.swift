@@ -19,6 +19,10 @@ final class StepCounter: ObservableObject {
     struct Day: Identifiable, Equatable {
         let date: Date
         var steps: Int
+        /// Metres the phone measured that day; nil when it gave no distance.
+        var metres: Double? = nil
+        /// True once the phone answered for this day (a 0 before that only means "not read yet").
+        var known = false
         var id: Date { date }
     }
 
@@ -30,6 +34,14 @@ final class StepCounter: ObservableObject {
     @Published private(set) var distance: Double? = nil
     /// The last 7 days, oldest first; the last one is today.
     @Published private(set) var week: [Day] = []
+    /// Floors climbed today, when the phone has a barometer.
+    @Published private(set) var floors: Int? = nil
+    /// Steps per minute from the last live update, and when it came (see `cadenceNow(at:)`).
+    @Published private(set) var cadence: Double? = nil
+    @Published private(set) var cadenceAt: Date? = nil
+    /// Steps in each hour of today, midnight first, up to the hour now. Read only while the
+    /// steps screen is open (`beginDetail`), again every few minutes.
+    @Published private(set) var hours: [Int] = []
 
     private var pedometer: CMPedometer?
     private var live = false
@@ -39,6 +51,14 @@ final class StepCounter: ObservableObject {
     /// Raised on every restart and stop, so late answers from an earlier start are dropped.
     private var generation = 0
     private var observers: [NSObjectProtocol] = []
+    /// How many open steps screens want the hourly numbers.
+    private var detailWatchers = 0
+    private var hourTimer: Timer?
+    private var hourGeneration = 0
+    private var hourBuffer: [Int] = []
+    private var hourPending = 0
+    /// The start of the day `hours` belongs to.
+    private var hoursDay: Date?
 
     private init() {
         week = StepCounter.days(ending: Date())
@@ -51,6 +71,7 @@ final class StepCounter: ObservableObject {
                                         object: nil, queue: .main) { [weak self] _ in
             guard let self = self, self.watchers > 0 else { return }
             self.refresh()
+            if self.detailWatchers > 0 { self.loadHours() }
         })
     }
 
@@ -69,6 +90,105 @@ final class StepCounter: ObservableObject {
     func end() {
         watchers = max(0, watchers - 1)
         if watchers == 0 { stopLive() }
+    }
+
+    /// The steps screen appeared: read today hour by hour now, then every 3 minutes while it stays.
+    /// Call after `begin(demo:)`.
+    func beginDetail() {
+        detailWatchers += 1
+        loadHours()
+        if hourTimer == nil {
+            let timer = Timer(timeInterval: 180, repeats: true) { [weak self] _ in
+                self?.tick()
+            }
+            RunLoop.main.add(timer, forMode: .common)
+            hourTimer = timer
+        }
+    }
+
+    /// The steps screen went away; the hourly reading stops when none is left.
+    func endDetail() {
+        detailWatchers = max(0, detailWatchers - 1)
+        if detailWatchers == 0 {
+            hourTimer?.invalidate()
+            hourTimer = nil
+            hourGeneration += 1
+        }
+    }
+
+    /// True when the phone can count floors (it has a barometer).
+    var canCountFloors: Bool { demo || CMPedometer.isFloorCountingAvailable() }
+
+    /// Steps per minute while she walks; nil when no step came in the last 15 seconds.
+    func cadenceNow(at now: Date) -> Double? {
+        guard let c = cadence, let at = cadenceAt else { return nil }
+        if demo { return c }
+        return now.timeIntervalSince(at) < 15 ? c : nil
+    }
+
+    private func tick() {
+        guard watchers > 0 else { return }
+        // Past midnight with no step since: the live count only answers when she walks.
+        if let first = week.last?.date, !Fmt.calendar.isDateInToday(first) {
+            refresh()
+        }
+        if detailWatchers > 0 { loadHours() }
+    }
+
+    /// Reads each hour of today on its own (at most 24 short queries), and publishes them together.
+    func loadHours() {
+        let now = Date()
+        let start = Fmt.calendar.startOfDay(for: now)
+        if demo {
+            hours = StepCounter.demoHours(now: now)
+            hoursDay = start
+            return
+        }
+        guard status != .denied, status != .unavailable,
+              StepCounter.hasUsageText, CMPedometer.isStepCountingAvailable() else { return }
+        let auth = CMPedometer.authorizationStatus()
+        guard auth != .denied, auth != .restricted else { return }
+
+        let count = Fmt.calendar.component(.hour, from: now) + 1
+        var fresh = [Int](repeating: 0, count: count)
+        if hoursDay == start {
+            // keep what is known while the new answers come
+            for i in 0..<min(count, hours.count) { fresh[i] = hours[i] }
+        }
+        var ranges: [(Int, Date, Date)] = []
+        for h in 0..<count {
+            guard let from = Fmt.calendar.date(byAdding: .hour, value: h, to: start) else { continue }
+            let next = Fmt.calendar.date(byAdding: .hour, value: h + 1, to: start) ?? now
+            let to = min(next, now)
+            if to > from { ranges.append((h, from, to)) }
+        }
+        hourGeneration += 1
+        let gen = hourGeneration
+        hourBuffer = fresh
+        hourPending = ranges.count
+        hoursDay = start
+        if ranges.isEmpty {
+            hours = fresh
+            return
+        }
+        let p = pedometer ?? CMPedometer()
+        pedometer = p
+        for range in ranges {
+            let h = range.0
+            p.queryPedometerData(from: range.1, to: range.2) { [weak self] data, _ in
+                let steps = data?.numberOfSteps.intValue
+                DispatchQueue.main.async {
+                    self?.receivedHour(h, steps: steps, generation: gen)
+                }
+            }
+        }
+    }
+
+    private func receivedHour(_ h: Int, steps: Int?, generation gen: Int) {
+        guard gen == hourGeneration else { return }
+        if let steps = steps, hourBuffer.indices.contains(h) { hourBuffer[h] = steps }
+        hourPending -= 1
+        if hourPending <= 0 { hours = hourBuffer }
     }
 
     /// The average of the full days before today that have steps; nil when none has.
@@ -104,6 +224,10 @@ final class StepCounter: ObservableObject {
             week = days
             today = 0
             distance = nil
+            floors = nil
+            cadence = nil
+            cadenceAt = nil
+            hours = []
         }
         let p = pedometer ?? CMPedometer()
         pedometer = p
@@ -113,21 +237,26 @@ final class StepCounter: ObservableObject {
             p.queryPedometerData(from: days[i].date, to: end) { [weak self] data, error in
                 let steps = data?.numberOfSteps.intValue
                 let metres = data?.distance?.doubleValue
+                let climbed = data?.floorsAscended?.intValue
                 let code = (error as NSError?)?.code
                 DispatchQueue.main.async {
-                    self?.received(index: i, steps: steps, metres: metres, code: code, generation: gen)
+                    self?.received(index: i, steps: steps, metres: metres, climbed: climbed,
+                                   code: code, generation: gen)
                 }
             }
         }
 
         let todayIndex = days.count - 1
         p.startUpdates(from: days[todayIndex].date) { [weak self] data, error in
-            // cumulative since the start of today
+            // cumulative since the start of today; the cadence is steps per second right now
             let steps = data?.numberOfSteps.intValue
             let metres = data?.distance?.doubleValue
+            let climbed = data?.floorsAscended?.intValue
+            let perSecond = data?.currentCadence?.doubleValue
             let code = (error as NSError?)?.code
             DispatchQueue.main.async {
-                self?.received(index: todayIndex, steps: steps, metres: metres, code: code, generation: gen)
+                self?.received(index: todayIndex, steps: steps, metres: metres, climbed: climbed,
+                               perSecond: perSecond, code: code, generation: gen)
             }
         }
         live = true
@@ -139,7 +268,8 @@ final class StepCounter: ObservableObject {
         generation += 1
     }
 
-    private func received(index: Int, steps: Int?, metres: Double?, code: Int?, generation gen: Int) {
+    private func received(index: Int, steps: Int?, metres: Double?, climbed: Int? = nil,
+                          perSecond: Double? = nil, code: Int?, generation gen: Int) {
         guard gen == generation else { return }
         if let code = code {
             // 105 and 111: CoreMotion's "not authorized" errors
@@ -164,9 +294,17 @@ final class StepCounter: ObservableObject {
             week[index].steps = max(week[index].steps, steps)
             today = week[index].steps
             if let m = metres { distance = max(distance ?? 0, m) }
+            week[index].metres = distance
+            if let f = climbed { floors = max(floors ?? 0, f) }
+            if let c = perSecond, c >= 0 {
+                cadence = c * 60
+                cadenceAt = Date()
+            }
         } else {
             week[index].steps = steps
+            week[index].metres = metres
         }
+        week[index].known = true
         status = .ready
     }
 
@@ -176,11 +314,36 @@ final class StepCounter: ObservableObject {
         var days = StepCounter.days(ending: Date())
         for i in days.indices where i < values.count {
             days[i].steps = values[i]
+            days[i].metres = Double(values[i]) * 0.72
+            days[i].known = true
         }
+        days[days.count - 1].metres = 4620
         week = days
         today = days.last?.steps ?? 0
         distance = 4620
+        floors = 7
+        cadence = 112
+        cadenceAt = Date()
+        hours = StepCounter.demoHours(now: Date())
         status = .ready
+    }
+
+    /// A made-up day by the hour for the screenshots, adding up to today's 6,420 demo steps.
+    /// It runs to at least 5 pm, whatever the hour of the screenshot.
+    static func demoHours(now: Date) -> [Int] {
+        let pattern = [0, 0, 0, 0, 0, 0, 40, 310, 520, 260, 180, 240,
+                       610, 380, 220, 190, 450, 1240, 760, 520, 310, 180, 90, 0]
+        let count = min(max(Fmt.calendar.component(.hour, from: now), 17) + 1, pattern.count)
+        let part = Array(pattern.prefix(count))
+        let sum = part.reduce(0, +)
+        guard sum > 0 else { return part }
+        var out = part.map { Int((Double($0) * 6420 / Double(sum)).rounded()) }
+        // put the rounding left-over on the busiest hour so the day adds up exactly
+        let leftOver = 6420 - out.reduce(0, +)
+        var top = 0
+        for i in out.indices where out[i] > out[top] { top = i }
+        out[top] += leftOver
+        return out
     }
 
     /// The starts of the last 7 days, oldest first, with no steps yet.

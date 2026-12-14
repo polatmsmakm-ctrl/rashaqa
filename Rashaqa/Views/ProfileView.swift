@@ -29,9 +29,12 @@ struct ProfileView: View {
                         } header: {
                             Text("احتياجك اليومي")
                         } footer: {
-                            Text("محسوب بمعادلة Mifflin-St Jeor حسب وزنك وطولك وعمرك ونشاطك. أي سعرات تحددها المدربة تتقدم على الحساب.")
+                            Text("محسوب بمعادلة Mifflin-St Jeor وفق وزنكِ وطولكِ وعمركِ ونشاطكِ. أي سعرات تحددها المدربة تُقدَّم على الحساب.")
                         }
-                        CheckInSettingsSection()
+                        Group {
+                            GoalPaceSection()
+                            CheckInSettingsSection()
+                        }
                         Section("تقدم الوزن") {
                             WeightChart(entries: store.d.weights, goal: p.goalWeight)
                                 .padding(.vertical, 8)
@@ -64,7 +67,7 @@ struct ProfileView: View {
                         } header: {
                             Text("قياسات الجسم")
                         } footer: {
-                            Text("الوزن لحاله ما يبيّن شكل الجسم. قيسي كل أسبوعين الصبح قبل الأكل: الخصر من أضيق نقطة، والأرداف والفخذ والذراع من أعرض نقطة.")
+                            Text("الوزن وحده لا يُظهر شكل الجسم. قيسي كل أسبوعين صباحًا قبل الأكل: الخصر من أضيق نقطة، والأرداف والفخذ والذراع من أعرض نقطة.")
                         }
                         Section { WeeklyReportRow() }
                         ProgressPhotosSection()
@@ -115,6 +118,9 @@ struct ProfileView: View {
                     if Screens.take("backup") {
                         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { proxy.scrollTo("backup", anchor: .top) }
                     }
+                    if Screens.take("goal") {
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { proxy.scrollTo("goal", anchor: .top) }
+                    }
                     if Screens.take("reminders") {
                         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { proxy.scrollTo("reminders", anchor: .top) }
                     }
@@ -130,7 +136,7 @@ struct ProfileView: View {
             .confirmationDialog("مسح كل البيانات؟", isPresented: $confirmReset, titleVisibility: .visible) {
                 Button("مسح كل شيء", role: .destructive) { store.resetAll() }
             } message: {
-                Text("ينمسح سجل الأكل والوزن والتمارين، وترجعين لشاشة البداية.")
+                Text("سيُحذف سجل الأكل والوزن والتمارين، وتعودين إلى شاشة البداية.")
             }
             .confirmationDialog("استرجاع الجدول الغذائي الأصلي؟", isPresented: $confirmPlan, titleVisibility: .visible) {
                 Button("استرجاع", role: .destructive) { store.resetPlan() }
@@ -138,7 +144,7 @@ struct ProfileView: View {
             .confirmationDialog("استرجاع برامج التمرين الأصلية؟", isPresented: $confirmWorkouts, titleVisibility: .visible) {
                 Button("استرجاع", role: .destructive) { store.resetWorkouts() }
             } message: {
-                Text("ترجع التمارين والأيام والفيديوهات مثل ما كانت. سجل الأوزان يبقى.")
+                Text("تعود التمارين والأيام والفيديوهات كما كانت، ويبقى سجل الأوزان.")
             }
         }
     }
@@ -178,17 +184,17 @@ struct TargetsView: View {
             }
             HStack(spacing: 10) {
                 macro("بروتين", targets.protein, Theme.protein)
-                macro("كارب", targets.carbs, Theme.carbs)
+                macro("نشويات", targets.carbs, Theme.carbs)
                 macro("دهون", targets.fat, Theme.fat)
             }
             VStack(spacing: 10) {
-                row("الحرق وقت الراحة (BMR)", Fmt.n(targets.bmr) + " سعرة")
+                row("الحرق أثناء الراحة (BMR)", Fmt.n(targets.bmr) + " سعرة")
                 row("الحرق اليومي مع النشاط", Fmt.n(targets.tdee) + " سعرة")
                 row("مؤشر كتلة الجسم", Fmt.n(targets.bmi, digits: 1) + " · " + Nutrition.bmiLabel(targets.bmi))
-                row("الماء", Fmt.n(targets.water / 1000, digits: 1) + " لتر باليوم")
+                row("الماء", Fmt.n(targets.water / 1000, digits: 1) + " لتر يوميًا")
                 if abs(targets.weeklyChange) >= 0.05 {
-                    row(targets.weeklyChange < 0 ? "النزول المتوقع" : "الزيادة المتوقعة",
-                        "حوالي " + Fmt.n(abs(targets.weeklyChange), digits: 1) + " كغ بالأسبوع")
+                    row(targets.weeklyChange < 0 ? "الانخفاض المتوقع" : "الزيادة المتوقعة",
+                        "نحو " + Fmt.n(abs(targets.weeklyChange), digits: 1) + " كغ أسبوعيًا")
                 }
             }
         }
@@ -201,7 +207,7 @@ struct TargetsView: View {
                 .font(.system(size: 44, weight: .bold, design: .rounded))
                 .foregroundStyle(Theme.primary)
                 .monospacedDigit()
-            Text("سعرة باليوم").font(.headline).foregroundStyle(.secondary)
+            Text("سعرة في اليوم").font(.headline).foregroundStyle(.secondary)
             if profile.customKcal != nil {
                 Text("من المدربة")
                     .font(.caption.weight(.semibold))
@@ -250,7 +256,7 @@ struct WeightChart: View {
             let hi = (values.max() ?? 80) + 1
             let change = points.last!.kg - points.first!.kg
             VStack(alignment: .leading, spacing: 8) {
-                Text(change <= 0 ? "نزلتِ " + Fmt.n(-change, digits: 1) + " كغ منذ البداية"
+                Text(change <= 0 ? "خسرتِ " + Fmt.n(-change, digits: 1) + " كغ منذ البداية"
                                  : "زدتِ " + Fmt.n(change, digits: 1) + " كغ منذ البداية")
                     .font(.headline)
                     .foregroundStyle(change <= 0 ? Theme.good : Theme.carbs)
@@ -283,7 +289,7 @@ struct WeightChart: View {
                 .environment(\.layoutDirection, .leftToRight)
             }
         } else {
-            Text("سجّلي وزنك مرة بالأسبوع، نفس اليوم ونفس الوقت، عشان يطلع لك رسم تقدمك هنا.")
+            Text("سجّلي وزنكِ مرة في الأسبوع، في اليوم نفسه والوقت نفسه، ليظهر لكِ رسم تقدّمكِ هنا.")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
         }
@@ -311,7 +317,7 @@ private struct RemindersSection: View {
         TimedReminderRows(kind: .weighIn, value: reminder(.weighIn), on: switchFor(.weighIn))
         TimedReminderRows(kind: .protein, value: reminder(.protein), on: switchFor(.protein))
         if denied {
-            Text("الإشعارات مقفلة. فعّليها من الإعدادات ← رشاقة ← الإشعارات.")
+            Text("الإشعارات معطّلة. فعّليها من الإعدادات ← رشاقة ← الإشعارات.")
                 .font(.footnote)
                 .foregroundStyle(Theme.carbs)
         }
@@ -379,7 +385,7 @@ private struct WeightSheet: View {
                         .multilineTextAlignment(.center)
                         .padding(.vertical, 8)
                 } footer: {
-                    Text("كيلوغرام. أفضل وقت: الصبح بعد الحمام وقبل الفطور.")
+                    Text("كيلوغرام. أفضل وقت: الصباح بعد دخول الحمّام وقبل الفطور.")
                 }
                 Section {
                     DatePicker("التاريخ", selection: $date, in: ...Date(), displayedComponents: .date)
@@ -412,7 +418,7 @@ private struct BodyMeasurementsCard: View {
 
     var body: some View {
         if store.d.measurements.isEmpty {
-            Text("ما سجلتي قياسات للحين. سجّلي أول قياس عشان تشوفين التغيير مع الوقت.")
+            Text("لم تسجّلي أي قياسات بعد. سجّلي أول قياس لتري التغيّر مع الوقت.")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
                 .padding(.vertical, 4)
@@ -428,8 +434,8 @@ private struct BodyMeasurementsCard: View {
                     let first = store.firstMeasurement({ $0.waistToHip }) ?? now
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text("نسبة الخصر للأرداف").font(.subheadline.weight(.semibold))
-                            Text("كل ما صغرت، بان الخصر أنحف والأرداف أبرز.")
+                            Text("نسبة الخصر إلى الأرداف").font(.subheadline.weight(.semibold))
+                            Text("كلما صغُرت، بدا الخصر أنحف والأرداف أبرز.")
                                 .font(.caption).foregroundStyle(.secondary)
                         }
                         Spacer()
@@ -462,7 +468,7 @@ private struct BodyMeasurementsCard: View {
                     .font(.caption.weight(.semibold))
                     .foregroundStyle((change > 0) == upIsGood ? Theme.good : Theme.carbs)
             } else {
-                Text(now == nil ? "ما انسجل" : "من أول قياس")
+                Text(now == nil ? "لم يُسجَّل" : "من أول قياس")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -511,10 +517,10 @@ private struct MeasurementSheet: View {
                 Section {
                     row("الخصر", "أضيق نقطة، فوق السرة", $waist, last: store.latestMeasurement({ $0.waist }))
                     row("الأرداف", "أعرض نقطة", $hips, last: store.latestMeasurement({ $0.hips }))
-                    row("الفخذ", "أعرض نقطة، رجل وحدة", $thigh, last: store.latestMeasurement({ $0.thigh }))
-                    row("الذراع", "منتصف الذراع، يد وحدة", $arm, last: store.latestMeasurement({ $0.arm }))
+                    row("الفخذ", "أعرض نقطة، رِجل واحدة", $thigh, last: store.latestMeasurement({ $0.thigh }))
+                    row("الذراع", "منتصف الذراع، يد واحدة", $arm, last: store.latestMeasurement({ $0.arm }))
                 } footer: {
-                    Text("بالسنتيمتر. المتر خلّيه ملاصق للجلد بدون ما تشدّينه، والقياس دايماً بنفس المكان.")
+                    Text("بالسنتيمتر. اجعلي شريط القياس ملاصقًا للجلد دون شدّه، وقيسي دائمًا في المكان نفسه.")
                 }
                 Section {
                     DatePicker("التاريخ", selection: $date, in: ...Date(), displayedComponents: .date)
@@ -572,13 +578,13 @@ struct ProfileEditor: View {
                 Section {
                     Toggle("سعرات محددة من المدربة", isOn: $coach)
                     if coach {
-                        LabeledRow(title: "السعرات باليوم") {
+                        LabeledRow(title: "السعرات اليومية") {
                             NumberField(placeholder: "1500", value: $coachKcal, digits: 0)
                                 .multilineTextAlignment(.trailing)
                         }
                     }
                 } footer: {
-                    Text("لو المدربة حددت لك رقم، فعّلي هذا الخيار والتطبيق يمشي عليه بدل الحساب.")
+                    Text("إذا حددت لكِ المدربة رقمًا، ففعّلي هذا الخيار ليعتمده التطبيق بدلًا من الحساب.")
                 }
                 Section {
                     let t = store.adjustedTargets(edited)
@@ -588,7 +594,7 @@ struct ProfileEditor: View {
                         Text(Fmt.n(t.kcal) + " سعرة").font(.headline).foregroundStyle(Theme.primary)
                     }
                 } footer: {
-                    Text("كميات الجدول الغذائي تتعدل تلقائياً على الرقم الجديد.")
+                    Text("تُعدَّل كميات الجدول الغذائي تلقائيًا وفق الرقم الجديد.")
                 }
             }
             .navigationTitle("بياناتي")

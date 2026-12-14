@@ -34,9 +34,9 @@ struct ProgressPhotoCompare: View {
         let days = store.poseDays(pose)
         if days.count < 2 {
             VStack(alignment: .leading, spacing: 8) {
-                Text("تحتاجين صور «" + pose.title + "» بتاريخين مختلفين عشان تقارنين.")
+                Text("تحتاجين إلى صور «" + pose.title + "» بتاريخين مختلفين لكي تقارني.")
                     .font(.subheadline.weight(.semibold))
-                Text("صوري كل أسبوعين بنفس المكان والإضاءة واللبس، وبعدها تشوفين الفرق هنا.")
+                Text("صوّري كل أسبوعين في المكان نفسه وبالإضاءة والملابس نفسها، ثم شاهدي الفرق هنا.")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
             }
@@ -83,13 +83,13 @@ private struct ProgressCompareLoaded: View {
                 ProgressDayMenu(title: "بعد", days: days, selected: after.day) { afterDay = $0 }
             }
             Picker("طريقة المقارنة", selection: $slider) {
-                Text("جنب بجنب").tag(false)
+                Text("جنبًا إلى جنب").tag(false)
                 Text("بالسحب").tag(true)
             }
             .pickerStyle(.segmented)
             if slider {
                 ProgressBeforeAfterSlider(before: before, after: after, split: $split)
-                Text("اسحبي الخط يمين ويسار عشان تشوفين الفرق.")
+                Text("اسحبي الخط يمينًا ويسارًا لكي تري الفرق.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             } else {
@@ -277,7 +277,7 @@ private struct ProgressCompareSummary: View {
                     .foregroundStyle(Theme.primary)
                     .monospacedDigit()
             }
-            Text("قارني شكل الأرداف والخصر مو بس الرقم: الشكل يتغير حتى لو الميزان ما تحرك.")
+            Text("قارني شكل الأرداف والخصر لا الرقم فقط: الشكل يتغيّر حتى لو لم يتحرّك الميزان.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -299,9 +299,9 @@ private struct ProgressCompareSummary: View {
     }
 
     private var weightChange: String {
-        guard let a = before.weight, let b = after.weight else { return "ما في وزن مسجل" }
+        guard let a = before.weight, let b = after.weight else { return "لا يوجد وزن مسجّل" }
         let diff = b - a
-        if abs(diff) < 0.05 { return "نفس الوزن" }
+        if abs(diff) < 0.05 { return "الوزن نفسه" }
         return (diff > 0 ? "زاد " : "نقص ") + Fmt.n(abs(diff), digits: 1) + " كغ"
     }
 }

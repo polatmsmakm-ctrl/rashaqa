@@ -21,7 +21,7 @@ struct FoodLogView: View {
                                 edit: { editing = $0 })
                 }
                 Section {
-                    Text("القيم تقريبية لكل 100 غرام من الأكل المطبوخ، والمشروبات لكل 100 مل. المنتجات المعلبة من ملصقها في قاعدة Open Food Facts، واللي مكتوب عليها «قيم تقديرية» ما عندنا ملصقها فقيمها تقريبية.")
+                    Text("القيم تقريبية لكل 100 غرام من الطعام المطبوخ، وللمشروبات لكل 100 مل. قيم المنتجات المعلبة من ملصقاتها في قاعدة Open Food Facts، وما كُتب عليه «قيم تقديرية» لا يتوفر لدينا ملصقه، فقيمه تقريبية.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
@@ -165,14 +165,14 @@ private struct DaySummary: View {
                 .frame(width: 92, height: 92)
                 VStack(alignment: .leading, spacing: 6) {
                     Text("الهدف " + Fmt.n(target) + " سعرة").font(.subheadline.weight(.semibold))
-                    Text(left >= 0 ? "باقي لك " + Fmt.n(left) + " سعرة" : "زدتِ " + Fmt.n(-left) + " سعرة عن هدفك")
+                    Text(left >= 0 ? "تبقّى لكِ " + Fmt.n(left) + " سعرة" : "زدتِ " + Fmt.n(-left) + " سعرة عن هدفكِ")
                         .font(.subheadline)
                         .foregroundStyle(left >= 0 ? Theme.good : Theme.carbs)
                 }
                 Spacer(minLength: 0)
             }
             MacroRow(title: "بروتين", value: m.p, target: t?.protein ?? 100, color: Theme.protein)
-            MacroRow(title: "كارب", value: m.c, target: t?.carbs ?? 200, color: Theme.carbs)
+            MacroRow(title: "نشويات", value: m.c, target: t?.carbs ?? 200, color: Theme.carbs)
             MacroRow(title: "دهون", value: m.f, target: t?.fat ?? 60, color: Theme.fat)
         }
         .padding(.vertical, 6)

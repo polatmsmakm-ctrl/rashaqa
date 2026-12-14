@@ -26,7 +26,7 @@ struct ScannerScreen: View {
                     .stroke(.white, lineWidth: 3)
                     .frame(width: 280, height: 170)
                 Spacer()
-                Text("وجّهي الكاميرا على باركود المنتج")
+                Text("وجّهي الكاميرا إلى باركود المنتج")
                     .font(.headline)
                     .foregroundStyle(.white)
                     .padding(.horizontal, 20)

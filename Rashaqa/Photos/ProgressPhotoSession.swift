@@ -46,13 +46,13 @@ struct ProgressPhotoSession: View {
                 }
                 .ignoresSafeArea()
             }
-            .confirmationDialog("تتركين الصور بدون حفظ؟", isPresented: $confirmDiscard, titleVisibility: .visible) {
+            .confirmationDialog("هل تتركين الصور دون حفظ؟", isPresented: $confirmDiscard, titleVisibility: .visible) {
                 Button("تجاهل الصور", role: .destructive) { dismiss() }
             }
-            .alert("ما قدرت أحفظ الصور", isPresented: $failed) {
-                Button("حسناً", role: .cancel) {}
+            .alert("تعذّر حفظ الصور", isPresented: $failed) {
+                Button("حسنًا", role: .cancel) {}
             } message: {
-                Text("تأكدي إن في مساحة كافية بالجوال وجربي مرة ثانية.")
+                Text("تأكدي من وجود مساحة كافية في الجوال وحاولي مرة أخرى.")
             }
         }
         .interactiveDismissDisabled(!shots.isEmpty)
@@ -68,7 +68,7 @@ struct ProgressPhotoSession: View {
             Text(step.tip)
                 .font(.subheadline)
                 .fixedSize(horizontal: false, vertical: true)
-            Label("نفس المكان والإضاءة، ونفس اللبس، والجوال على مستوى البطن", systemImage: "lightbulb.fill")
+            Label("المكان والإضاءة نفسهما، والملابس نفسها، والجوال بمستوى البطن", systemImage: "lightbulb.fill")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -111,7 +111,7 @@ struct ProgressPhotoSession: View {
         VStack(alignment: .leading, spacing: 12) {
             DatePicker("تاريخ الصور", selection: $date, in: ...Date(), displayedComponents: .date)
             if let kg = progressPhotoWeight(store.photoWeight(on: Fmt.dayKey(date))) {
-                Text("الوزن اللي ينحفظ مع الصور: " + kg)
+                Text("الوزن الذي يُحفظ مع الصور: " + kg)
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -233,7 +233,7 @@ private struct ProgressStepFrame: View {
                         .font(.system(size: 54))
                         .foregroundStyle(Theme.primary.opacity(0.7))
                     if let previous = previous {
-                        Text("صورتك السابقة كمرجع · " + ProgressPhotoDates.short(previous.day))
+                        Text("صورتكِ السابقة كمرجع · " + ProgressPhotoDates.short(previous.day))
                             .font(.caption.weight(.semibold))
                             .foregroundStyle(.secondary)
                     }
@@ -249,7 +249,7 @@ private struct ProgressStepFrame: View {
     private var buttons: some View {
         VStack(spacing: 10) {
             Button(action: onCamera) {
-                Label("صوري بالكاميرا", systemImage: "camera.fill")
+                Label("صوّري بالكاميرا", systemImage: "camera.fill")
             }
             .buttonStyle(FilledButton())
             Button(action: onLibrary) {

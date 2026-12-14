@@ -15,26 +15,26 @@ struct CloudError: LocalizedError {
     }
 
     static let notConfigured = CloudError(code: "NOT_CONFIGURED", message: "الحساب غير مفعّل بعد.")
-    static let signedOut = CloudError(code: "SIGNED_OUT", message: "سجّلي دخولك أول.")
-    static let sessionExpired = CloudError(code: "SESSION_EXPIRED", message: "انتهت جلستك. سجّلي دخولك مرة ثانية.")
-    static let demo = CloudError(code: "DEMO", message: "الحساب ما يشتغل في وضع العرض.")
-    static let offline = CloudError(code: "OFFLINE", message: "ما فيه اتصال بالإنترنت. تأكدي من الشبكة وجرّبي مرة ثانية.")
-    static let timeout = CloudError(code: "TIMEOUT", message: "الخادم ما رد. جرّبي مرة ثانية بعد شوي.")
+    static let signedOut = CloudError(code: "SIGNED_OUT", message: "سجّلي الدخول أولًا.")
+    static let sessionExpired = CloudError(code: "SESSION_EXPIRED", message: "انتهت جلستكِ. سجّلي الدخول مرة أخرى.")
+    static let demo = CloudError(code: "DEMO", message: "الحساب لا يعمل في وضع العرض.")
+    static let offline = CloudError(code: "OFFLINE", message: "لا يوجد اتصال بالإنترنت. تحقّقي من الشبكة وحاولي مرة أخرى.")
+    static let timeout = CloudError(code: "TIMEOUT", message: "لم يردّ الخادم. حاولي مرة أخرى بعد قليل.")
     static let badConfig = CloudError(code: "BAD_CONFIG",
-                                      message: "إعدادات الخادم غلط. تأكدي من مفتاح API ورقم المشروع في «إعدادات الخادم».")
-    static let badReply = CloudError(code: "BAD_REPLY", message: "رد الخادم مو مفهوم. جرّبي مرة ثانية.")
+                                      message: "إعدادات الخادم غير صحيحة. تحقّقي من مفتاح API ورقم المشروع في «إعدادات الخادم».")
+    static let badReply = CloudError(code: "BAD_REPLY", message: "ردّ الخادم غير مفهوم. حاولي مرة أخرى.")
     static let tooLarge = CloudError(code: "TOO_LARGE",
-                                     message: "بياناتك صارت أكبر من حد النسخة الاحتياطية (1 ميغا بعد الضغط). كلّمي المطوّر.")
+                                     message: "أصبحت بياناتكِ أكبر من حد النسخة الاحتياطية (1 ميغا بعد الضغط). تواصلي مع المطوّر.")
     static let badBackup = CloudError(code: "BAD_BACKUP",
-                                      message: "ما قدرنا نقرا النسخة المحفوظة. يمكن تكون تالفة أو من نسخة أحدث من التطبيق.")
+                                      message: "تعذّرت قراءة النسخة المحفوظة. ربما تكون تالفة أو من إصدار أحدث من التطبيق.")
 
     /// The Arabic text for any error thrown by the cloud code.
     static func text(_ error: Error) -> String {
         if let e = error as? CloudError { return e.message }
         if let e = error as? URLError { return network(e).message }
-        if error is CancellationError { return "انلغت العملية." }
+        if error is CancellationError { return "أُلغيت العملية." }
         if error is DecodingError { return badBackup.message }
-        return "صار خطأ غير متوقع. جرّبي مرة ثانية."
+        return "حدث خطأ غير متوقع. حاولي مرة أخرى."
     }
 
     static func network(_ e: URLError) -> CloudError {
@@ -45,9 +45,9 @@ struct CloudError: LocalizedError {
         case .timedOut:
             return timeout
         case .cancelled:
-            return CloudError(code: "CANCELLED", message: "انلغت العملية.")
+            return CloudError(code: "CANCELLED", message: "أُلغيت العملية.")
         default:
-            return CloudError(code: "NETWORK", message: "ما قدرنا نوصل للخادم. جرّبي مرة ثانية.")
+            return CloudError(code: "NETWORK", message: "تعذّر الوصول إلى الخادم. حاولي مرة أخرى.")
         }
     }
 
@@ -67,34 +67,34 @@ struct CloudError: LocalizedError {
         let text: String
         switch code {
         case "EMAIL_EXISTS":
-            text = "هذا الإيميل عنده حساب من قبل. جرّبي «تسجيل الدخول»."
+            text = "يوجد حساب بهذا البريد الإلكتروني من قبل. جرّبي «تسجيل الدخول»."
         case "EMAIL_NOT_FOUND":
-            text = "ما فيه حساب بهذا الإيميل. تأكدي منه أو سوّي حساب جديد."
+            text = "لا يوجد حساب بهذا البريد الإلكتروني. تحقّقي منه أو أنشئي حسابًا جديدًا."
         case "INVALID_PASSWORD":
-            text = "كلمة السر غلط."
+            text = "كلمة السر غير صحيحة."
         case "INVALID_LOGIN_CREDENTIALS":
-            text = "الإيميل أو كلمة السر غلط."
+            text = "البريد الإلكتروني أو كلمة السر غير صحيح."
         case "INVALID_EMAIL", "MISSING_EMAIL":
-            text = "الإيميل مو مكتوب صح."
+            text = "البريد الإلكتروني غير مكتوب بشكل صحيح."
         case "MISSING_PASSWORD":
             text = "اكتبي كلمة السر."
         case "WEAK_PASSWORD":
-            text = "كلمة السر ضعيفة. لازم تكون 6 حروف أو أرقام على الأقل."
+            text = "كلمة السر ضعيفة. يجب أن تتكوّن من 6 حروف أو أرقام على الأقل."
         case "TOO_MANY_ATTEMPTS_TRY_LATER":
-            text = "محاولات وايد. انتظري شوي وجرّبي مرة ثانية."
+            text = "محاولات كثيرة. انتظري قليلًا ثم حاولي مرة أخرى."
         case "USER_DISABLED":
             text = "هذا الحساب موقوف."
         case "OPERATION_NOT_ALLOWED", "PASSWORD_LOGIN_DISABLED", "ADMIN_ONLY_OPERATION":
-            text = "التسجيل بالإيميل وكلمة السر مو مفعّل بالخادم للحين (Firebase ← Authentication ← Sign-in method ← Email/Password)."
+            text = "التسجيل بالبريد الإلكتروني وكلمة السر غير مفعّل في الخادم بعد (Firebase ← Authentication ← Sign-in method ← Email/Password)."
         case "TOKEN_EXPIRED", "INVALID_REFRESH_TOKEN", "MISSING_REFRESH_TOKEN", "USER_NOT_FOUND",
              "INVALID_ID_TOKEN", "PROJECT_NUMBER_MISMATCH":
             text = sessionExpired.message
         case "CREDENTIAL_TOO_OLD_LOGIN_AGAIN":
-            text = "لأمانك، سجّلي خروج وادخلي مرة ثانية، وبعدها كرري العملية."
+            text = "لأمانكِ، سجّلي الخروج ثم ادخلي مرة أخرى، وبعدها كرّري العملية."
         case "QUOTA_EXCEEDED", "RESOURCE_EXHAUSTED":
-            text = "الخادم مشغول الحين. جرّبي بعد شوي."
+            text = "الخادم مشغول الآن. حاولي بعد قليل."
         default:
-            text = g.httpStatus >= 500 ? "الخادم فيه مشكلة الحين. جرّبي بعد شوي." : "صار خطأ من الخادم (\(code))."
+            text = g.httpStatus >= 500 ? "في الخادم مشكلة الآن. حاولي بعد قليل." : "حدث خطأ من الخادم (\(code))."
         }
         return CloudError(code: code, message: text)
     }
@@ -107,30 +107,30 @@ struct CloudError: LocalizedError {
         }
         if m.contains("has not been used") || m.contains("is disabled") || g.reasons.contains("SERVICE_DISABLED") {
             return CloudError(code: "FIRESTORE_DISABLED",
-                              message: "خدمة Firestore مو مفعّلة بمشروع Firebase للحين.")
+                              message: "خدمة Firestore غير مفعّلة في مشروع Firebase بعد.")
         }
         if m.contains("database") && m.contains("does not exist") {
             return CloudError(code: "NO_DATABASE",
-                              message: "قاعدة بيانات Firestore مو منشأة بالمشروع للحين (Firestore Database ← Create database).")
+                              message: "قاعدة بيانات Firestore غير منشأة في المشروع بعد (Firestore Database ← Create database).")
         }
         if m.contains("api key not valid") || g.reasons.contains("API_KEY_INVALID") {
             return badConfig
         }
         if g.status == "PERMISSION_DENIED" || g.httpStatus == 403 {
             return CloudError(code: "PERMISSION_DENIED",
-                              message: "الخادم رفض الوصول للنسخة. تأكدي من قواعد Firestore (Rules) ورقم المشروع.")
+                              message: "رفض الخادم الوصول إلى النسخة. تحقّقي من قواعد Firestore (Rules) ورقم المشروع.")
         }
         if g.status == "RESOURCE_EXHAUSTED" || g.httpStatus == 429 {
-            return CloudError(code: "RESOURCE_EXHAUSTED", message: "وصلنا حد الاستخدام المجاني لليوم. بنحاول مرة ثانية بعدين.")
+            return CloudError(code: "RESOURCE_EXHAUSTED", message: "بلغنا حد الاستخدام المجاني لهذا اليوم. سنحاول مرة أخرى لاحقًا.")
         }
         if g.status == "INVALID_ARGUMENT" && (m.contains("size") || m.contains("too large") || m.contains("exceeds")) {
             return tooLarge
         }
         if g.httpStatus >= 500 {
-            return CloudError(code: "SERVER", message: "الخادم فيه مشكلة الحين. جرّبي بعد شوي.")
+            return CloudError(code: "SERVER", message: "في الخادم مشكلة الآن. حاولي بعد قليل.")
         }
         let code = g.status.isEmpty ? "HTTP_\(g.httpStatus)" : g.status
-        return CloudError(code: code, message: "صار خطأ من الخادم (\(code)).")
+        return CloudError(code: code, message: "حدث خطأ من الخادم (\(code)).")
     }
 }
 
@@ -238,13 +238,13 @@ enum CloudFmt {
         let cal = Fmt.calendar
         let days = cal.dateComponents([.day], from: cal.startOfDay(for: date), to: cal.startOfDay(for: now)).day ?? 0
         if days <= 1 { return "أمس" }
-        if days <= 30 { return "قبل " + count(days, one: "يوم", two: "يومين", few: "أيام", many: "يوم") }
+        if days <= 30 { return "قبل " + count(days, one: "يوم", two: "يومين", few: "أيام", many: "يومًا") }
         return stamp(date)
     }
 
     /// The line under her email in «حسابي».
     static func lastBackup(_ date: Date?, now: Date) -> String {
-        guard let date else { return "ما انحفظت نسخة للحين" }
+        guard let date else { return "لم تُحفظ أي نسخة بعد" }
         return "آخر نسخة احتياطية: " + relative(date, now: now)
     }
 

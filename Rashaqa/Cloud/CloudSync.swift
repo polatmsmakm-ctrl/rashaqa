@@ -246,24 +246,24 @@ final class CloudSync: ObservableObject {
             return
         }
         guard store.d.profile != nil else {
-            status = .error("ما فيه بيانات نحفظها للحين.")
+            status = .error("لا توجد بيانات لحفظها بعد.")
             return
         }
         if await upload(force: true) {
-            status = .done("انحفظت نسخة من بياناتك.")
+            status = .done("حُفظت نسخة من بياناتكِ.")
         }
     }
 
     /// Fetches the backup and asks her before replacing this device's data.
     func restore() async {
         guard let store, !store.demo, !demoLook, isSignedIn else { return }
-        status = .syncing("جاري تحميل النسخة…")
+        status = .syncing("جارٍ تحميل النسخة…")
         do {
             let found = try await authorized { token, uid in
                 try await CloudStore.download(idToken: token, uid: uid)
             }
             guard let backup = found else {
-                status = .done("ما فيه نسخة محفوظة بحسابك للحين.")
+                status = .done("لا توجد نسخة محفوظة في حسابكِ بعد.")
                 return
             }
             status = .idle
@@ -279,7 +279,7 @@ final class CloudSync: ObservableObject {
         clearOffer()
         apply(o.backup)
         hold = false
-        status = .done("رجعت بياناتك من حسابك.")
+        status = .done("استُعيدت بياناتكِ من حسابكِ.")
         sheet = nil
     }
 
@@ -305,11 +305,11 @@ final class CloudSync: ObservableObject {
     }
 
     func startDelete(password: String) {
-        status = .syncing("جاري حذف الحساب…")
+        status = .syncing("جارٍ حذف الحساب…")
         Task {
             do {
                 try await self.deleteAccount(password: password)
-                self.status = .done("انحذف حسابك ونسختك المحفوظة. بياناتك باقية على هالجهاز.")
+                self.status = .done("حُذف حسابكِ ونسختكِ المحفوظة. بياناتكِ باقية على هذا الجهاز.")
             } catch {
                 self.fail(error)
             }
@@ -326,7 +326,7 @@ final class CloudSync: ObservableObject {
         Task {
             let outcome = await self.reconcile(interactive: true)
             if outcome == .nothingYet {
-                self.status = .done("ما فيه نسخة محفوظة بحسابك للحين. كمّلي التسجيل وتقدمك بينحفظ تلقائياً.")
+                self.status = .done("لا توجد نسخة محفوظة في حسابكِ بعد. أكملي التسجيل وسيُحفظ تقدّمكِ تلقائيًا.")
             }
         }
     }
@@ -335,7 +335,7 @@ final class CloudSync: ObservableObject {
     func configChanged() {
         if isSignedIn && !demoLook {
             signOut()
-            status = .done("تغيّرت إعدادات الخادم. سجّلي دخولك مرة ثانية.")
+            status = .done("تغيّرت إعدادات الخادم. سجّلي الدخول مرة أخرى.")
         } else {
             status = .idle
         }
@@ -428,7 +428,7 @@ final class CloudSync: ObservableObject {
         }
         let hash = json.hashValue
         if !force && hash == lastHash { return true }
-        status = .syncing("جاري حفظ نسخة…")
+        status = .syncing("جارٍ حفظ نسخة…")
         let device = deviceName
         do {
             let when = try await authorized { token, uid in
@@ -454,7 +454,7 @@ final class CloudSync: ObservableObject {
         guard let store, !store.demo, !demoLook, isSignedIn else { return .failed(CloudError.signedOut.message) }
         reconciling = true
         defer { reconciling = false }
-        status = .syncing("جاري التحقق من حسابك…")
+        status = .syncing("جارٍ التحقق من حسابكِ…")
         let found: CloudBackup?
         do {
             found = try await authorized { token, uid in
@@ -468,7 +468,7 @@ final class CloudSync: ObservableObject {
             if store.d.profile == nil {
                 apply(backup)
                 hold = false
-                status = .done("رجعت بياناتك من حسابك.")
+                status = .done("استُعيدت بياناتكِ من حسابكِ.")
                 sheet = nil
                 return .restored
             }

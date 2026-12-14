@@ -54,7 +54,7 @@ private struct CheckInCardContent: View {
             Button {
                 withAnimation { store.switchGoalToMaintain(after: result) }
             } label: {
-                Text("حوّلي هدفي لتثبيت الوزن")
+                Text("تحويل هدفي إلى تثبيت الوزن")
             }
             .buttonStyle(SoftButton(color: Theme.good))
         }
@@ -65,11 +65,11 @@ private struct CheckInCardContent: View {
             HStack(spacing: 10) {
                 Button { answer(true) } label: { Text("طبّقي التعديل") }
                     .buttonStyle(FilledButton())
-                Button { answer(false) } label: { Text("خليه مثل ما هو") }
+                Button { answer(false) } label: { Text("أبقيه كما هو") }
                     .buttonStyle(SoftButton())
             }
         } else {
-            Button { answer(false) } label: { Text("تمام") }
+            Button { answer(false) } label: { Text("حسنًا") }
                 .buttonStyle(SoftButton())
         }
     }
@@ -117,7 +117,7 @@ struct WeekAveragesLine: View {
     }
 
     private var slots: [Slot] {
-        let labels = ["قبل أسبوعين", "الأسبوع الماضي", "هالأسبوع"]
+        let labels = ["قبل أسبوعين", "الأسبوع الماضي", "هذا الأسبوع"]
         var out: [Slot] = []
         for (i, w) in weeks.enumerated() {
             guard let kg = w else { continue }
@@ -199,7 +199,7 @@ struct CheckInHistoryView: View {
             }
             if store.d.checkIns.isEmpty {
                 Section {
-                    Text("ما فيه مراجعات للحين. أول مراجعة تطلع بعد أسبوعين من تسجيل الوزن، وبعدها كل أسبوع.")
+                    Text("لا توجد مراجعات بعد. تظهر أول مراجعة بعد أسبوعين من تسجيل الوزن، ثم كل أسبوع.")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                 }
@@ -220,7 +220,7 @@ private struct CheckInSummaryRows: View {
     @EnvironmentObject var store: Store
 
     var body: some View {
-        row("هدفك الحين", store.targets.map { Fmt.n($0.kcal) + " سعرة" } ?? "—")
+        row("هدفكِ الآن", store.targets.map { Fmt.n($0.kcal) + " سعرة" } ?? "—")
         if store.coachSetsKcal {
             row("السعرات", "محددة من المدربة")
         } else {
@@ -304,11 +304,11 @@ struct CheckInSettingsSection: View {
                 coachRow
             } else {
                 Toggle(isOn: $store.d.autoAdjust) {
-                    Label("تعديل السعرات تلقائياً", systemImage: "wand.and.stars")
+                    Label("تعديل السعرات تلقائيًا", systemImage: "wand.and.stars")
                 }
                 value("التعديل الحالي", CheckInText.adjustment(store.d.kcalAdjust))
                 if store.d.autoAdjust {
-                    value("المراجعة الجاية", nextText)
+                    value("المراجعة التالية", nextText)
                 }
             }
             historyButton
@@ -326,7 +326,7 @@ struct CheckInSettingsSection: View {
         VStack(alignment: .leading, spacing: 4) {
             Label("السعرات محددة من المدربة", systemImage: "person.fill.checkmark")
                 .font(.subheadline.weight(.semibold))
-            Text("المراجعة الأسبوعية ما تغيّر رقم المدربة. لو شلتيه من «تعديل بياناتي» ترجع تشتغل.")
+            Text("المراجعة الأسبوعية لا تغيّر رقم المدربة. إذا حذفتِه من «تعديل بياناتي» تعود إلى العمل.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
@@ -364,10 +364,10 @@ struct CheckInSettingsSection: View {
 
     private var resetButton: some View {
         Button(role: .destructive) { confirmReset = true } label: {
-            Label("رجّعي للحساب الأصلي", systemImage: "arrow.uturn.backward")
+            Label("العودة إلى الحساب الأصلي", systemImage: "arrow.uturn.backward")
         }
-        .confirmationDialog("ترجعين للحساب الأصلي؟", isPresented: $confirmReset, titleVisibility: .visible) {
-            Button("رجّعي للحساب الأصلي", role: .destructive) { store.resetKcalAdjust() }
+        .confirmationDialog("هل تعودين إلى الحساب الأصلي؟", isPresented: $confirmReset, titleVisibility: .visible) {
+            Button("العودة إلى الحساب الأصلي", role: .destructive) { store.resetKcalAdjust() }
         } message: {
             Text(resetMessage)
         }
@@ -389,11 +389,12 @@ struct CheckInSettingsSection: View {
 
     private var resetMessage: String {
         let base = store.baseKcal.map { Fmt.n($0) } ?? ""
-        return "يرجع هدفك " + base + " سعرة باليوم، بدون تعديلات المراجعات."
+        return "يعود هدفكِ إلى " + base + " سعرة في اليوم، دون تعديلات المراجعات."
     }
 
     private var footer: String {
         let weight = store.d.weights.last?.kg ?? store.d.profile?.weight ?? 60
-        return CheckInText.footer(store.d.profile?.goal, weight: weight)
+        return CheckInText.footer(store.d.profile?.goal, weight: weight,
+                                  pace: store.d.profile.flatMap { GoalPace.of($0) })
     }
 }

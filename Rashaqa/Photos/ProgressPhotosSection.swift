@@ -12,14 +12,14 @@ struct ProgressPhotosSection: View {
                 ProgressLatestSet(day: day)
                     .id("photos")
             } else {
-                Text("صوري نفسك من قدّام ومن الجنب ومن ورا كل أسبوعين. الصور تبيّن تغيّر شكل الأرداف والخصر أوضح من الميزان.")
+                Text("صوّري نفسكِ من الأمام ومن الجانب ومن الخلف كل أسبوعين. تُظهر الصور تغيّر شكل الأرداف والخصر بوضوح أكبر من الميزان.")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .padding(.vertical, 4)
                     .id("photos")
             }
             if let days = store.daysSinceLastPhotos, days > 14 {
-                Label("صار لك " + Fmt.int(days) + " يوم بدون صور. وقت صور جديدة؟", systemImage: "clock.arrow.circlepath")
+                Label("مضى " + Fmt.int(days) + " يومًا دون صور. حان وقت صور جديدة؟", systemImage: "clock.arrow.circlepath")
                     .font(.subheadline)
                     .foregroundStyle(Theme.primary)
             }
@@ -42,7 +42,7 @@ struct ProgressPhotosSection: View {
         } header: {
             Text("صور التقدم")
         } footer: {
-            Text("الصور تنحفظ على جهازك بس، وما تنرسل لأي مكان.")
+            Text("تُحفظ الصور على جهازكِ فقط، ولا تُرسَل إلى أي مكان.")
         }
     }
 }

@@ -44,6 +44,8 @@ enum Nutrition {
         let bmr = 10 * p.weight + 6.25 * p.height - 5 * Double(p.age) + s
         let tdee = bmr * p.activity.factor
         var kcal = tdee * p.goal.factor
+        // a chosen pace sets the daily surplus or deficit instead of the goal's percentage
+        if let pace = GoalPace.of(p) { kcal = tdee + pace.dailyChange(p) }
         if adjust.isFinite { kcal += min(max(adjust, -maxAdjust), maxAdjust) }
         let floor = floorKcal(p)
         kcal = max(kcal, floor)

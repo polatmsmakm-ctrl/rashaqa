@@ -26,8 +26,8 @@ enum ProgressPose: String, CaseIterable, Identifiable {
     var title: String {
         switch self {
         case .front: return "أمام"
-        case .side: return "جنب"
-        case .back: return "ورا"
+        case .side: return "جانب"
+        case .back: return "خلف"
         }
     }
 
@@ -42,11 +42,11 @@ enum ProgressPose: String, CaseIterable, Identifiable {
     var tip: String {
         switch self {
         case .front:
-            return "وقفي مستقيمة مواجهة الجوال، الذراعين مرتاحة على جنبك والرجلين بعرض الكتف."
+            return "قفي مستقيمة في مواجهة الجوال، والذراعان مرتخيتان على جانبيكِ، والقدمان بعرض الكتفين."
         case .side:
-            return "لفّي على جنبك، والذراعين لقدّام شوي عشان يبان الخصر وشكل الأرداف."
+            return "استديري إلى جانبكِ، والذراعان إلى الأمام قليلًا لكي يظهر الخصر وشكل الأرداف."
         case .back:
-            return "عطي الجوال ظهرك بنفس الوقفة، والشعر مرفوع عشان يبان الظهر."
+            return "أديري ظهركِ للجوال بالوقفة نفسها، والشعر مرفوع لكي يظهر الظهر."
         }
     }
 }
@@ -234,9 +234,9 @@ enum ProgressPhotoDates {
     static func days(_ n: Int) -> String {
         switch n {
         case 1: return "يوم واحد"
-        case 2: return "يومين"
+        case 2: return "يومان"
         case 3...10: return Fmt.int(n) + " أيام"
-        default: return Fmt.int(n) + " يوم"
+        default: return Fmt.int(n) + " يومًا"
         }
     }
 }

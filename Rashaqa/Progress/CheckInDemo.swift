@@ -34,13 +34,13 @@ enum CheckInDemo {
 
         let base = Nutrition.targets(p, adjust: 0).kcal
         let raised = Nutrition.targets(p, adjust: 100).kcal
-        let firstNote = "نقترح زيادة 100 سعرة، يصير هدفك \(Fmt.n(raised)) سعرة بدل \(Fmt.n(base))."
+        let firstNote = "نقترح زيادة 100 سعرة، ليصبح هدفكِ \(Fmt.n(raised)) سعرة بدلًا من \(Fmt.n(base))."
         d.checkIns = [
             CheckIn(day: key(14), rate: 0.02, avgWeight: 55.0, oldKcal: base, newKcal: raised, applied: true,
                     note: firstNote,
                     kind: CheckInKind.change.rawValue),
             CheckIn(day: key(7), rate: 0.16, avgWeight: 55.1, oldKcal: raised, newKcal: raised, applied: false,
-                    note: "معدلك زيادة 0.16 كغ بالأسبوع، وهذا ضمن المطلوب.",
+                    note: "معدّلكِ زيادة 0.16 كغ في الأسبوع، وهذا ضمن المطلوب.",
                     kind: CheckInKind.keep.rawValue),
         ]
 

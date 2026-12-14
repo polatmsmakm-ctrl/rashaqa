@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Checks that every exercise video in workouts.json still exists on YouTube.
+"""Checks that every exercise and stretch video in workouts.json still exists on YouTube.
 
 Writes one line per video (status and the video's title) to the file given as
 the first argument and prints a GitHub warning for every broken link.
@@ -21,6 +21,8 @@ for ex in data["library"]:
 for w in data["workouts"]:
     for ex in w["exercises"]:
         seen.setdefault(ex["video"], ex)
+for st in data.get("stretches", []):
+    seen.setdefault(st["video"], st)
 
 lines, bad = [], 0
 for url, ex in seen.items():

@@ -14,7 +14,7 @@ struct AssistantSettingsView: View {
             Form {
                 if store.demo {
                     Section {
-                        Text("وضع العرض: المساعدة ما تتصل بالإنترنت هني.")
+                        Text("وضع العرض: المساعدة لا تتصل بالإنترنت هنا.")
                             .foregroundStyle(.secondary)
                     }
                 }
@@ -28,7 +28,7 @@ struct AssistantSettingsView: View {
                         Image(systemName: "lock.shield.fill").foregroundStyle(Theme.primary)
                     }
                     Label {
-                        Text("المحادثة ما تنحفظ بالتطبيق: تنمسح لما تسكرين التطبيق أو تبدين محادثة جديدة.")
+                        Text("لا تُحفظ المحادثة في التطبيق: تُمسح عندما تغلقين التطبيق أو تبدئين محادثة جديدة.")
                     } icon: {
                         Image(systemName: "bubble.left.and.bubble.right.fill").foregroundStyle(Theme.primary)
                     }
@@ -61,7 +61,7 @@ struct AssistantSettingsView: View {
                 if model.checkingKey {
                     HStack(spacing: 8) {
                         ProgressView()
-                        Text("نتأكد من المفتاح…").foregroundStyle(.secondary)
+                        Text("جارٍ التحقق من المفتاح…").foregroundStyle(.secondary)
                     }
                 } else if let check = model.keyCheck {
                     Text(check)
@@ -102,15 +102,15 @@ struct AssistantSettingsView: View {
         } header: {
             Text("مفتاح Gemini")
         } footer: {
-            Text("المفتاح ينحفظ بالـ Keychain على جهازك بس، وما ينرسل إلا لـ Google.")
+            Text("يُحفظ المفتاح في Keychain على جهازكِ فقط، ولا يُرسَل إلا إلى Google.")
         }
     }
 
     private var stepsSection: some View {
         Section {
-            step(1, "افتحي Google AI Studio من الرابط تحت، وسجلي دخول بحساب Google.")
+            step(1, "افتحي Google AI Studio من الرابط أدناه، وسجّلي الدخول بحساب Google.")
             step(2, "اضغطي «Create API key» (إنشاء مفتاح).")
-            step(3, "انسخي المفتاح (يبدأ بـ AIza)، وارجعي هني الصقيه واضغطي «حفظ».")
+            step(3, "انسخي المفتاح (يبدأ بـ AIza)، ثم عودي إلى هنا والصقيه واضغطي «حفظ».")
             if let url = URL(string: "https://aistudio.google.com/apikey") {
                 Link(destination: url) {
                     Label("فتح Google AI Studio", systemImage: "arrow.up.forward.square")
@@ -119,7 +119,7 @@ struct AssistantSettingsView: View {
         } header: {
             Text("طريقة الحصول على مفتاح مجاني")
         } footer: {
-            Text("المفتاح مجاني، بس له حد يومي للاستخدام. إذا وصلتيه، جربي بعد شوي أو باجر.")
+            Text("المفتاح مجاني، لكن له حد يومي للاستخدام. إذا بلغتِه، فحاولي بعد قليل أو غدًا.")
         }
     }
 
@@ -143,7 +143,7 @@ struct AssistantSettingsView: View {
         } header: {
             Text("Gemini")
         } footer: {
-            Text("نختار تلقائياً أحدث نسخة Flash من Gemini، ونراجع القائمة مرة باليوم.")
+            Text("نختار تلقائيًا أحدث نسخة Flash من Gemini، ونراجع القائمة مرة في اليوم.")
         }
     }
 

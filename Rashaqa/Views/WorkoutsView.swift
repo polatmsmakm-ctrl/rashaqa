@@ -8,17 +8,19 @@ struct WorkoutsView: View {
         NavigationStack(path: $path) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
+                    StepsMiniCard()
                     PlacePicker()
                     WeekSchedule()
-                    SectionTitle(text: store.trainsAtHome ? "برامج تمرين البيت" : "برامج التمرين")
+                    SectionTitle(text: store.trainsAtHome ? "برامج التمرين المنزلي" : "برامج التمرين")
                     ForEach(store.programs) { w in
                         NavigationLink(value: w.id) { WorkoutCard(workout: w) }
                             .buttonStyle(.plain)
                     }
+                    StretchEntryLink()
                     TrainingTips()
                 }
                 .padding(.horizontal, 16)
-                .padding(.bottom, 24)
+                .padding(.bottom, 150)   // room for the floating assistant button, higher on this tab
             }
             .background(Theme.bg.ignoresSafeArea())
             .navigationTitle("جدول التمارين")
@@ -38,7 +40,7 @@ private struct PlacePicker: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("وين تتمرنين؟").font(.headline)
+            Text("أين تتمرّنين؟").font(.headline)
             Picker("مكان التمرين", selection: Binding(
                 get: { store.trainsAtHome },
                 set: { home in withAnimation { store.setTrainsAtHome(home) } }
@@ -49,7 +51,7 @@ private struct PlacePicker: View {
             .pickerStyle(.segmented)
             Text(store.trainsAtHome
                  ? "برنامج بأدوات النادي المنزلي: بار وأوزان، بنش، دمبلز، أحزمة، وكيبل."
-                 : "برنامج بأجهزة النادي. لو تتمرنين بالبيت اختاري البيت.")
+                 : "برنامج بأجهزة النادي. إذا كنتِ تتمرّنين في البيت فاختاري «البيت».")
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
@@ -163,12 +165,12 @@ private struct WorkoutCard: View {
 private struct TrainingTips: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Label("قبل وبعد التمرين", systemImage: "lightbulb.fill")
+            Label("قبل التمرين وبعده", systemImage: "lightbulb.fill")
                 .font(.headline)
                 .foregroundStyle(Theme.carbs)
-            step("1", "إحماء 5-10 دقائق: مشي سريع أو دراجة، وبعدها جولة خفيفة من أول تمرين.")
-            step("2", "اختاري وزن تقدرين تكملين فيه العدد المكتوب، وآخر عدتين صعبين بدون ما يخرب الأداء.")
-            step("3", "لما توصلين لأعلى عدد بكل الجولات بسهولة، زيدي الوزن شوي بالمرة الجاية.")
+            step("1", "إحماء 5-10 دقائق: مشي سريع أو دراجة، ثم جولة خفيفة من التمرين الأول.")
+            step("2", "اختاري وزنًا يمكنكِ به إكمال العدد المكتوب، على أن يكون آخر تكرارين صعبين دون أن يختلّ الأداء.")
+            step("3", "عندما تصلين إلى أعلى عدد في كل الجولات بسهولة، زيدي الوزن قليلًا في المرة القادمة.")
             step("4", "بعد التمرين: تمدد 5 دقائق، ووجبة فيها بروتين خلال ساعتين.")
         }
         .card()

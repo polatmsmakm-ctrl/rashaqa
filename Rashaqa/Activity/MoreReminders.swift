@@ -46,15 +46,15 @@ enum ReminderKind: String, CaseIterable, Identifiable {
         case .lunch: return "تذكير الغداء"
         case .dinner: return "تذكير العشاء"
         case .weighIn: return "تذكير الوزن"
-        case .protein: return "تذكير البروتين بالليل"
+        case .protein: return "تذكير البروتين ليلًا"
         }
     }
 
     var detail: String {
         switch self {
-        case .breakfast, .lunch, .dinner: return "يذكّرك بوجبة جدولك لهذا اليوم"
-        case .weighIn: return "قبل الأكل، 3 مرات بالأسبوع للمتابعة"
-        case .protein: return "لو باقي لك بروتين، تلحقين تكمّلينه"
+        case .breakfast, .lunch, .dinner: return "يذكّركِ بوجبة جدولكِ لهذا اليوم"
+        case .weighIn: return "قبل الأكل، 3 مرات في الأسبوع للمتابعة"
+        case .protein: return "إذا تبقّى لكِ بروتين، يمكنكِ إكماله"
         }
     }
 
@@ -151,15 +151,15 @@ extension Notifier {
         if weigh.on {
             for weekday in r.weighInDays {
                 add(.weighIn, weekday: weekday, hour: weigh.hour, minute: weigh.minute,
-                    content: content("وقت الوزن", "وزني نفسك الحين قبل الأكل ⚖️ وسجّلي الرقم في رشاقة.", thread: "weight"))
+                    content: content("وقت الوزن", "زني نفسكِ الآن قبل الأكل ⚖️ وسجّلي الرقم في رشاقة.", thread: "weight"))
             }
         }
 
         let protein = r[.protein]
         if protein.on {
             add(.protein, weekday: 0, hour: protein.hour, minute: protein.minute,
-                content: content("لا تنسين البروتين 💪",
-                                 "لو باقي لك بروتين اليوم، زبادي يوناني أو بيضتين أو علبة تونة تكمّل الهدف.",
+                content: content("لا تنسي البروتين 💪",
+                                 "إذا تبقّى لكِ بروتين اليوم، فزبادي يوناني أو بيضتان أو علبة تونة تُكمل الهدف.",
                                  thread: "protein"))
         }
     }
@@ -220,13 +220,13 @@ extension Notifier {
             title = "وقت العشاء 🌙"
             today = "عشاء اليوم"
         case .snack:
-            title = "وقت السناك 🍎"
-            today = "سناك اليوم"
+            title = "وقت الوجبة الخفيفة 🍎"
+            today = "وجبة اليوم الخفيفة"
         }
         if let dish = dish, !dish.isEmpty {
-            return (title, today + ": " + dish + ". لا تنسين تسجلين أكلك.")
+            return (title, today + ": " + dish + ". لا تنسي تسجيل أكلكِ.")
         }
-        return (title, "لا تنسين تسجلين أكلك في رشاقة.")
+        return (title, "لا تنسي تسجيل أكلكِ في رشاقة.")
     }
 
     private static func content(_ title: String, _ body: String, thread: String) -> UNMutableNotificationContent {

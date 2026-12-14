@@ -28,10 +28,10 @@ struct WeeklyReportView: View {
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) { Button("تم") { dismiss() } }
             }
-            .alert("ما قدرنا نجهز الصورة", isPresented: $failed) {
-                Button("تمام", role: .cancel) {}
+            .alert("تعذّر تجهيز الصورة", isPresented: $failed) {
+                Button("حسنًا", role: .cancel) {}
             } message: {
-                Text("جربي مرة ثانية، أو شاركي التقرير كنص.")
+                Text("حاولي مرة أخرى، أو شاركي التقرير نصًّا.")
             }
         }
     }
@@ -51,7 +51,7 @@ struct WeeklyReportView: View {
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(SoftButton())
-            Text("أرسليه للمدربة بالواتساب عشان تتابع معك أسبوع بأسبوع.")
+            Text("أرسليه إلى المدربة عبر واتساب لكي تتابع معكِ أسبوعًا بأسبوع.")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -105,7 +105,7 @@ private struct WeeklyReportWeekSwitcher: View {
             Button {
                 offset -= 1
             } label: {
-                Label("الأسبوع اللي قبل", systemImage: "chevron.backward")
+                Label("الأسبوع السابق", systemImage: "chevron.backward")
             }
             .disabled(offset <= -104)
             Spacer(minLength: 0)
@@ -113,7 +113,7 @@ private struct WeeklyReportWeekSwitcher: View {
                 offset += 1
             } label: {
                 HStack(spacing: 6) {
-                    Text("اللي بعده")
+                    Text("التالي")
                     Image(systemName: "chevron.forward")
                 }
             }
@@ -245,13 +245,13 @@ private struct WeeklyReportTiles: View {
     }
 
     private var weightTile: some View {
-        var detail: String = "ما سجّلتي وزن هالأسبوع"
+        var detail: String = "لم تسجّلي وزنًا هذا الأسبوع"
         var color: Color = Color.secondary
         if let c = report.weightChange {
-            detail = "هالأسبوع " + WeeklyReport.kgText(c)
+            detail = "هذا الأسبوع " + WeeklyReport.kgText(c)
             color = Self.tone(report.weightGood(c))
         } else if report.weightTo != nil {
-            detail = "أول وزن تسجلينه"
+            detail = "أول وزن تسجّلينه"
         }
         if let all = report.sinceStart {
             detail += "\nمن البداية " + WeeklyReport.kgText(all)
@@ -271,9 +271,9 @@ private struct WeeklyReportTiles: View {
         if planned > 0 && done >= planned {
             detail = "كل تمارين الأسبوع"
         } else if planned > done {
-            detail = "باقي " + WeeklyReport.workoutsText(planned - done)
+            detail = "تبقّى " + WeeklyReport.workoutsText(planned - done)
         } else {
-            detail = "تمارين خلصتيها"
+            detail = "تمارين أنجزتِها"
         }
         return WeeklyReportTile(icon: "dumbbell.fill", title: "التمارين", value: value, detail: detail,
                                 detailColor: Self.tone(report.workoutsOnTrack), tint: Theme.good, background: tileColor)
@@ -281,11 +281,11 @@ private struct WeeklyReportTiles: View {
 
     private var kcalTile: some View {
         var value: String = "—"
-        var detail: String = "ما فيه أكل مسجّل"
+        var detail: String = "لا يوجد أكل مسجّل"
         if report.daysLogged > 0 {
             value = Fmt.n(report.avgKcal)
-            detail = "باليوم"
-            if let t = report.kcalTarget { detail = "من " + Fmt.n(t) + " باليوم" }
+            detail = "في اليوم"
+            if let t = report.kcalTarget { detail = "من " + Fmt.n(t) + " في اليوم" }
         }
         return WeeklyReportTile(icon: "flame.fill", title: "متوسط السعرات", value: value, detail: detail,
                                 detailColor: Self.tone(report.kcalOnTrack), tint: Theme.carbs, background: tileColor)
@@ -293,11 +293,11 @@ private struct WeeklyReportTiles: View {
 
     private var proteinTile: some View {
         var value: String = "—"
-        var detail: String = "ما فيه أكل مسجّل"
+        var detail: String = "لا يوجد أكل مسجّل"
         if report.daysLogged > 0 {
             value = Fmt.n(report.avgProtein) + " غ"
-            detail = "باليوم"
-            if let t = report.proteinTarget { detail = "من " + Fmt.n(t) + " غ باليوم" }
+            detail = "في اليوم"
+            if let t = report.proteinTarget { detail = "من " + Fmt.n(t) + " غ في اليوم" }
         }
         return WeeklyReportTile(icon: "bolt.fill", title: "متوسط البروتين", value: value, detail: detail,
                                 detailColor: Self.tone(report.proteinOnTrack), tint: Theme.protein, background: tileColor)
@@ -305,11 +305,11 @@ private struct WeeklyReportTiles: View {
 
     private var waterTile: some View {
         var value: String = "—"
-        var detail: String = "ما فيه ماي مسجّل"
+        var detail: String = "لا يوجد ماء مسجّل"
         if report.waterDays > 0 {
             value = Fmt.n(report.avgWater / 1000, digits: 1) + " لتر"
-            detail = "باليوم"
-            if let t = report.waterTarget { detail = "من " + Fmt.n(t / 1000, digits: 1) + " لتر باليوم" }
+            detail = "في اليوم"
+            if let t = report.waterTarget { detail = "من " + Fmt.n(t / 1000, digits: 1) + " لتر في اليوم" }
         }
         return WeeklyReportTile(icon: "drop.fill", title: "متوسط الماء", value: value, detail: detail,
                                 detailColor: Self.tone(report.waterOnTrack), tint: Theme.water, background: tileColor)
@@ -319,7 +319,7 @@ private struct WeeklyReportTiles: View {
         let good: Bool = report.daysLogged >= 5
         let value: String = Fmt.int(report.daysLogged) + " من 7"
         return WeeklyReportTile(icon: "calendar", title: "أيام التسجيل", value: value,
-                                detail: "أيام سجّلتي فيها أكلك",
+                                detail: "أيام سجّلتِ فيها أكلكِ",
                                 detailColor: Self.tone(good), tint: Theme.fat, background: tileColor)
     }
 }
@@ -330,7 +330,7 @@ private struct WeeklyReportDays: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("يوم بيوم").font(.subheadline.weight(.semibold))
+            Text("يومًا بيوم").font(.subheadline.weight(.semibold))
             HStack(alignment: .bottom, spacing: 6) {
                 ForEach(report.days) { day in
                     WeeklyReportDayColumn(day: day, target: report.kcalTarget ?? 2000, tileColor: tileColor)

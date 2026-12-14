@@ -26,13 +26,16 @@ enum StepFmt {
 
 // MARK: - Today card
 
-/// Today's steps for the Today screen: a ring toward her goal, distance, the week's average
-/// and the last 7 days. Steps are shown only; her calorie target already counts her activity.
+/// Today's steps for the Today screen: a ring toward her goal, distance and calories, the week's
+/// average and the last 7 days. A tap anywhere (but the goal) opens the steps screen (StepsView).
+/// Steps are shown only; her calorie target already counts her activity.
 struct StepsCard: View {
     @EnvironmentObject var store: Store
     @ObservedObject private var counter = StepCounter.shared
+    @ObservedObject private var walk = WalkTracker.shared
     @AppStorage(StepGoal.key) private var goal = StepGoal.standard
     @State private var editingGoal = false
+    @State private var showDetails = false
 
     var body: some View {
         Group {
@@ -42,42 +45,95 @@ struct StepsCard: View {
             case .unavailable:
                 StepsBlockedCard(denied: false)
             case .waiting, .ready:
-                StepsContent(counter: counter, target: StepGoal.clamp(goal)) { editingGoal = true }
+                StepsContent(counter: counter, target: StepGoal.clamp(goal), person: WalkBody(store),
+                             walking: walk.isRunning) { editingGoal = true }
+                    .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+                    // the goal button inside keeps its own taps
+                    .onTapGesture { showDetails = true }
+                    .accessibilityAddTraits(.isButton)
             }
         }
-        .onAppear { counter.begin(demo: store.demo) }
-        .onDisappear { counter.end() }
+        .onAppear {
+            counter.begin(demo: store.demo)
+            // CI screenshots: `-screen steps` opens the steps screen, `-screen walk` too (it starts a demo walk there)
+            if Screens.take("steps") || (Screens.name == "walk" && !Screens.shown) {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { showDetails = true }
+            }
+        }
+        .onDisappear {
+            counter.end()
+            ActivityRecorder.saveToday(counter, store: store)
+        }
+        .modifier(StepsRecorder(counter: counter))
         .sheet(isPresented: $editingGoal) { StepGoalSheet(goal: $goal) }
+        .background(Color.clear.sheet(isPresented: $showDetails) { StepsView() })
     }
 }
 
 private struct StepsContent: View {
     @ObservedObject var counter: StepCounter
     let target: Int
+    let person: WalkBody
+    let walking: Bool
     let editGoal: () -> Void
 
     var body: some View {
+        let waiting = counter.status == .waiting
         VStack(alignment: .leading, spacing: 14) {
-            StepsHeader(target: target, edit: editGoal)
+            StepsHeader(target: target, walking: walking, edit: editGoal)
             HStack(spacing: 18) {
-                StepsRing(steps: counter.today, target: target, waiting: counter.status == .waiting)
+                StepsRing(steps: counter.today, target: target, waiting: waiting)
                     .frame(width: 112, height: 112)
-                StepsStats(steps: counter.today, target: target, distance: counter.distance,
-                           average: counter.average, waiting: counter.status == .waiting)
+                StepsStats(steps: counter.today, target: target,
+                           distance: person.distance(steps: counter.today, measured: counter.distance),
+                           person: person, average: counter.average, waiting: waiting)
                 Spacer(minLength: 0)
             }
             StepsWeekBars(days: counter.week, target: target)
-            Label("المشي زين لصحتك، بس الخطوات ما تنضاف لسعراتك: نشاطك محسوب بالهدف.",
-                  systemImage: "info.circle")
-                .font(.caption)
-                .foregroundStyle(.secondary)
+            HStack(alignment: .center, spacing: 10) {
+                Label("الخطوات لا تُضاف إلى سعراتك؛ نشاطك محسوب ضمن الهدف.", systemImage: "info.circle")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+                StepsDetailsHint()
+            }
         }
         .card()
     }
 }
 
+/// «التفاصيل ‹»: tells her the card opens the steps screen.
+struct StepsDetailsHint: View {
+    var body: some View {
+        HStack(spacing: 3) {
+            Text("التفاصيل")
+            Image(systemName: "chevron.forward")
+                .font(.caption.weight(.bold))
+        }
+        .font(.subheadline.weight(.semibold))
+        .foregroundStyle(Theme.good)
+        .fixedSize()
+    }
+}
+
+/// A small green capsule shown while a walk («مشية جديدة») is running.
+struct WalkRunningBadge: View {
+    var body: some View {
+        Label("مشية جارية", systemImage: "figure.walk.motion")
+            .font(.caption.weight(.semibold))
+            .foregroundStyle(Color.white)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 4)
+            .background(Theme.good, in: Capsule())
+            .lineLimit(1)
+            .fixedSize()
+    }
+}
+
 private struct StepsHeader: View {
     let target: Int
+    let walking: Bool
     let edit: () -> Void
 
     var body: some View {
@@ -85,6 +141,7 @@ private struct StepsHeader: View {
             Label("الخطوات", systemImage: "figure.walk")
                 .font(.headline)
                 .foregroundStyle(Theme.good)
+            if walking { WalkRunningBadge() }
             Spacer()
             Button(action: edit) {
                 Label("الهدف " + StepFmt.steps(target), systemImage: "pencil")
@@ -121,28 +178,37 @@ private struct StepsRing: View {
 private struct StepsStats: View {
     let steps: Int
     let target: Int
-    let distance: Double?
+    let distance: WalkDistance
+    let person: WalkBody
     let average: Int?
     let waiting: Bool
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             if waiting {
-                Text("نجيب خطواتك من الجوال…")
+                Text("نقرأ خطواتك من الهاتف…")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
             } else if steps >= target {
-                Text("وصلتِ هدفك اليوم، عاشت إيدك!")
+                Text("وصلتِ إلى هدفك اليوم، أحسنتِ!")
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(Theme.good)
             } else {
-                stat("باقي لك", StepFmt.steps(target - steps) + " خطوة")
+                stat("تبقّى لكِ", StepFmt.steps(target - steps) + " خطوة")
             }
-            if let m = distance, m > 0 {
-                stat("المسافة اليوم", Fmt.n(m / 1000, digits: 1) + " كم")
+            if !waiting && distance.metres > 0 {
+                stat("المسافة والحرق اليوم", distanceText)
             }
-            stat("معدل الأسبوع", average.map { StepFmt.steps($0) + " خطوة" } ?? "—")
+            stat("متوسط الأسبوع", average.map { StepFmt.steps($0) + " خطوة" } ?? "—")
         }
+    }
+
+    /// "4.62 كم · 127 سعرة"; "≈" when the distance is estimated from her stride.
+    private var distanceText: String {
+        let prefix: String = distance.estimated ? "≈ " : ""
+        let km: String = WalkFmt.km(distance.metres)
+        let kcal: String = WalkFmt.kcal(person.kcal(metres: distance.metres))
+        return prefix + km + " كم · " + kcal + " سعرة"
     }
 
     private func stat(_ title: String, _ value: String) -> some View {
@@ -210,7 +276,7 @@ private struct StepsBar: View {
 
 /// Shown instead of the steps when she has not allowed Motion & Fitness, or the phone
 /// cannot count steps.
-private struct StepsBlockedCard: View {
+struct StepsBlockedCard: View {
     let denied: Bool
 
     var body: some View {
@@ -243,9 +309,9 @@ private struct StepsBlockedCard: View {
         .card()
     }
 
-    static let deniedText = "عشان نحسب خطواتك، فعّلي «الحركة واللياقة» لرشاقة من الإعدادات. "
-        + "لو ما لقيتيه، شغّلي «تتبّع اللياقة» من الخصوصية والأمان ← الحركة واللياقة."
-    static let unavailableText = "جوالك ما يدعم عدّ الخطوات، فما نقدر نعرضها هنا."
+    static let deniedText = "لكي نحسب خطواتك، فعّلي «الحركة واللياقة» لتطبيق رشاقة من الإعدادات. "
+        + "وإن لم تجديه، فشغّلي «تتبّع اللياقة» من «الخصوصية والأمن» ← «الحركة واللياقة»."
+    static let unavailableText = "هاتفك لا يدعم عدّ الخطوات، لذا لا يمكننا عرضها هنا."
 }
 
 // MARK: - Goal
@@ -266,7 +332,7 @@ struct StepGoalSheet: View {
                     }
                     StepGoalPresets(value: $value)
                 } footer: {
-                    Text("8,000 خطوة باليوم هدف زين للقلب والطاقة. لو أقل من كذا الحين، ارفعيه شوي شوي.")
+                    Text("8,000 خطوة في اليوم هدف جيد لصحة القلب وللطاقة. وإن كنتِ تمشين أقل من ذلك الآن، فارفعيه تدريجياً.")
                 }
             }
             .navigationTitle("هدف الخطوات")

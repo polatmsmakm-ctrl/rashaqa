@@ -30,6 +30,8 @@ struct AppData: Codable {
     var autoAdjust = true
     /// Progress photos (front/side/back). Only these details are kept here; the JPEGs are in Application Support/ProgressPhotos.
     var photos: [ProgressPhoto] = []
+    /// Steps by day (past the 7 days the phone keeps) and finished walks (Activity/ActivityLog.swift).
+    var activity = ActivityLog()
 
     init() {}
 
@@ -38,6 +40,7 @@ struct AppData: Codable {
         case plan, planKind, measurements, customFoods, favorites, recents, reminders
         case kcalAdjust, checkIns, autoAdjust
         case photos
+        case activity
     }
 
     // Every field is optional on reading, so files from older versions still open.
@@ -63,6 +66,7 @@ struct AppData: Codable {
         checkIns = (try? c.decodeIfPresent([CheckIn].self, forKey: .checkIns)) ?? []
         autoAdjust = (try? c.decodeIfPresent(Bool.self, forKey: .autoAdjust)) ?? true
         photos = (try? c.decodeIfPresent([ProgressPhoto].self, forKey: .photos)) ?? []
+        activity = (try? c.decodeIfPresent(ActivityLog.self, forKey: .activity)) ?? ActivityLog()
     }
 }
 
@@ -95,6 +99,8 @@ final class Store: ObservableObject {
             data.plan = Store.defaultPlan(wanted, for: data.profile, adjust: data.kcalAdjust)
         }
         if data.planKind == nil { data.planKind = wanted }
+        // built-in texts saved before the move to Modern Standard Arabic
+        TextFixes.apply(&data)
         d = data
         reminderKey = Store.reminderSignature(data)
     }
@@ -389,7 +395,7 @@ final class Store: ObservableObject {
             guard let best = done.max(by: { (Fmt.parse($0.weight) ?? 0) < (Fmt.parse($1.weight) ?? 0) }) else { continue }
             var s = ""
             if let w = Fmt.parse(best.weight), w > 0 { s = Fmt.n(w, digits: 1) + " كغ" }
-            if let r = Fmt.parse(best.reps), r > 0 { s += s.isEmpty ? Fmt.n(r) + " عدة" : " × " + Fmt.n(r) }
+            if let r = Fmt.parse(best.reps), r > 0 { s += s.isEmpty ? Fmt.n(r) + " تكرار" : " × " + Fmt.n(r) }
             if !s.isEmpty { return s }
         }
         return nil

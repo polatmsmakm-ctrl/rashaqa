@@ -27,18 +27,18 @@ enum Activity: String, Codable, CaseIterable, Identifiable {
         case .sedentary: return "قليلة الحركة"
         case .light: return "نشاط خفيف"
         case .moderate: return "نشاط متوسط"
-        case .active: return "نشاط عالي"
+        case .active: return "نشاط عالٍ"
         case .athlete: return "رياضية جداً"
         }
     }
 
     var detail: String {
         switch self {
-        case .sedentary: return "دوام مكتبي وبدون تمارين"
-        case .light: return "تمرين 1-3 أيام بالأسبوع"
-        case .moderate: return "تمرين 3-5 أيام بالأسبوع"
-        case .active: return "تمرين 6-7 أيام بالأسبوع"
-        case .athlete: return "تمرين مرتين باليوم أو شغل بدني"
+        case .sedentary: return "عمل مكتبي دون تمارين"
+        case .light: return "تمرين 1-3 أيام في الأسبوع"
+        case .moderate: return "تمرين 3-5 أيام في الأسبوع"
+        case .active: return "تمرين 6-7 أيام في الأسبوع"
+        case .athlete: return "تمرين مرتين يوميًا أو عمل بدني"
         }
     }
 }
@@ -58,18 +58,18 @@ enum Goal: String, Codable, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .lose: return "نزول وزن"
-        case .loseSlow: return "نزول وزن تدريجي"
+        case .lose: return "إنقاص الوزن"
+        case .loseSlow: return "إنقاص الوزن تدريجيًا"
         case .maintain: return "تثبيت الوزن"
-        case .gain: return "زيادة وزن وعضل"
+        case .gain: return "زيادة الوزن والعضل"
         }
     }
 
     var detail: String {
         switch self {
-        case .lose: return "عجز 20% من احتياجك، نتيجة أسرع"
-        case .loseSlow: return "عجز 10%، أسهل بالالتزام"
-        case .maintain: return "نفس احتياجك اليومي"
+        case .lose: return "عجز 20% من احتياجكِ، نتيجة أسرع"
+        case .loseSlow: return "عجز 10%، أسهل في الالتزام"
+        case .maintain: return "مساوٍ لاحتياجكِ اليومي"
         case .gain: return "فائض 10% مع تمارين المقاومة"
         }
     }
@@ -95,6 +95,8 @@ struct Profile: Codable, Equatable {
     var goal = Goal.lose
     /// Calories set by the coach; replaces the calculated target when set.
     var customKcal: Double? = nil
+    /// GoalPace raw value ("recommended", "average", "fast"); nil uses the goal's percentage.
+    var pace: String? = nil
 }
 
 // MARK: - Food
@@ -179,7 +181,7 @@ enum Meal: String, Codable, CaseIterable, Identifiable {
         case .breakfast: return "الفطور"
         case .lunch: return "الغداء"
         case .dinner: return "العشاء"
-        case .snack: return "سناك"
+        case .snack: return "وجبة خفيفة"
         }
     }
 
@@ -277,6 +279,10 @@ struct WorkoutBundle: Codable {
     var workouts: [Workout]
     var schedule: [String: String]
     var library: [Exercise]
+    /// The optional stretching section (Stretch/StretchModels.swift); optional and last so the
+    /// memberwise `WorkoutBundle(workouts:schedule:library:)` call keeps working.
+    var stretches: [Stretch]? = nil
+    var stretchRoutines: [StretchRoutine]? = nil
 }
 
 struct SetLog: Codable, Hashable {

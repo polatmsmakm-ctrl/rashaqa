@@ -27,7 +27,8 @@ extension Store {
     func checkInResult(_ p: Profile, today: Date) -> CheckInResult {
         let input = CheckInInput(today: today, weights: d.weights, eaten: eatenBefore(today, days: 7),
                                  goal: p.goal, goalWeight: p.goalWeight, adjust: d.kcalAdjust,
-                                 kcalFor: { a in Nutrition.targets(p, adjust: a).kcal })
+                                 kcalFor: { a in Nutrition.targets(p, adjust: a).kcal },
+                                 pace: GoalPace.of(p))
         return CheckInEngine.evaluate(input)
     }
 
@@ -67,7 +68,7 @@ extension Store {
         let new = targets?.kcal ?? 0
         if old > 0, new > 0, !coachSetsKcal {
             d.checkIns.append(CheckIn(day: Fmt.dayKey(Date()), oldKcal: old, newKcal: new, applied: true,
-                                      note: "رجعتِ للحساب الأصلي: " + Fmt.n(new) + " سعرة باليوم.",
+                                      note: "عدتِ إلى الحساب الأصلي: " + Fmt.n(new) + " سعرة في اليوم.",
                                       kind: CheckInKind.reset.rawValue))
             rescalePlanIfFollowing(from: old, to: new)
         }
@@ -75,7 +76,7 @@ extension Store {
 
     /// Answers the check-in and makes "تثبيت الوزن" her goal.
     func switchGoalToMaintain(after r: CheckInResult) {
-        answerCheckIn(r, apply: false, note: "وصلتِ قريب من هدفك وحوّلتِ الهدف لتثبيت الوزن.")
+        answerCheckIn(r, apply: false, note: "اقتربتِ من هدفكِ وحوّلتِ الهدف إلى تثبيت الوزن.")
         guard var p = d.profile, p.goal != .maintain else { return }
         p.goal = .maintain
         updateProfile(p)

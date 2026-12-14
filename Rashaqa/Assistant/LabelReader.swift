@@ -24,9 +24,9 @@ enum LabelReader {
     static func message(for error: Error) -> String {
         if let e = error as? GeminiError { return e.message }
         if error is LabelError {
-            return "ما قدرت أقرأ القيم من الصورة. صوري جدول القيم الغذائية من قريب وبإضاءة واضحة، أو اكتبيها بنفسك."
+            return "لم أتمكن من قراءة القيم من الصورة. صوّري جدول القيم الغذائية عن قرب وبإضاءة جيدة، أو اكتبيها بنفسكِ."
         }
-        return "صار خطأ وما قدرت أقرأ الملصق. جربي مرة ثانية."
+        return "حدث خطأ ولم أتمكن من قراءة الملصق. حاولي مرة أخرى."
     }
 
     private static let prompt = """
