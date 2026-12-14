@@ -37,37 +37,8 @@ struct ExtraFoodSheet: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section {
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text(food.name).font(.title3.bold())
-                        Text(extra.group).font(.subheadline).foregroundStyle(.secondary)
-                        Text("لكل 100 " + food.amountUnit + ": " + Fmt.n(food.kcal) + " سعرة · بروتين "
-                             + Fmt.n(food.p, digits: 1) + " غ")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                        InfoPill(icon: "info.circle", text: extra.kind == .restaurant ? "تقريبي" : "قيم تقديرية")
-                            .padding(.top, 2)
-                    }
-                    .padding(.vertical, 4)
-                }
-                Section("الحجم") {
-                    HStack(spacing: 8) {
-                        ForEach(extra.sizes, id: \.self) { s in
-                            SizeButton(size: s, unit: food.amountUnit, selected: abs(grams - s.grams) < 0.5) {
-                                grams = s.grams
-                            }
-                        }
-                    }
-                    .buttonStyle(.borderless)
-                    HStack {
-                        Text(gw("أو اكتبي الكمية", "أو اكتب الكمية"))
-                        Spacer()
-                        NumberField(placeholder: "0", value: $grams)
-                            .multilineTextAlignment(.center)
-                            .frame(width: 80)
-                        Text(food.amountUnit).foregroundStyle(.secondary)
-                    }
-                }
+                header
+                sizeSection
                 Section {
                     MacroSummary(m: food.macros(grams: grams))
                 }
@@ -97,6 +68,48 @@ struct ExtraFoodSheet: View {
                     Spacer()
                     Button("تم") { hideKeyboard() }
                 }
+            }
+        }
+    }
+
+    private var per100: String {
+        let kcal: String = Fmt.n(food.kcal)
+        let p: String = Fmt.n(food.p, digits: 1)
+        return "لكل 100 \(food.amountUnit): \(kcal) سعرة · بروتين \(p) غ"
+    }
+
+    private var header: some View {
+        Section {
+            VStack(alignment: .leading, spacing: 6) {
+                Text(food.name).font(.title3.bold())
+                Text(extra.group).font(.subheadline).foregroundStyle(.secondary)
+                Text(per100)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                InfoPill(icon: "info.circle", text: extra.kind == .restaurant ? "تقريبي" : "قيم تقديرية")
+                    .padding(.top, 2)
+            }
+            .padding(.vertical, 4)
+        }
+    }
+
+    private var sizeSection: some View {
+        Section("الحجم") {
+            HStack(spacing: 8) {
+                ForEach(extra.sizes, id: \.self) { s in
+                    SizeButton(size: s, unit: food.amountUnit, selected: abs(grams - s.grams) < 0.5) {
+                        grams = s.grams
+                    }
+                }
+            }
+            .buttonStyle(.borderless)
+            HStack {
+                Text(gw("أو اكتبي الكمية", "أو اكتب الكمية"))
+                Spacer()
+                NumberField(placeholder: "0", value: $grams)
+                    .multilineTextAlignment(.center)
+                    .frame(width: 80)
+                Text(food.amountUnit).foregroundStyle(.secondary)
             }
         }
     }

@@ -47,9 +47,11 @@ jobs:
       - name: Build for simulator
         run: |
           set +e
+          defaults write com.apple.dt.Xcode IDEBuildingContinueBuildingAfterErrors -bool YES
           xcodebuild -project Rashaqa.xcodeproj -scheme Rashaqa -configuration Debug \
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath build/sim ARCHS=arm64 ONLY_ACTIVE_ARCH=YES \
+            OTHER_SWIFT_FLAGS='$(inherited) -Xfrontend -warn-long-expression-type-checking=400' \
             build > build-sim.log 2>&1
           status=$?
           grep -E "error:" build-sim.log | sed "s|$GITHUB_WORKSPACE/||" | sort -u > ci/errors.txt
