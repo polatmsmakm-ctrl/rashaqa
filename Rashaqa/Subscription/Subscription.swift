@@ -3,10 +3,16 @@ import CryptoKit
 import Security
 import UserNotifications
 
-/// The app's subscription: a month from the day the profile is first saved, then renewed
-/// with codes that only the coach can make.
+/// The app's subscription. After signing up, the app asks for an activation code; each code
+/// gives one month from the moment it is entered, and the app closes again when the month ends
+/// until a new code is entered.
 ///
-/// How the codes work:
+/// Two kinds of codes:
+/// - The 100 codes in `SubscriptionCodes` (8 characters, "ABCD-EFGH"): any of them works on any
+///   phone, once. A code used on this phone is remembered, so it cannot be entered again.
+/// - Signed codes from «وضع المدرب» (below), for one phone and any number of days.
+///
+/// How the signed codes work:
 /// - Every phone gets a random «رقم الجهاز» (8 letters, kept in the Keychain so a reinstall
 ///   keeps it, along with the end date).
 /// - A code is signed with the coach's private key (Ed25519). The app holds only the public
@@ -23,8 +29,11 @@ final class Subscription: ObservableObject {
     /// The coach's public key (Ed25519, raw, base64). The private key is not in the app.
     static let publicKey = "L0SVIvH7RhYm+Q215GuxjC/4uwYcIOXEOQh5qGIPSPk="
 
-    /// How long a new user may use the app before the first code.
-    static let trialMonths = 1
+    /// How long a new user may use the app before the first code (0: a code is needed at once).
+    static let trialMonths = 0
+
+    /// What one of the 100 codes adds.
+    static let codeMonths = 1
 
     /// Days left at which the app starts reminding.
     static let warnDays = 3
@@ -83,7 +92,7 @@ final class Subscription: ObservableObject {
             }
         }
         guard !demo else { return }
-        if hasProfile && expiry == nil, case .missing = SubKeychain.read(K.expiry) {
+        if Subscription.trialMonths > 0, hasProfile && expiry == nil, case .missing = SubKeychain.read(K.expiry) {
             let end = Calendar.current.date(byAdding: .month, value: Subscription.trialMonths, to: now) ?? Fmt.addDays(now, 30)
             setExpiry(end)
         }
@@ -120,7 +129,7 @@ final class Subscription: ObservableObject {
         _ = tick
         if previewEnded { return true }
         if demo || isAdmin { return false }
-        guard let e = expiry else { return false }
+        guard let e = expiry else { return true }  // never activated
         return now >= e
     }
 
@@ -130,6 +139,12 @@ final class Subscription: ObservableObject {
         guard let e = expiry else { return nil }
         let s = e.timeIntervalSince(now)
         return s <= 0 ? 0 : Int((s / 86_400).rounded(.up))
+    }
+
+    /// True before the first code.
+    var needsActivation: Bool {
+        _ = tick
+        return expiry == nil && !demo && !isAdmin && !previewEnded
     }
 
     /// True in the last few days before the end.
@@ -172,19 +187,20 @@ final class Subscription: ObservableObject {
 
         var text: String {
             switch self {
-            case .noCode: return gw("لم أجد كودًا. الصقي الكود كما وصلكِ.", "لم أجد كودًا. الصق الكود كما وصلك.")
-            case .invalid: return "الكود غير صحيح. تأكّد من نسخه كاملًا."
-            case .otherPhone: return gw("هذا الكود لهاتف آخر. أرسلي رقم جهازكِ الظاهر هنا للمدرب.", "هذا الكود لهاتف آخر. أرسل رقم جهازك الظاهر هنا للمدرب.")
-            case .used: return "هذا الكود استُخدم من قبل."
+            case .noCode: return gw("اكتبي الكود كما وصلكِ، مثل ABCD-EFGH.", "اكتب الكود كما وصلك، مثل ABCD-EFGH.")
+            case .invalid: return gw("الكود غير صحيح. تأكّدي من كتابته كما وصلكِ.", "الكود غير صحيح. تأكّد من كتابته كما وصلك.")
+            case .otherPhone: return "هذا الكود لهاتف آخر."
+            case .used: return gw("هذا الكود استُخدم من قبل وانتهت صلاحيته. اطلبي كودًا جديدًا من المدرب.",
+                                  "هذا الكود استُخدم من قبل وانتهت صلاحيته. اطلب كودًا جديدًا من المدرب.")
             }
         }
     }
 
-    /// Applies a renewal code found anywhere in `text` (a pasted message works).
-    /// Returns the number of days added.
+    /// Applies a code found anywhere in `text` (a pasted message works): one of the 100 codes,
+    /// or a signed code from «وضع المدرب». Returns the number of days added.
     @discardableResult
     func redeem(_ text: String) -> Result<Int, RedeemError> {
-        guard let raw = SubCode.find(in: text) else { return .failure(.noCode) }
+        guard let raw = SubCode.find(in: text) else { return redeemShort(text) }
         guard let code = SubCode.verify(raw) else { return .failure(.invalid) }
         guard code.device == SubCode.deviceBytes(deviceID) else { return .failure(.otherPhone) }
         var used = usedSerials()
@@ -196,6 +212,24 @@ final class Subscription: ObservableObject {
         previewEnded = false
         refresh()
         return .success(code.days)
+    }
+
+    /// One of the 100 codes: a month from now, or from the current end date when it is still running.
+    private func redeemShort(_ text: String) -> Result<Int, RedeemError> {
+        guard let code = SubCode.findShort(in: text) else { return .failure(.noCode) }
+        let hash = SubCode.shortHash(code)
+        guard SubscriptionCodes.hashes.contains(hash) else { return .failure(.invalid) }
+        var used = usedSerials()
+        guard !used.contains(hash) else { return .failure(.used) }
+        used.append(hash)
+        SubKeychain.write(used.suffix(300).joined(separator: ","), for: K.used)
+        let base = max(now, expiry ?? now)
+        let end = Calendar.current.date(byAdding: .month, value: Subscription.codeMonths, to: base)
+            ?? base.addingTimeInterval(30 * 86_400)
+        setExpiry(end)
+        previewEnded = false
+        refresh()
+        return .success(Int((end.timeIntervalSince(base) / 86_400).rounded()))
     }
 
     private func usedSerials() -> [String] {
@@ -318,6 +352,24 @@ enum SubCode {
         }
         guard n == 8 else { return nil }
         return (0..<5).map { UInt8((v >> (UInt64(4 - $0) * 8)) & 0xFF) }
+    }
+
+    /// One of the 100 codes in a typed or pasted text, as 8 characters without the dash.
+    static func findShort(in text: String) -> String? {
+        let cleaned = text.uppercased()
+            .replacingOccurrences(of: "O", with: "0")
+            .replacingOccurrences(of: "I", with: "1")
+            .replacingOccurrences(of: "L", with: "1")
+        guard let r = cleaned.range(of: "[0-9A-Z]{4}[- ]?[0-9A-Z]{4}", options: .regularExpression) else { return nil }
+        let code = cleaned[r].filter { $0 != "-" && $0 != " " }
+        guard code.count == 8, code.allSatisfy({ alphabet.contains($0) }) else { return nil }
+        return String(code)
+    }
+
+    /// The stored form of one of the 100 codes.
+    static func shortHash(_ code: String) -> String {
+        let digest = SHA256.hash(data: Data((SubscriptionCodes.salt + code).utf8))
+        return String(digest.map { String(format: "%02x", $0) }.joined().prefix(20))
     }
 
     /// The first code in a pasted text.

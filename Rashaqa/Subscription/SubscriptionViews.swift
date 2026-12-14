@@ -18,11 +18,14 @@ struct SubscriptionEndedView: View {
                         .frame(width: 84, height: 84)
                         .background(Color.white.opacity(0.18), in: Circle())
                         .padding(.top, 40)
-                    Text("انتهى الاشتراك")
+                    Text(sub.needsActivation ? "تفعيل التطبيق" : "انتهى الاشتراك")
                         .font(.largeTitle.bold())
                         .foregroundStyle(Color.white)
-                    Text(gw("لا يمكنكِ استخدام التطبيق حتى تجدّدي الاشتراك. أرسلي رقم جهازكِ للمدرب، وسيرسل لكِ كود التجديد.",
-                            "لا يمكنك استخدام التطبيق حتى تجدّد الاشتراك. أرسل رقم جهازك للمدرب، وسيرسل لك كود التجديد."))
+                    Text(sub.needsActivation
+                         ? gw("أدخلي كود التفعيل الذي وصلكِ من المدرب. يعمل التطبيق شهرًا كاملًا من لحظة إدخال الكود.",
+                              "أدخل كود التفعيل الذي وصلك من المدرب. يعمل التطبيق شهرًا كاملًا من لحظة إدخال الكود.")
+                         : gw("انتهى شهركِ، ولا يمكنكِ استخدام التطبيق حتى تُدخلي كودًا جديدًا من المدرب.",
+                              "انتهى شهرك، ولا يمكنك استخدام التطبيق حتى تُدخل كودًا جديدًا من المدرب."))
                         .font(.subheadline)
                         .foregroundStyle(Color.white.opacity(0.9))
                         .multilineTextAlignment(.center)
@@ -31,15 +34,13 @@ struct SubscriptionEndedView: View {
                             .font(.footnote)
                             .foregroundStyle(Color.white.opacity(0.8))
                     }
-                    VStack(spacing: 14) {
-                        DeviceIDBox()
-                        Divider()
-                        RedeemBox()
-                    }
+                    RedeemBox()
                     .padding(18)
                     .background(Color(.systemBackground), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-                    Text(gw("بياناتكِ محفوظة على هاتفكِ ولن تُحذف، وتعود كما هي بعد التجديد.",
-                            "بياناتك محفوظة على هاتفك ولن تُحذف، وتعود كما هي بعد التجديد."))
+                    Text(sub.needsActivation
+                         ? gw("بياناتكِ محفوظة، وتبدئين مباشرة بعد التفعيل.", "بياناتك محفوظة، وتبدأ مباشرة بعد التفعيل.")
+                         : gw("بياناتكِ محفوظة على هاتفكِ ولن تُحذف، وتعود كما هي بعد التجديد.",
+                              "بياناتك محفوظة على هاتفك ولن تُحذف، وتعود كما هي بعد التجديد."))
                         .font(.footnote)
                         .foregroundStyle(Color.white.opacity(0.85))
                         .multilineTextAlignment(.center)
@@ -101,14 +102,17 @@ struct RedeemBox: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("كود التجديد")
+            Text(sub.needsActivation ? "كود التفعيل" : "الكود")
                 .font(.headline)
-            TextField(gw("الصقي الكود هنا", "الصق الكود هنا"), text: $text, axis: .vertical)
-                .lineLimit(2...4)
-                .font(.footnote.monospaced())
-                .textInputAutocapitalization(.never)
+            TextField("ABCD-EFGH", text: $text)
+                .font(.title2.monospaced().weight(.semibold))
+                .multilineTextAlignment(.center)
+                .textInputAutocapitalization(.characters)
                 .autocorrectionDisabled()
-                .padding(10)
+                .environment(\.layoutDirection, .leftToRight)
+                .submitLabel(.done)
+                .onSubmit(apply)
+                .padding(12)
                 .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
             HStack(spacing: 10) {
                 Button {
@@ -133,18 +137,26 @@ struct RedeemBox: View {
         }
     }
 
+    private func subtitle(_ days: Int) -> String {
+        guard let e = sub.expiry else { return gw("أهلًا بكِ!", "أهلًا بك!") }
+        let left = sub.daysLeft.map { "، بعد " + Subscription.daysText($0) } ?? ""
+        return "ينتهي في " + Subscription.dateText(e) + left
+    }
+
     private func apply() {
         hideKeyboard()
         switch sub.redeem(text) {
         case .success(let days):
             ok = true
             text = ""
-            var m = "تم التجديد: أُضيف " + Subscription.durationText(days)
-            if let e = sub.expiry { m += "، والاشتراك فعّال حتى " + Subscription.dateText(e) }
+            var m = "تم التفعيل! أُضيف " + Subscription.durationText(days)
+            if let e = sub.expiry, let d = sub.daysLeft {
+                m += ". ينتهي الاشتراك في " + Subscription.dateText(e) + "، بعد " + Subscription.daysText(d)
+            }
             message = m + "."
             UINotificationFeedbackGenerator().notificationOccurred(.success)
-            Celebrations.shared.show(Celebration(kind: .achievement, title: "تم تجديد الاشتراك",
-                                                 subtitle: gw("أهلًا بعودتكِ! استمري.", "أهلًا بعودتك! استمر."),
+            Celebrations.shared.show(Celebration(kind: .achievement, title: "تم التفعيل",
+                                                 subtitle: subtitle(days),
                                                  icon: "checkmark.seal.fill"))
             done?()
         case .failure(let e):
@@ -157,7 +169,7 @@ struct RedeemBox: View {
 
 // MARK: - Profile
 
-/// «الاشتراك» in the profile list. A long press on the device number opens «وضع المدرب».
+/// «الاشتراك» in the profile list. A long press on the status opens «وضع المدرب».
 struct SubscriptionSection: View {
     @ObservedObject var sub = Subscription.shared
     @State private var redeeming = false
@@ -167,29 +179,16 @@ struct SubscriptionSection: View {
     var body: some View {
         Section {
             status
-            HStack {
-                Label(gw("رقم جهازكِ", "رقم جهازك"), systemImage: "iphone")
-                Spacer()
-                Text(sub.deviceID)
-                    .font(.body.monospaced().weight(.semibold))
-                    .environment(\.layoutDirection, .leftToRight)
-                Button {
-                    UIPasteboard.general.string = sub.deviceID
-                    UINotificationFeedbackGenerator().notificationOccurred(.success)
-                } label: {
-                    Image(systemName: "doc.on.doc")
-                }
-                .buttonStyle(.borderless)
-            }
-            .contentShape(Rectangle())
-            .onLongPressGesture(minimumDuration: 2.5) { adminKey = true }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
+                .onLongPressGesture(minimumDuration: 2.5) { adminKey = true }
             if sub.isAdmin {
                 Button { generating = true } label: {
-                    Label("إنشاء كود اشتراك لعميل", systemImage: "key.fill")
+                    Label("إنشاء كود لهاتف معيّن", systemImage: "key.fill")
                 }
             } else {
                 Button { redeeming = true } label: {
-                    Label("إدخال كود تجديد", systemImage: "arrow.clockwise.circle.fill")
+                    Label("إدخال كود جديد", systemImage: "arrow.clockwise.circle.fill")
                 }
             }
         } header: {
@@ -197,8 +196,8 @@ struct SubscriptionSection: View {
         } footer: {
             Text(sub.isAdmin
                  ? "وضع المدرب: هذا الهاتف لا ينتهي اشتراكه، ويُنشئ أكواد التجديد للعملاء."
-                 : gw("للتجديد أرسلي رقم جهازكِ للمدرب، ثم أدخلي الكود الذي يرسله. الكود يعمل على هذا الهاتف فقط ولمرة واحدة.",
-                      "للتجديد أرسل رقم جهازك للمدرب، ثم أدخل الكود الذي يرسله. الكود يعمل على هذا الهاتف فقط ولمرة واحدة."))
+                 : gw("كل كود يعطي شهرًا يبدأ من لحظة إدخاله، ويُضاف إلى ما تبقّى إن أدخلتِه قبل الانتهاء. الكود يُستخدم مرة واحدة فقط.",
+                      "كل كود يعطي شهرًا يبدأ من لحظة إدخاله، ويُضاف إلى ما تبقّى إن أدخلته قبل الانتهاء. الكود يُستخدم مرة واحدة فقط."))
         }
         .sheet(isPresented: $redeeming) { RedeemSheet() }
         .sheet(isPresented: $adminKey) { AdminKeySheet() }
@@ -237,15 +236,11 @@ struct RedeemSheet: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(spacing: 18) {
-                    DeviceIDBox()
-                    Divider()
-                    RedeemBox()
-                }
-                .padding(20)
+                RedeemBox()
+                    .padding(20)
             }
             .scrollDismissesKeyboard(.interactively)
-            .navigationTitle("تجديد الاشتراك")
+            .navigationTitle("إدخال كود")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("إغلاق") { dismiss() } }
@@ -462,6 +457,19 @@ struct SubscriptionReminderCard: View {
             }
             .buttonStyle(.plain)
             .sheet(isPresented: $redeeming) { RedeemSheet() }
+        } else if !sub.isAdmin, !sub.ended, let e = sub.expiry, let d = sub.daysLeft {
+            // A quiet line the rest of the month: when it ends and how many days are left.
+            HStack(spacing: 6) {
+                Image(systemName: "checkmark.seal.fill")
+                    .foregroundStyle(Theme.primary)
+                Text("الاشتراك فعّال حتى " + Subscription.dateText(e) + " · يتبقّى " + Subscription.daysText(d))
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                Spacer(minLength: 0)
+            }
+            .font(.caption)
+            .padding(.horizontal, 4)
         }
     }
 }
