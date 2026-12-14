@@ -23,6 +23,7 @@ struct ProfileView: View {
                             }
                             Section { GuideRow() }
                             Section { WidgetsGalleryRow() }
+                            SubscriptionSection()
                             CloudAccountSection(cloud: CloudSync.shared)
                             BackupSection()
                             AppLockSection()

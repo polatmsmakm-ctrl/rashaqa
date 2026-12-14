@@ -43,7 +43,7 @@ enum Screens {
         case "food", "search", "market", "kdd", "savedmeals", "mealphoto", "kuwaiti", "restaurants", "recipes": return .food
         case "plan", "gain", "shopping": return .plan
         case "workouts", "workout", "home", "homeworkout", "stretch", "stretchsession", "pilates", "pilatessession", "records", "calendar", "plates", "alternatives": return .workouts
-        case "profile", "body", "account", "reminders", "backup", "photos", "photogallery", "checkins", "report", "goal", "guide", "guidegain", "monthly", "measuregoals", "slider", "cycle", "bodyfat", "sleep", "coach", "widgets", "lockwidgets": return .profile
+        case "profile", "body", "account", "reminders", "backup", "photos", "photogallery", "checkins", "report", "goal", "guide", "guidegain", "monthly", "measuregoals", "slider", "cycle", "bodyfat", "sleep", "coach", "widgets", "lockwidgets", "codegen", "subscription": return .profile
         default: return .today
         }
     }

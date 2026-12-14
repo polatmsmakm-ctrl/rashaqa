@@ -9,7 +9,10 @@ struct TodayView: View {
         NavigationStack(path: $path) {
             ScrollView {
                 VStack(spacing: 16) {
-                    HeroCard()
+                    Group {
+                        SubscriptionReminderCard()
+                        HeroCard()
+                    }
                     MotivationCard()
                     CheckInCard()
                     CycleTodayCard()
