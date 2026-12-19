@@ -9,6 +9,8 @@ struct StepDay: Codable, Equatable {
     var steps: Int
     /// Metres the phone measured; nil when it gave no distance.
     var metres: Double? = nil
+    /// Average walking speed (km/h) that day; nil when the phone gave no pace.
+    var kmh: Double? = nil
 }
 
 /// One walk she started and stopped in «مشية جديدة», counted exactly from its start.
@@ -89,7 +91,8 @@ enum ActivityRecorder {
         let key = Fmt.dayKey(day.date)
         let old = log.days[key]
         // today only grows
-        let value = StepDay(steps: max(day.steps, old?.steps ?? 0), metres: day.metres ?? old?.metres)
+        let value = StepDay(steps: max(day.steps, old?.steps ?? 0), metres: day.metres ?? old?.metres,
+                            kmh: day.kmh ?? old?.kmh)
         guard old != value else { return }
         log.days[key] = value
         commit(log, store: store, flush: flush)
@@ -379,11 +382,11 @@ enum StepHistory {
             if back == 0 {
                 let steps = max(counter.today, saved?.steps ?? 0)
                 out.append(StepHistoryDay(date: date, steps: steps, metres: counter.distance ?? saved?.metres,
-                                          kmh: counter.todayKmh))
+                                          kmh: counter.todayKmh ?? saved?.kmh))
             } else if let day = phone[key] {
                 out.append(StepHistoryDay(date: date, steps: day.steps, metres: day.metres, kmh: day.kmh))
             } else {
-                out.append(StepHistoryDay(date: date, steps: saved?.steps ?? 0, metres: saved?.metres))
+                out.append(StepHistoryDay(date: date, steps: saved?.steps ?? 0, metres: saved?.metres, kmh: saved?.kmh))
             }
         }
         return out
@@ -404,7 +407,9 @@ enum ActivityDemo {
         // the 7 most recent days come from the demo step counter
         for (i, steps) in values.enumerated() {
             let date = Fmt.addDays(start, -(29 - i))
-            log.days[Fmt.dayKey(date)] = StepDay(steps: steps, metres: Double(steps) * 0.72)
+            let speeds: [Double] = [4.4, 5.7, 3.8, 5.0, 6.1, 4.6, 3.6]
+            log.days[Fmt.dayKey(date)] = StepDay(steps: steps, metres: Double(steps) * 0.72,
+                                                 kmh: speeds[i % speeds.count])
         }
         let yesterday = Fmt.addDays(start, -1)
         let earlier = Fmt.addDays(start, -3)

@@ -56,7 +56,7 @@ struct StepsCard: View {
         .onAppear {
             counter.begin(demo: store.demo)
             // CI screenshots: `-screen steps` opens the steps screen, `-screen walk` too (it starts a demo walk there)
-            if Screens.take("steps") || (Screens.name == "walk" && !Screens.shown) {
+            if Screens.take("steps") || ((Screens.name == "walk" || Screens.name == "walklog") && !Screens.shown) {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { showDetails = true }
             }
         }
