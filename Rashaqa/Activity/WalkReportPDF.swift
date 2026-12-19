@@ -784,7 +784,7 @@ final class WalkPDFPreview: NSObject, QLPreviewControllerDataSource {
 
     func numberOfPreviewItems(in controller: QLPreviewController) -> Int { url == nil ? 0 : 1 }
 
-    func previewItem(at index: Int, in controller: QLPreviewController) -> QLPreviewItem {
+    func previewController(_ controller: QLPreviewController, previewItemAt index: Int) -> QLPreviewItem {
         (url ?? URL(fileURLWithPath: "/")) as NSURL
     }
 }
