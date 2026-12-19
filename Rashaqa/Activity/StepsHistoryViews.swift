@@ -227,8 +227,9 @@ private struct StepsDayRow: View {
         guard day.steps > 0 else { return "لا خطوات مسجّلة" }
         let distance = person.distance(steps: day.steps, measured: day.metres)
         let km: String = WalkFmt.km(distance.metres)
-        let kcal: String = WalkFmt.kcal(person.kcal(metres: distance.metres))
-        return km + " كم · " + kcal + " سعرة"
+        let kcal: String = WalkFmt.kcal(person.kcal(metres: distance.metres, kmh: day.kmh))
+        let pace: String = day.kmh.map { " · " + WalkPace.of(kmh: $0).short } ?? ""
+        return km + " كم · " + kcal + " سعرة" + pace
     }
 }
 

@@ -142,8 +142,11 @@ struct StepsRecorder: ViewModifier {
 struct WalkBody {
     let kg: Double
     let cm: Double
+    var male = false
 
     init(_ store: Store) {
+        male = store.d.profile?.sex == .male
+
         kg = WalkBody.sane(store.d.weights.last?.kg, 25, 300)
             ?? WalkBody.sane(store.d.profile?.weight, 25, 300)
             ?? 60
@@ -155,8 +158,8 @@ struct WalkBody {
         return v
     }
 
-    /// Metres per step: height × 0.413, the usual walking stride for women.
-    var stride: Double { cm * 0.413 / 100 }
+    /// Metres per step: height × 0.413 for women and 0.415 for men, the usual walking strides.
+    var stride: Double { cm * (male ? 0.415 : 0.413) / 100 }
 
     /// The phone's distance when it measured one (it is calibrated by her GPS walks),
     /// otherwise steps × her stride, marked as an estimate.
@@ -167,10 +170,112 @@ struct WalkBody {
         return WalkDistance(metres: Double(steps) * stride, estimated: true)
     }
 
-    /// What the walking itself burned, above resting: the ACSM walking equation's net cost,
-    /// 0.1 ml O₂ per kg per metre ≈ 0.5 kcal per kg per km.
+    /// What the walking itself burned, above resting, at a moderate pace (0.5 kcal per kg per km,
+    /// the ACSM walking equation's net cost).
     func kcal(metres: Double) -> Double {
-        0.5 * kg * max(0, metres) / 1000
+        kcal(metres: metres, kmh: nil)
+    }
+
+    /// What the walking burned, above resting, at `kmh` (nil: a moderate pace). Faster walking
+    /// costs more per kilometre; see `WalkEnergy`.
+    func kcal(metres: Double, kmh: Double?) -> Double {
+        WalkEnergy.netPerKgKm(kmh: kmh) * kg * max(0, metres) / 1000
+    }
+}
+
+/// How fast she walked, from the phone's average pace while walking.
+enum WalkPace: String, CaseIterable, Identifiable {
+    case slow, moderate, brisk
+
+    var id: String { rawValue }
+
+    /// Below 4 km/h is a stroll; 4–5.5 an ordinary walk; above 5.5 (about 3.5 mph) brisk.
+    static func of(kmh: Double) -> WalkPace {
+        if kmh < 4.0 { return .slow }
+        if kmh < 5.5 { return .moderate }
+        return .brisk
+    }
+
+    var title: String {
+        switch self {
+        case .slow: return "مشي بطيء"
+        case .moderate: return "مشي متوسط"
+        case .brisk: return "مشي سريع"
+        }
+    }
+
+    var short: String {
+        switch self {
+        case .slow: return "بطيء"
+        case .moderate: return "متوسط"
+        case .brisk: return "سريع"
+        }
+    }
+
+    var range: String {
+        switch self {
+        case .slow: return "أقل من 4 كم/س"
+        case .moderate: return "4 إلى 5.5 كم/س"
+        case .brisk: return "أكثر من 5.5 كم/س"
+        }
+    }
+
+    var icon: String {
+        switch self {
+        case .slow: return "tortoise.fill"
+        case .moderate: return "figure.walk"
+        case .brisk: return "hare.fill"
+        }
+    }
+
+    var color: Color {
+        switch self {
+        case .slow: return Theme.water
+        case .moderate: return Theme.good
+        case .brisk: return Theme.carbs
+        }
+    }
+}
+
+/// Energy of walking by speed, from the Compendium of Physical Activities (walking on level
+/// ground: 2.0 mph 2.8 MET, 2.5 mph 3.0, 3.0 mph 3.5, 3.5 mph 4.3, 4.0 mph 5.0, 4.5 mph 7.0).
+/// The net cost per kg per km is (MET − 1) ÷ km/h: the resting part is left out, because the
+/// daily need already counts it.
+enum WalkEnergy {
+    /// (km/h, MET)
+    static let table: [(Double, Double)] = [
+        (2.4, 2.0), (3.2, 2.8), (4.0, 3.0), (4.8, 3.5), (5.6, 4.3), (6.4, 5.0), (7.2, 7.0),
+    ]
+
+    static func met(kmh: Double) -> Double {
+        let v = min(max(kmh, table.first!.0), table.last!.0)
+        for i in 1..<table.count where v <= table[i].0 {
+            let (x0, y0) = table[i - 1]
+            let (x1, y1) = table[i]
+            return y0 + (y1 - y0) * (v - x0) / (x1 - x0)
+        }
+        return table.last!.1
+    }
+
+    /// kcal per kg per km above resting; 0.5 when the speed is not known.
+    static func netPerKgKm(kmh: Double?) -> Double {
+        guard let v = kmh, v >= 1.5, v <= 9 else { return 0.5 }
+        let s = min(max(v, table.first!.0), table.last!.0)
+        return (met(kmh: s) - 1) / s
+    }
+
+    /// km/h from the phone's average active pace (seconds per metre); nil when it is not sensible.
+    static func kmh(pace secondsPerMetre: Double?) -> Double? {
+        guard let p = secondsPerMetre, p > 0 else { return nil }
+        let v = 3.6 / p
+        return (1.5...9).contains(v) ? v : nil
+    }
+
+    /// km/h of a timed walk; nil for a very short one.
+    static func kmh(metres: Double, seconds: TimeInterval) -> Double? {
+        guard metres >= 50, seconds >= 30 else { return nil }
+        let v = metres / seconds * 3.6
+        return (1.5...9).contains(v) ? v : nil
     }
 }
 
@@ -252,6 +357,8 @@ struct StepHistoryDay: Identifiable, Equatable {
     let date: Date
     let steps: Int
     let metres: Double?
+    /// Average walking speed that day, when the phone knows it.
+    var kmh: Double? = nil
     var id: Date { date }
 }
 
@@ -271,9 +378,10 @@ enum StepHistory {
             let saved = log.days[key]
             if back == 0 {
                 let steps = max(counter.today, saved?.steps ?? 0)
-                out.append(StepHistoryDay(date: date, steps: steps, metres: counter.distance ?? saved?.metres))
+                out.append(StepHistoryDay(date: date, steps: steps, metres: counter.distance ?? saved?.metres,
+                                          kmh: counter.todayKmh))
             } else if let day = phone[key] {
-                out.append(StepHistoryDay(date: date, steps: day.steps, metres: day.metres))
+                out.append(StepHistoryDay(date: date, steps: day.steps, metres: day.metres, kmh: day.kmh))
             } else {
                 out.append(StepHistoryDay(date: date, steps: saved?.steps ?? 0, metres: saved?.metres))
             }

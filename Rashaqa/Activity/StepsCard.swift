@@ -86,7 +86,8 @@ private struct StepsContent: View {
                     .frame(width: 112, height: 112)
                 StepsStats(steps: counter.today, target: target,
                            distance: person.distance(steps: counter.today, measured: counter.distance),
-                           person: person, average: counter.average, waiting: waiting)
+                           person: person, average: counter.average, waiting: waiting,
+                           kmh: counter.todayKmh)
                 Spacer(minLength: 0)
             }
             StepsWeekBars(days: counter.week, target: target)
@@ -182,6 +183,7 @@ private struct StepsStats: View {
     let person: WalkBody
     let average: Int?
     let waiting: Bool
+    var kmh: Double? = nil
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -207,8 +209,9 @@ private struct StepsStats: View {
     private var distanceText: String {
         let prefix: String = distance.estimated ? "≈ " : ""
         let km: String = WalkFmt.km(distance.metres)
-        let kcal: String = WalkFmt.kcal(person.kcal(metres: distance.metres))
-        return prefix + km + " كم · " + kcal + " سعرة"
+        let kcal: String = WalkFmt.kcal(person.kcal(metres: distance.metres, kmh: kmh))
+        let pace: String = kmh.map { " · " + WalkPace.of(kmh: $0).short } ?? ""
+        return prefix + km + " كم · " + kcal + " سعرة" + pace
     }
 
     private func stat(_ title: String, _ value: String) -> some View {

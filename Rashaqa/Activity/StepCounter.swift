@@ -23,6 +23,8 @@ final class StepCounter: ObservableObject {
         var metres: Double? = nil
         /// True once the phone answered for this day (a 0 before that only means "not read yet").
         var known = false
+        /// Average walking speed (km/h) from the phone's active pace; nil when it gave none.
+        var kmh: Double? = nil
         var id: Date { date }
     }
 
@@ -42,6 +44,11 @@ final class StepCounter: ObservableObject {
     /// Steps in each hour of today, midnight first, up to the hour now. Read only while the
     /// steps screen is open (`beginDetail`), again every few minutes.
     @Published private(set) var hours: [Int] = []
+    /// For each hour in `hours`: metres and average walking speed (km/h), when the phone gave them.
+    @Published private(set) var hourMetres: [Double?] = []
+    @Published private(set) var hourKmh: [Double?] = []
+    /// Today's average walking speed (km/h), from the phone's average pace while walking.
+    @Published private(set) var todayKmh: Double? = nil
 
     private var pedometer: CMPedometer?
     private var live = false
@@ -56,6 +63,8 @@ final class StepCounter: ObservableObject {
     private var hourTimer: Timer?
     private var hourGeneration = 0
     private var hourBuffer: [Int] = []
+    private var hourMetresBuffer: [Double?] = []
+    private var hourKmhBuffer: [Double?] = []
     private var hourPending = 0
     /// The start of the day `hours` belongs to.
     private var hoursDay: Date?
@@ -141,6 +150,8 @@ final class StepCounter: ObservableObject {
         let start = Fmt.calendar.startOfDay(for: now)
         if demo {
             hours = StepCounter.demoHours(now: now)
+            hourMetres = hours.map { Double($0) * 0.68 }
+            hourKmh = StepCounter.demoSpeeds(count: hours.count)
             hoursDay = start
             return
         }
@@ -151,9 +162,13 @@ final class StepCounter: ObservableObject {
 
         let count = Fmt.calendar.component(.hour, from: now) + 1
         var fresh = [Int](repeating: 0, count: count)
+        var freshMetres = [Double?](repeating: nil, count: count)
+        var freshKmh = [Double?](repeating: nil, count: count)
         if hoursDay == start {
             // keep what is known while the new answers come
             for i in 0..<min(count, hours.count) { fresh[i] = hours[i] }
+            for i in 0..<min(count, hourMetres.count) { freshMetres[i] = hourMetres[i] }
+            for i in 0..<min(count, hourKmh.count) { freshKmh[i] = hourKmh[i] }
         }
         var ranges: [(Int, Date, Date)] = []
         for h in 0..<count {
@@ -165,10 +180,14 @@ final class StepCounter: ObservableObject {
         hourGeneration += 1
         let gen = hourGeneration
         hourBuffer = fresh
+        hourMetresBuffer = freshMetres
+        hourKmhBuffer = freshKmh
         hourPending = ranges.count
         hoursDay = start
         if ranges.isEmpty {
             hours = fresh
+            hourMetres = freshMetres
+            hourKmh = freshKmh
             return
         }
         let p = pedometer ?? CMPedometer()
@@ -177,18 +196,26 @@ final class StepCounter: ObservableObject {
             let h = range.0
             p.queryPedometerData(from: range.1, to: range.2) { [weak self] data, _ in
                 let steps = data?.numberOfSteps.intValue
+                let metres = data?.distance?.doubleValue
+                let kmh = WalkEnergy.kmh(pace: data?.averageActivePace?.doubleValue)
                 DispatchQueue.main.async {
-                    self?.receivedHour(h, steps: steps, generation: gen)
+                    self?.receivedHour(h, steps: steps, metres: metres, kmh: kmh, generation: gen)
                 }
             }
         }
     }
 
-    private func receivedHour(_ h: Int, steps: Int?, generation gen: Int) {
+    private func receivedHour(_ h: Int, steps: Int?, metres: Double?, kmh: Double?, generation gen: Int) {
         guard gen == hourGeneration else { return }
         if let steps = steps, hourBuffer.indices.contains(h) { hourBuffer[h] = steps }
+        if let m = metres, hourMetresBuffer.indices.contains(h) { hourMetresBuffer[h] = m }
+        if let v = kmh, hourKmhBuffer.indices.contains(h) { hourKmhBuffer[h] = v }
         hourPending -= 1
-        if hourPending <= 0 { hours = hourBuffer }
+        if hourPending <= 0 {
+            hours = hourBuffer
+            hourMetres = hourMetresBuffer
+            hourKmh = hourKmhBuffer
+        }
     }
 
     /// The average of the full days before today that have steps; nil when none has.
@@ -228,6 +255,9 @@ final class StepCounter: ObservableObject {
             cadence = nil
             cadenceAt = nil
             hours = []
+            hourMetres = []
+            hourKmh = []
+            todayKmh = nil
         }
         let p = pedometer ?? CMPedometer()
         pedometer = p
@@ -238,10 +268,11 @@ final class StepCounter: ObservableObject {
                 let steps = data?.numberOfSteps.intValue
                 let metres = data?.distance?.doubleValue
                 let climbed = data?.floorsAscended?.intValue
+                let kmh = WalkEnergy.kmh(pace: data?.averageActivePace?.doubleValue)
                 let code = (error as NSError?)?.code
                 DispatchQueue.main.async {
                     self?.received(index: i, steps: steps, metres: metres, climbed: climbed,
-                                   code: code, generation: gen)
+                                   kmh: kmh, code: code, generation: gen)
                 }
             }
         }
@@ -253,10 +284,11 @@ final class StepCounter: ObservableObject {
             let metres = data?.distance?.doubleValue
             let climbed = data?.floorsAscended?.intValue
             let perSecond = data?.currentCadence?.doubleValue
+            let kmh = WalkEnergy.kmh(pace: data?.averageActivePace?.doubleValue)
             let code = (error as NSError?)?.code
             DispatchQueue.main.async {
                 self?.received(index: todayIndex, steps: steps, metres: metres, climbed: climbed,
-                               perSecond: perSecond, code: code, generation: gen)
+                               perSecond: perSecond, kmh: kmh, code: code, generation: gen)
             }
         }
         live = true
@@ -269,7 +301,7 @@ final class StepCounter: ObservableObject {
     }
 
     private func received(index: Int, steps: Int?, metres: Double?, climbed: Int? = nil,
-                          perSecond: Double? = nil, code: Int?, generation gen: Int) {
+                          perSecond: Double? = nil, kmh: Double? = nil, code: Int?, generation gen: Int) {
         guard gen == generation else { return }
         if let code = code {
             // 105 and 111: CoreMotion's "not authorized" errors
@@ -300,9 +332,14 @@ final class StepCounter: ObservableObject {
                 cadence = c * 60
                 cadenceAt = Date()
             }
+            if let v = kmh {
+                todayKmh = v
+                week[index].kmh = v
+            }
         } else {
             week[index].steps = steps
             week[index].metres = metres
+            week[index].kmh = kmh
         }
         week[index].known = true
         status = .ready
@@ -318,14 +355,26 @@ final class StepCounter: ObservableObject {
             days[i].known = true
         }
         days[days.count - 1].metres = 4620
+        let speeds: [Double] = [4.6, 5.8, 3.7, 5.1, 6.0, 4.4, 4.9]
+        for i in days.indices where i < speeds.count { days[i].kmh = speeds[i] }
         week = days
+        todayKmh = 4.9
         today = days.last?.steps ?? 0
         distance = 4620
         floors = 7
         cadence = 112
         cadenceAt = Date()
         hours = StepCounter.demoHours(now: Date())
+        hourMetres = hours.map { Double($0) * 0.68 }
+        hourKmh = StepCounter.demoSpeeds(count: hours.count)
         status = .ready
+    }
+
+    /// Made-up speeds by the hour: an evening brisk walk, slow steps at home, ordinary ones at work.
+    static func demoSpeeds(count: Int) -> [Double?] {
+        let pattern: [Double?] = [nil, nil, nil, nil, nil, nil, 3.4, 4.6, 4.8, 3.6, 3.5, 4.2,
+                                  4.9, 4.4, 3.7, 3.6, 4.5, 6.1, 5.7, 4.3, 3.8, 3.5, 3.4, nil]
+        return Array(pattern.prefix(count))
     }
 
     /// A made-up day by the hour for the screenshots, adding up to today's 6,420 demo steps.

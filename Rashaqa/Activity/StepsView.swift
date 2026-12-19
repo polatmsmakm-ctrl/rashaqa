@@ -76,6 +76,7 @@ private struct StepsScreenContent: View {
                 StepsHeroCard(steps: counter.today, target: target,
                               waiting: counter.status == .waiting, editGoal: editGoal)
                 StepsTodayTiles(counter: counter, person: person)
+                StepsPaceCard(counter: counter, person: person)
                 StepsWalkCard(walk: WalkTracker.shared, person: person)
                     .id(StepsView.walkAnchor)
                 StepsHoursCard(hours: StepsHoursCard.live(counter.hours, today: counter.today))
@@ -219,7 +220,9 @@ private struct StepsTodayTiles: View {
 
     var body: some View {
         let distance = person.distance(steps: counter.today, measured: counter.distance)
-        let kcal = person.kcal(metres: distance.metres)
+        let kcal = person.kcal(metres: distance.metres, kmh: counter.todayKmh)
+        let paceNote: String = counter.todayKmh.map { WalkPace.of(kmh: $0).title + " · " + String(format: "%.1f", $0) + " كم/س" }
+            ?? "تقدير لما أحرقه المشي"
         VStack(spacing: 12) {
             HStack(spacing: 12) {
                 StepsTile(icon: "map.fill", color: Theme.water, title: "المسافة",
@@ -227,7 +230,7 @@ private struct StepsTodayTiles: View {
                           note: distance.estimated ? "تقريبية، من طول خطوتك" : "يقيسها الهاتف")
                 StepsTile(icon: "flame.fill", color: Theme.carbs, title: "السعرات المحروقة",
                           value: WalkFmt.kcal(kcal), unit: "سعرة",
-                          note: "تقدير لما أحرقه المشي")
+                          note: paceNote)
             }
             .fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 12) {

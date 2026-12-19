@@ -45,12 +45,15 @@ struct TodayView: View {
 
 private struct HeroCard: View {
     @EnvironmentObject var store: Store
+    @ObservedObject private var counter = StepCounter.shared
+    @AppStorage(WalkBonus.key) private var addWalk = true
 
     var body: some View {
         let day = Fmt.dayKey(Date())
         let t = store.targets
         let eaten = store.totals(day)
-        let target = t?.kcal ?? 2000
+        let walk: Double = addWalk ? WalkBonus.today(counter, person: WalkBody(store)) : 0
+        let target = (t?.kcal ?? 2000) + walk
         let left = target - eaten.kcal
 
         VStack(alignment: .leading, spacing: 18) {
@@ -77,7 +80,7 @@ private struct HeroCard: View {
                 .frame(width: 140, height: 140)
 
                 VStack(alignment: .leading, spacing: 12) {
-                    HeroStat(title: "هدف اليوم", value: Fmt.n(target) + " سعرة")
+                    HeroStat(title: HeroCard.goalTitle(walk), value: Fmt.n(target) + " سعرة")
                     HeroStat(title: gw("أكلتِ", "أكلت"), value: Fmt.n(eaten.kcal) + " سعرة")
                     HeroStat(title: "تمرين اليوم", value: store.workout(on: Date())?.title ?? "راحة")
                 }
@@ -93,6 +96,14 @@ private struct HeroCard: View {
         .padding(20)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Theme.hero, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+    }
+}
+
+extension HeroCard {
+    static func goalTitle(_ walk: Double) -> String {
+        guard walk > 0 else { return "هدف اليوم" }
+        let w: String = Fmt.n(walk)
+        return "هدف اليوم · +" + w + " مشي"
     }
 }
 

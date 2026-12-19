@@ -82,7 +82,7 @@ private struct StepsMiniContent: View {
         case .ready:
             let distance = person.distance(steps: counter.today, measured: counter.distance)
             let km: String = WalkFmt.km(distance.metres)
-            let kcal: String = WalkFmt.kcal(person.kcal(metres: distance.metres))
+            let kcal: String = WalkFmt.kcal(person.kcal(metres: distance.metres, kmh: counter.todayKmh))
             let goalText: String = "الهدف " + StepFmt.steps(target)
             return km + " كم · " + kcal + " سعرة · " + goalText
         }

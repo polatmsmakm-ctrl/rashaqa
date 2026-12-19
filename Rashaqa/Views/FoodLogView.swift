@@ -158,12 +158,15 @@ private struct DayStepper: View {
 
 private struct DaySummary: View {
     @EnvironmentObject var store: Store
+    @ObservedObject private var counter = StepCounter.shared
+    @AppStorage(WalkBonus.key) private var addWalk = true
     let day: String
 
     var body: some View {
         let t = store.targets
         let m = store.totals(day)
-        let target = t?.kcal ?? 2000
+        let walk: Double = addWalk && day == Fmt.dayKey(Date()) ? WalkBonus.today(counter, person: WalkBody(store)) : 0
+        let target = (t?.kcal ?? 2000) + walk
         let left = target - m.kcal
         VStack(spacing: 14) {
             HStack(spacing: 16) {
@@ -176,7 +179,8 @@ private struct DaySummary: View {
                 }
                 .frame(width: 92, height: 92)
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("الهدف " + Fmt.n(target) + " سعرة").font(.subheadline.weight(.semibold))
+                    Text(goalText(target, walk: walk))
+                        .font(.subheadline.weight(.semibold))
                     Text(left >= 0 ? gw("تبقّى لكِ ", "تبقّى لك ") + Fmt.n(left) + " سعرة" : gw("زدتِ ", "زدت ") + Fmt.n(-left) + gw(" سعرة عن هدفكِ", " سعرة عن هدفك"))
                         .font(.subheadline)
                         .foregroundStyle(left >= 0 ? Theme.good : Theme.carbs)
@@ -188,5 +192,11 @@ private struct DaySummary: View {
             MacroRow(title: "دهون", value: m.f, target: t?.fat ?? 60, color: Theme.fat)
         }
         .padding(.vertical, 6)
+    }
+
+    private func goalText(_ target: Double, walk: Double) -> String {
+        let base: String = "الهدف " + Fmt.n(target) + " سعرة"
+        guard walk > 0 else { return base }
+        return base + " (+" + Fmt.n(walk) + " مشي)"
     }
 }

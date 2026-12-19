@@ -111,7 +111,9 @@ private struct WalkLiveNumbers: View {
             HStack(spacing: 8) {
                 WalkStat(value: StepFmt.steps(steps), unit: "خطوة")
                 WalkStat(value: WalkFmt.km(distance.metres), unit: distance.estimated ? "كم تقريباً" : "كم")
-                WalkStat(value: WalkFmt.kcal(person.kcal(metres: distance.metres)), unit: "سعرة")
+                WalkStat(value: WalkFmt.kcal(person.kcal(metres: distance.metres,
+                                                         kmh: WalkEnergy.kmh(metres: distance.metres, seconds: seconds))),
+                         unit: "سعرة")
                 WalkStat(value: WalkFmt.pace(seconds: seconds, metres: distance.metres), unit: "دقيقة/كم")
             }
         }
@@ -231,7 +233,9 @@ struct WalkRow: View {
         let distance = person.distance(steps: walk.steps, measured: walk.metres)
         let length: String = WalkFmt.duration(walk.seconds)
         let km: String = WalkFmt.km(distance.metres)
-        let kcal: String = WalkFmt.kcal(person.kcal(metres: distance.metres))
-        return length + " · " + km + " كم · " + kcal + " سعرة"
+        let kmh: Double? = WalkEnergy.kmh(metres: distance.metres, seconds: walk.seconds)
+        let kcal: String = WalkFmt.kcal(person.kcal(metres: distance.metres, kmh: kmh))
+        let pace: String = kmh.map { " · " + WalkPace.of(kmh: $0).short } ?? ""
+        return length + " · " + km + " كم · " + kcal + " سعرة" + pace
     }
 }
