@@ -5,8 +5,9 @@ import UIKit
 /// CMPedometer (the shared StepCounter keeps its own live count of the whole day; one
 /// CMPedometer never runs two live counts at once).
 /// The start time is kept in UserDefaults, so closing the app does not lose the walk: on return,
-/// startUpdates(from: start) gives the whole count since the start again. Live updates run only
-/// while a view shows the walk and the app is in front; the count stays exact either way.
+/// startUpdates(from: start) gives the whole count since the start again. Live updates run while
+/// a view shows the walk and the app is in front, and also in the background while the coach,
+/// the step rhythm or the route keep the app awake; the count stays exact either way.
 /// «إيقاف مؤقت»: a rest. The steps so far are banked, the clock stops, and steps taken while
 /// resting are not counted; «متابعة» counts on from that moment (a new segment).
 final class WalkTracker: ObservableObject {
@@ -18,6 +19,8 @@ final class WalkTracker: ObservableObject {
     static let bankStepsKey = "walkBankSteps"
     static let bankMetresKey = "walkBankMetres"
     static let pausesKey = "walkPauses"
+    static let bankUpKey = "walkBankUp"
+    static let bankDownKey = "walkBankDown"
 
     /// When the running walk started; nil when no walk is running.
     @Published private(set) var start: Date? = nil
@@ -25,6 +28,11 @@ final class WalkTracker: ObservableObject {
     @Published private(set) var steps = 0
     /// Metres since the start, when the phone measures distance.
     @Published private(set) var metres: Double? = nil
+    /// Floors climbed and gone down since the start.
+    @Published private(set) var floorsUp = 0
+    @Published private(set) var floorsDown = 0
+    /// Steps a minute right now, from the phone; nil when it is not walking.
+    @Published private(set) var cadence: Double? = nil
     /// The walk that just ended, shown as a summary until she starts another.
     @Published private(set) var finished: WalkRecord? = nil
     /// True while the final count is being read after she stopped.
@@ -37,12 +45,18 @@ final class WalkTracker: ObservableObject {
     @Published private(set) var pausedSeconds: TimeInterval = 0
     /// Rests taken in this walk.
     @Published private(set) var pauses = 0
+    /// What she chose for this walk (kind, treadmill, goal, coach).
+    @Published private(set) var plan = WalkPlan()
+    /// Set once the walk's goal is reached.
+    @Published var goalMet = false
 
     /// Start of the part being counted live (the walk's start, or the last «متابعة»).
     private var segmentStart: Date? = nil
-    /// Steps and metres of the parts before the current one.
+    /// Steps, metres and floors of the parts before the current one.
     private var bankSteps = 0
     private var bankMetres: Double = 0
+    private var bankUp = 0
+    private var bankDown = 0
 
     private var pedometer: CMPedometer?
     private var live = false
@@ -57,6 +71,17 @@ final class WalkTracker: ObservableObject {
 
     var isRunning: Bool { start != nil }
     var isPaused: Bool { pausedAt != nil }
+    var isDemo: Bool { demo || demoWalk }
+
+    /// The coach, the step rhythm and the route keep the app awake in the background, so the
+    /// count goes on live there too.
+    private var keepsAwake: Bool {
+        isRunning && !isPaused && (plan.voice || plan.metronome || (plan.route && plan.mode == .free)
+                                   || plan.mode == .intervals || plan.goal != nil)
+    }
+
+    /// The last plan, as the next walk's starting point.
+    var lastPlan: WalkPlan { WalkPlan.load(WalkPlan.lastKey) ?? WalkPlan() }
 
     /// Walking time at `now`, rests left out.
     func activeSeconds(at now: Date) -> TimeInterval {
@@ -87,9 +112,14 @@ final class WalkTracker: ObservableObject {
                 pausedSeconds = max(0, d.double(forKey: WalkTracker.pausedKey))
                 bankSteps = max(0, d.integer(forKey: WalkTracker.bankStepsKey))
                 bankMetres = max(0, d.double(forKey: WalkTracker.bankMetresKey))
+                bankUp = max(0, d.integer(forKey: WalkTracker.bankUpKey))
+                bankDown = max(0, d.integer(forKey: WalkTracker.bankDownKey))
                 pauses = max(0, d.integer(forKey: WalkTracker.pausesKey))
+                plan = WalkPlan.load(WalkPlan.key) ?? WalkPlan()
                 steps = bankSteps
                 metres = bankMetres > 0 ? bankMetres : nil
+                floorsUp = bankUp
+                floorsDown = bankDown
             } else {
                 WalkTracker.clearSaved()
             }
@@ -97,13 +127,23 @@ final class WalkTracker: ObservableObject {
         let nc = NotificationCenter.default
         observers.append(nc.addObserver(forName: UIApplication.didEnterBackgroundNotification,
                                         object: nil, queue: .main) { [weak self] _ in
-            self?.stopLive()
+            guard let self = self, !self.keepsAwake else { return }
+            self.stopLive()
         })
         observers.append(nc.addObserver(forName: UIApplication.willEnterForegroundNotification,
                                         object: nil, queue: .main) { [weak self] _ in
-            guard let self = self, self.watchers > 0 else { return }
+            guard let self = self, self.watchers > 0 || self.keepsAwake else { return }
             self.startLive()
         })
+        if isRunning && !isPaused {
+            // the app was closed during a walk: the coach and the route carry on when it opens
+            DispatchQueue.main.async { [weak self] in
+                guard let self = self else { return }
+                WalkCoach.shared.walkResumed(self)
+                WalkRouteRecorder.shared.resume(plan: self.plan)
+                if self.keepsAwake { self.startLive() }
+            }
+        }
     }
 
     /// True when the phone can count steps and she allowed Motion & Fitness (or has not answered yet).
@@ -129,24 +169,34 @@ final class WalkTracker: ObservableObject {
     /// A view showing the walk went away; live updates stop when none is left.
     func end() {
         watchers = max(0, watchers - 1)
-        if watchers == 0 { stopLive() }
+        if watchers == 0 && !keepsAwake { stopLive() }
     }
 
-    func startWalk() {
+    /// Starts a walk with `plan` (or the last one).
+    func startWalk(_ chosen: WalkPlan? = nil) {
         guard !isRunning, !stopping else { return }
+        let p = chosen ?? lastPlan
+        p.save(WalkPlan.lastKey)
         if demo {
-            startDemo()
+            startDemo(plan: p)
             return
         }
         let now = Date()
         steps = 0
         metres = nil
+        floorsUp = 0
+        floorsDown = 0
+        cadence = nil
         finished = nil
+        goalMet = false
         resetPauses()
+        plan = p
         start = now
         segmentStart = now
         persist()
         startLive()
+        WalkRouteRecorder.shared.start(plan: p)
+        WalkCoach.shared.walkStarted(self)
     }
 
     /// «إيقاف مؤقت»: stops the clock and banks the steps so far; steps while resting do not count.
@@ -156,12 +206,19 @@ final class WalkTracker: ObservableObject {
         let seg = segmentStart ?? start ?? now
         let base = bankSteps
         let baseMetres = bankMetres
+        let baseUp = bankUp
+        let baseDown = bankDown
         stopLive()
         pausedAt = now
         pauses += 1
+        cadence = nil
         bankSteps = max(base, steps)
         bankMetres = max(baseMetres, metres ?? 0)
+        bankUp = max(baseUp, floorsUp)
+        bankDown = max(baseDown, floorsDown)
         persist()
+        WalkCoach.shared.walkPaused(self)
+        WalkRouteRecorder.shared.pause()
         guard !demo, !demoWalk, WalkTracker.canCount else { return }
         // the live count can trail by a few seconds: read the part once more
         let p = pedometer ?? CMPedometer()
@@ -169,12 +226,18 @@ final class WalkTracker: ObservableObject {
         p.queryPedometerData(from: seg, to: now) { [weak self] data, _ in
             let n = data?.numberOfSteps.intValue
             let m = data?.distance?.doubleValue
+            let up = data?.floorsAscended?.intValue
+            let down = data?.floorsDescended?.intValue
             DispatchQueue.main.async {
                 guard let self = self, self.pausedAt == now else { return }
                 if let n = n { self.bankSteps = max(self.bankSteps, base + n) }
                 if let m = m { self.bankMetres = max(self.bankMetres, baseMetres + m) }
+                if let up = up { self.bankUp = max(self.bankUp, baseUp + up) }
+                if let down = down { self.bankDown = max(self.bankDown, baseDown + down) }
                 self.steps = self.bankSteps
                 self.metres = self.bankMetres > 0 ? self.bankMetres : nil
+                self.floorsUp = self.bankUp
+                self.floorsDown = self.bankDown
                 self.persist()
             }
         }
@@ -189,6 +252,8 @@ final class WalkTracker: ObservableObject {
         segmentStart = now
         persist()
         startLive()
+        WalkRouteRecorder.shared.resume(plan: plan)
+        WalkCoach.shared.walkResumed(self)
     }
 
     private func resetPauses() {
@@ -197,6 +262,8 @@ final class WalkTracker: ObservableObject {
         pauses = 0
         bankSteps = 0
         bankMetres = 0
+        bankUp = 0
+        bankDown = 0
         segmentStart = nil
     }
 
@@ -214,14 +281,19 @@ final class WalkTracker: ObservableObject {
         d.set(pausedSeconds, forKey: WalkTracker.pausedKey)
         d.set(bankSteps, forKey: WalkTracker.bankStepsKey)
         d.set(bankMetres, forKey: WalkTracker.bankMetresKey)
+        d.set(bankUp, forKey: WalkTracker.bankUpKey)
+        d.set(bankDown, forKey: WalkTracker.bankDownKey)
         d.set(pauses, forKey: WalkTracker.pausesKey)
+        plan.save(WalkPlan.key)
     }
 
     private static func clearSaved() {
         let d = UserDefaults.standard
-        for key in [startKey, segmentKey, pausedAtKey, pausedKey, bankStepsKey, bankMetresKey, pausesKey] {
+        for key in [startKey, segmentKey, pausedAtKey, pausedKey, bankStepsKey, bankMetresKey, pausesKey,
+                    bankUpKey, bankDownKey] {
             d.removeObject(forKey: key)
         }
+        WalkPlan.remove(WalkPlan.key)
     }
 
     /// The made-up walk, resting for a minute and a half after an earlier 2-minute rest.
@@ -237,14 +309,19 @@ final class WalkTracker: ObservableObject {
     }
 
     /// A made-up walk for the screenshots: 23 minutes, 2,940 steps, 2.1 km. Never saved.
-    func startDemo() {
+    func startDemo(plan chosen: WalkPlan? = nil) {
         stopLive()
         demoWalk = true
         finished = nil
+        goalMet = false
         resetPauses()
+        plan = chosen ?? WalkPlan()
         start = Date().addingTimeInterval(-23 * 60)
         steps = 2940
         metres = 2100
+        floorsUp = plan.mode == .stairs ? 18 : 0
+        floorsDown = plan.mode == .stairs ? 17 : 0
+        cadence = 124
     }
 
     /// Ends the walk. The final count is read once more from the motion chip (the live count can
@@ -256,20 +333,39 @@ final class WalkTracker: ObservableObject {
         let end = restingSince ?? Date()
         let liveSteps = steps
         let liveMetres = metres
+        let liveUp = floorsUp
+        let liveDown = floorsDown
         let rest: TimeInterval? = pausedSeconds > 0 ? pausedSeconds : nil
         let seg = segmentStart ?? walkStart
         let base = bankSteps
         let baseMetres = bankMetres
+        let baseUp = bankUp
+        let baseDown = bankDown
+        let chosen = plan
+        let met = goalMet
         stopLive()
+        WalkCoach.shared.walkStopped(self)
+        let route = WalkRouteRecorder.shared.stop()
+
+        func record(_ n: Int, _ m: Double?, _ up: Int, _ down: Int) -> WalkRecord {
+            var r = WalkRecord(start: walkStart, end: end, steps: n, metres: m, paused: rest)
+            r.plan = chosen
+            r.floorsUp = up > 0 ? up : nil
+            r.floorsDown = down > 0 ? down : nil
+            r.goalMet = chosen.goal != nil ? met : nil
+            r.route = route.count >= 2 ? route : nil
+            return r
+        }
+
         if demoWalk || demo {
-            let record = WalkRecord(start: walkStart, end: end, steps: liveSteps, metres: liveMetres, paused: rest)
-            demoWalks.insert(record, at: 0)
-            finish(record, save: nil)
+            let r = record(liveSteps, liveMetres, liveUp, liveDown)
+            demoWalks.insert(r, at: 0)
+            finish(r, save: nil)
             return
         }
         WalkTracker.clearSaved()
         guard WalkTracker.canCount, restingSince == nil else {
-            finish(WalkRecord(start: walkStart, end: end, steps: liveSteps, metres: liveMetres, paused: rest), save: save)
+            finish(record(liveSteps, liveMetres, liveUp, liveDown), save: save)
             return
         }
         stopping = true
@@ -280,19 +376,34 @@ final class WalkTracker: ObservableObject {
         p.queryPedometerData(from: seg, to: end) { [weak self] data, _ in
             let n = data?.numberOfSteps.intValue
             let m = data?.distance?.doubleValue
+            let up = data?.floorsAscended?.intValue
+            let down = data?.floorsDescended?.intValue
             DispatchQueue.main.async {
                 guard let self = self, self.stopping, token == self.stopToken else { return }
                 let finalSteps = max(liveSteps, base + (n ?? 0))
                 let finalMetres = WalkTracker.larger(liveMetres, m.map { baseMetres + $0 })
-                self.finish(WalkRecord(start: walkStart, end: end, steps: finalSteps, metres: finalMetres, paused: rest),
-                            save: save)
+                let finalUp = max(liveUp, baseUp + (up ?? 0))
+                let finalDown = max(liveDown, baseDown + (down ?? 0))
+                self.finish(record(finalSteps, finalMetres, finalUp, finalDown), save: save)
             }
         }
         // never wait for ever: keep the live numbers if the reading does not answer
         DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [weak self] in
             guard let self = self, self.stopping, token == self.stopToken else { return }
-            self.finish(WalkRecord(start: walkStart, end: end, steps: liveSteps, metres: liveMetres, paused: rest), save: save)
+            self.finish(record(liveSteps, liveMetres, liveUp, liveDown), save: save)
         }
+    }
+
+    /// Her rating of the walk she just ended (1 easy, 2 just right, 3 hard).
+    func rateFinished(_ rating: Int, store: Store) {
+        guard var r = finished else { return }
+        r.rating = rating
+        finished = r
+        if let i = demoWalks.firstIndex(where: { $0.id == r.id }) {
+            demoWalks[i] = r
+            return
+        }
+        ActivityRecorder.updateWalk(r, store: store)
     }
 
     private func finish(_ record: WalkRecord, save: ((WalkRecord) -> Void)?) {
@@ -302,6 +413,9 @@ final class WalkTracker: ObservableObject {
         start = nil
         steps = 0
         metres = nil
+        floorsUp = 0
+        floorsDown = 0
+        cadence = nil
         resetPauses()
         // a walk with no step (started by mistake) is not kept
         guard record.steps > 0 else {
@@ -318,26 +432,24 @@ final class WalkTracker: ObservableObject {
     }
 
     private func startLive() {
-        guard !demo, !demoWalk, !live, watchers > 0, pausedAt == nil, let walkStart = segmentStart ?? start,
-              WalkTracker.canCount else { return }
+        guard !demo, !demoWalk, !live, watchers > 0 || keepsAwake, pausedAt == nil,
+              let walkStart = segmentStart ?? start, WalkTracker.canCount else { return }
         let p = pedometer ?? CMPedometer()
         pedometer = p
         generation += 1
         let gen = generation
         // the count of this part so far at once (after a relaunch), then the live count
         p.queryPedometerData(from: walkStart, to: Date()) { [weak self] data, _ in
-            let n = data?.numberOfSteps.intValue
-            let m = data?.distance?.doubleValue
+            let reading = WalkTracker.Reading(data)
             DispatchQueue.main.async {
-                self?.received(steps: n, metres: m, generation: gen)
+                self?.received(reading, generation: gen)
             }
         }
         p.startUpdates(from: walkStart) { [weak self] data, _ in
             // cumulative since the start of this part
-            let n = data?.numberOfSteps.intValue
-            let m = data?.distance?.doubleValue
+            let reading = WalkTracker.Reading(data)
             DispatchQueue.main.async {
-                self?.received(steps: n, metres: m, generation: gen)
+                self?.received(reading, generation: gen)
             }
         }
         live = true
@@ -349,10 +461,30 @@ final class WalkTracker: ObservableObject {
         generation += 1
     }
 
-    private func received(steps n: Int?, metres m: Double?, generation gen: Int) {
-        guard gen == generation, start != nil, pausedAt == nil, let n = n else { return }
+    private struct Reading {
+        let steps: Int?
+        let metres: Double?
+        let up: Int?
+        let down: Int?
+        let cadence: Double?
+
+        init(_ data: CMPedometerData?) {
+            steps = data?.numberOfSteps.intValue
+            metres = data?.distance?.doubleValue
+            up = data?.floorsAscended?.intValue
+            down = data?.floorsDescended?.intValue
+            cadence = data?.currentCadence.map { $0.doubleValue * 60 }
+        }
+    }
+
+    private func received(_ r: Reading, generation gen: Int) {
+        guard gen == generation, start != nil, pausedAt == nil, let n = r.steps else { return }
         // the count only goes up; earlier parts are banked
         steps = max(steps, bankSteps + n)
-        if let m = m { metres = max(metres ?? 0, bankMetres + m) }
+        if let m = r.metres { metres = max(metres ?? 0, bankMetres + m) }
+        if let up = r.up { floorsUp = max(floorsUp, bankUp + up) }
+        if let down = r.down { floorsDown = max(floorsDown, bankDown + down) }
+        if let c = r.cadence, c > 0, c < 260 { cadence = c }
+        WalkCoach.shared.tick(self)
     }
 }

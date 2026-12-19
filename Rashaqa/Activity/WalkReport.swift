@@ -116,10 +116,13 @@ struct WalkReport {
     let paces: [WalkPaceShare]
     let unmeasured: TimeInterval
     let bouts: [WalkBout]
+    /// True when the stretches are the real walks the phone noticed (500+ steps without stopping).
+    let realWalks: Bool
     let longestStill: WalkSpan?
 
     init(day: Date, made: Date = Date(), name: String, person: WalkBody, goal: Int, addToNeed: Bool,
-         slots: [WalkSlot], firstStep: Date?, lastStep: Date?, walks: [WalkRecord], history: [StepHistoryDay]) {
+         slots: [WalkSlot], firstStep: Date?, lastStep: Date?, walks: [WalkRecord], history: [StepHistoryDay],
+         detected: [DetectedWalk]? = nil) {
         let startDay = Fmt.calendar.startOfDay(for: day)
         self.day = startDay
         self.made = made
@@ -204,7 +207,13 @@ struct WalkReport {
         hours = Array(byHour.prefix(lastHour + 1))
         paces = byPace
         unmeasured = noSpeed
-        bouts = WalkReport.findBouts(slots, parts: parts, firstStep: firstStep, lastStep: lastStep)
+        if let real = detected {
+            bouts = real.map { WalkReport.bout($0, person: person) }
+            realWalks = true
+        } else {
+            bouts = WalkReport.findBouts(slots, parts: parts, firstStep: firstStep, lastStep: lastStep)
+            realWalks = false
+        }
         longestStill = WalkReport.findStill(slots, firstStep: firstStep, lastStep: lastStep)
 
         // the 7 days ending on this one; the report's own day uses its exact numbers
@@ -224,6 +233,14 @@ struct WalkReport {
 
     private static func slotEnd(_ s: WalkSlot) -> Date {
         s.start.addingTimeInterval(Double(slotMinutes * 60))
+    }
+
+    /// A real walk the phone noticed, with her distance and burn.
+    static func bout(_ d: DetectedWalk, person: WalkBody) -> WalkBout {
+        let metres: Double = person.distance(steps: d.steps, measured: d.metres).metres
+        let v: Double? = d.kmh ?? WalkEnergy.kmh(metres: metres, seconds: d.seconds)
+        return WalkBout(start: d.start, end: d.end, steps: d.steps, metres: metres, seconds: d.seconds,
+                        kmh: v, kcal: person.kcal(metres: metres, kmh: v))
     }
 
     private static func findBouts(_ slots: [WalkSlot], parts: [(metres: Double, seconds: Double, kcal: Double)],
@@ -250,7 +267,7 @@ struct WalkReport {
                     speedSecs += parts[k].seconds
                 }
             }
-            if steps >= 600 {
+            if steps >= WalkDetector.minSteps {
                 var start = slots[i].start
                 var end = slotEnd(slots[j])
                 if let f = firstStep, f > start, f < end { start = f }
@@ -390,6 +407,10 @@ final class WalkDayLoader: ObservableObject {
     @Published private(set) var firstStep: Date? = nil
     @Published private(set) var lastStep: Date? = nil
     @Published private(set) var day: Date = Fmt.calendar.startOfDay(for: Date())
+    /// The real walks (500+ steps without stopping); nil when the phone cannot tell walking apart.
+    @Published private(set) var detected: [DetectedWalk]? = nil
+
+    private let detector = WalkDetector()
 
     private let pedometer = CMPedometer()
     private var generation = 0
@@ -411,11 +432,13 @@ final class WalkDayLoader: ObservableObject {
         let start = Fmt.calendar.startOfDay(for: date)
         day = start
         firstStep = nil
+        detected = nil
         lastStep = nil
         if demo {
             slots = WalkDayLoader.demoSlots(start: start, total: demoSteps)
             firstStep = start.addingTimeInterval(6 * 3600 + 47 * 60)
             lastStep = start.addingTimeInterval(22 * 3600 + 38 * 60)
+            detected = WalkDetector.demo(start: start)
             state = .ready
             return
         }
@@ -469,7 +492,11 @@ final class WalkDayLoader: ObservableObject {
 
     private func finish(_ gen: Int) {
         slots = buffer
-        state = .ready
+        detector.load(day: day, demo: false) { [weak self] found in
+            guard let self = self, gen == self.generation else { return }
+            self.detected = found
+            self.state = .ready
+        }
         guard let a = slots.firstIndex(where: { $0.steps > 0 }),
               let b = slots.lastIndex(where: { $0.steps > 0 }) else { return }
         firstStep = slots[a].start

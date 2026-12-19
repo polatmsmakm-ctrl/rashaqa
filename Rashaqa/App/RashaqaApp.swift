@@ -15,7 +15,11 @@ struct RashaqaApp: App {
                 .tint(Theme.primary)
                 .onAppear { ProductDB.shared.preload { store.objectWillChange.send() } }
                 .onAppear { CloudSync.shared.attach(store) }
-                .onAppear { WidgetPublisher.shared.attach(store) }
+                .onAppear {
+                    WidgetPublisher.shared.attach(store)
+                    WalkLiveActivityBridge.connect()
+                    if !store.demo { WalkCoach.shared.person = WalkBody(store) }
+                }
                 .onAppear {
                     AppLock.shared.start(demo: store.demo)
                     QuickActions.install(demo: store.demo)
@@ -29,6 +33,7 @@ struct RashaqaApp: App {
             if p != .active { store.saveNow() }
             AppLock.shared.phase(p)
             if p == .background { QuickActions.install(demo: store.demo) }
+            if !store.demo && p != .inactive { WalkReminders.refreshSitting() }
         }
     }
 }

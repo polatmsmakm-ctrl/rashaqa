@@ -295,6 +295,7 @@ final class Store: ObservableObject {
                          source: source)
         d.log.append(e)
         remember(food)
+        if !demo && day == Fmt.dayKey(Date()) && meal != .snack { WalkReminders.afterMeal() }
         return e
     }
 

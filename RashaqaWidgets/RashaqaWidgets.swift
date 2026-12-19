@@ -13,6 +13,8 @@ struct RashaqaWidgetsMain {
     static func main() {
         if #available(iOS 18.0, *) {
             RashaqaWidgetsBundleWithControls.main()
+        } else if #available(iOS 16.1, *) {
+            RashaqaWidgetsBundleWithLive.main()
         } else {
             RashaqaWidgetsBundle.main()
         }
@@ -30,6 +32,20 @@ struct RashaqaWidgetsBundle: WidgetBundle {
     }
 }
 
+/// iOS 16.1 to 17: the widgets and the walk's Live Activity.
+@available(iOS 16.1, *)
+struct RashaqaWidgetsBundleWithLive: WidgetBundle {
+    var body: some Widget {
+        TodayWidget()
+        WaterWidget()
+        StepsWidget()
+        WorkoutWidget()
+        StreakWidget()
+        QuickWidget()
+        WalkLiveActivityWidget()
+    }
+}
+
 @available(iOS 18.0, *)
 struct RashaqaWidgetsBundleWithControls: WidgetBundle {
     var body: some Widget {
@@ -43,6 +59,7 @@ struct RashaqaWidgetsBundleWithControls: WidgetBundle {
         RashaqaWaterControl()
         RashaqaBarcodeControl()
         RashaqaWalkControl()
+        WalkLiveActivityWidget()
     }
 }
 

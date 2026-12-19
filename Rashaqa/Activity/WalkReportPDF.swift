@@ -139,7 +139,7 @@ private struct WalkPageHeading: View {
     }
 }
 
-private struct WalkSectionTitle: View {
+struct WalkSectionTitle: View {
     let title: String
     let icon: String
 
@@ -201,7 +201,7 @@ private struct WalkHeroHeader: View {
     }
 }
 
-private struct WalkTile: View {
+struct WalkTile: View {
     let icon: String
     let title: String
     let value: String
@@ -415,9 +415,10 @@ private struct WalkBoutsPage: View {
             WalkNotes(notes: r.notes)
             WalkHourChart(r: r)
             VStack(alignment: .leading, spacing: 8) {
-                WalkSectionTitle(title: "فترات المشي المتواصل", icon: "figure.walk")
+                WalkSectionTitle(title: r.realWalks ? "المشيات الحقيقية (500 خطوة متواصلة أو أكثر)" : "فترات المشي المتواصل",
+                                 icon: "figure.walk")
                 if shown.isEmpty {
-                    Text("لا توجد فترة مشي متواصل (250 خطوة أو أكثر في كل 10 دقائق).")
+                    Text("لا توجد مشية متواصلة بـ 500 خطوة أو أكثر هذا اليوم.")
                         .font(WalkPaper.font(10))
                         .foregroundStyle(WalkPaper.muted)
                 } else {
@@ -455,7 +456,7 @@ private struct WalkBoutsPage: View {
     }
 }
 
-private struct WalkNotes: View {
+struct WalkNotes: View {
     let notes: [String]
 
     var body: some View {
@@ -551,7 +552,7 @@ struct WalkTableRow {
     var bold = false
 }
 
-private struct WalkTable: View {
+struct WalkTable: View {
     let columns: [WalkTableColumn]
     let rows: [WalkTableRow]
 

@@ -23,6 +23,16 @@ struct WalkRecord: Codable, Identifiable, Equatable {
     var metres: Double? = nil
     /// Seconds the walk was paused for a rest; nil for none.
     var paused: TimeInterval? = nil
+    /// What was chosen before the walk (kind, treadmill, weight, goal); nil for older walks.
+    var plan: WalkPlan? = nil
+    var floorsUp: Int? = nil
+    var floorsDown: Int? = nil
+    /// How it felt: 1 easy, 2 just right, 3 hard.
+    var rating: Int? = nil
+    /// True when the walk's goal was reached.
+    var goalMet: Bool? = nil
+    /// The route, when it was recorded (outdoors).
+    var route: [WalkPoint]? = nil
 
     /// Walking time, rests left out.
     var seconds: TimeInterval { max(0, end.timeIntervalSince(start) - (paused ?? 0)) }
@@ -109,6 +119,15 @@ enum ActivityRecorder {
         commit(log, store: store, flush: false)
     }
 
+    /// Replaces a saved walk (her rating after it ended).
+    static func updateWalk(_ walk: WalkRecord, store: Store) {
+        guard !store.demo else { return }
+        var log = store.d.activity
+        guard let i = log.walks.firstIndex(where: { $0.id == walk.id }) else { return }
+        log.walks[i] = walk
+        commit(log, store: store, flush: false)
+    }
+
     static func deleteWalk(_ id: UUID, store: Store) {
         guard !store.demo else { return }
         var log = store.d.activity
@@ -149,6 +168,12 @@ struct WalkBody {
     let kg: Double
     let cm: Double
     var male = false
+
+    init(kg: Double, cm: Double, male: Bool) {
+        self.kg = kg
+        self.cm = cm
+        self.male = male
+    }
 
     init(_ store: Store) {
         male = store.d.profile?.sex == .male

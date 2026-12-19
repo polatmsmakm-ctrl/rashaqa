@@ -18,10 +18,10 @@ struct WalkReportEntryCard: View {
                     .frame(width: 46, height: 46)
                     .background(Theme.hero, in: RoundedRectangle(cornerRadius: 13, style: .continuous))
                 VStack(alignment: .leading, spacing: 3) {
-                    Text("تقرير المشي المفصّل")
+                    Text("تقارير المشي PDF")
                         .font(.headline)
                         .foregroundStyle(.primary)
-                    Text("أول خطوة وآخرها، السرعة، الحرق بالضبط، وقت المشي الفعلي، فترات المشي وساعة بساعة · ملف PDF")
+                    Text("تقرير يومي مفصّل (أول خطوة وآخرها، السرعة، الحرق بالضبط، فترات المشي) وتقرير أسبوعي وشهري مع المقارنة")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.leading)
@@ -61,6 +61,8 @@ struct WalkReportView: View {
     @AppStorage(StepGoal.key) private var goal = StepGoal.standard
     @AppStorage(WalkBonus.key) private var addToNeed = true
     @State private var back = 0
+    /// 0: one day, 7: the last week, 30: the last month.
+    @State private var scope = 0
     @State private var working = false
     @State private var failed = false
 
@@ -69,8 +71,13 @@ struct WalkReportView: View {
             GeometryReader { geo in
                 ScrollView {
                     VStack(spacing: 16) {
-                        dayPicker
-                        content(width: geo.size.width - 32)
+                        scopePicker
+                        if let period = WalkPeriod(rawValue: scope) {
+                            periodContent(period, width: geo.size.width - 32)
+                        } else {
+                            dayPicker
+                            content(width: geo.size.width - 32)
+                        }
                     }
                     .padding(.horizontal, 16)
                     .padding(.top, 8)
@@ -105,6 +112,102 @@ struct WalkReportView: View {
         let target = docs.appendingPathComponent("walk-report.pdf")
         try? FileManager.default.removeItem(at: target)
         try? FileManager.default.copyItem(at: url, to: target)
+        if let month = WalkPeriodPDF.write(makePeriod(.month)) {
+            let file = docs.appendingPathComponent("walk-month.pdf")
+            try? FileManager.default.removeItem(at: file)
+            try? FileManager.default.copyItem(at: month, to: file)
+        }
+        if let week = WalkPeriodPDF.write(makePeriod(.week)) {
+            let file = docs.appendingPathComponent("walk-week.pdf")
+            try? FileManager.default.removeItem(at: file)
+            try? FileManager.default.copyItem(at: week, to: file)
+        }
+    }
+
+    private var scopePicker: some View {
+        Picker("التقرير", selection: $scope) {
+            Text("يوم").tag(0)
+            Text("أسبوع").tag(7)
+            Text("شهر").tag(30)
+        }
+        .pickerStyle(.segmented)
+    }
+
+    private func makePeriod(_ period: WalkPeriod) -> WalkPeriodReport {
+        let log: ActivityLog = store.demo ? ActivityDemo.log : store.d.activity
+        let history: [StepHistoryDay] = StepHistory.days(60, counter: counter, log: log)
+        let saved: [WalkRecord] = store.demo ? WalkTracker.shared.demoWalks + log.walks : log.walks
+        let records = WalkRecords.make(walks: saved, log: log, person: person)
+        return WalkPeriodReport(period: period, history: history, walks: saved, person: person,
+                                goal: StepGoal.clamp(goal), name: store.d.profile?.name ?? "", records: records)
+    }
+
+    private func periodContent(_ period: WalkPeriod, width: CGFloat) -> some View {
+        let r = makePeriod(period)
+        let t = r.totals
+        let scale: CGFloat = max(0.3, min(1, width / WalkPaper.size.width))
+        let w: CGFloat = WalkPaper.size.width * scale
+        let h: CGFloat = WalkPaper.size.height * scale
+        let goalText: String = String(t.goalDays) + " من " + String(r.days.count)
+        return VStack(spacing: 16) {
+            VStack(spacing: 10) {
+                HStack(spacing: 10) {
+                    WalkQuickStat(title: "مجموع الخطوات", value: StepFmt.steps(t.steps), color: Theme.primary)
+                    WalkQuickStat(title: "المسافة", value: WalkPaper.km(t.metres) + " كم", color: Theme.fat)
+                }
+                HStack(spacing: 10) {
+                    WalkQuickStat(title: "الحرق الصافي", value: WalkPaper.kcal(t.kcal) + " سعرة", color: Theme.carbs)
+                    WalkQuickStat(title: "أيام الهدف", value: goalText, color: Theme.good)
+                }
+            }
+            .card(14)
+            VStack(spacing: 10) {
+                Button {
+                    exportPeriod(r, open: true)
+                } label: {
+                    HStack(spacing: 8) {
+                        if working { ProgressView().tint(.white) }
+                        Label("فتح التقرير PDF", systemImage: "doc.richtext")
+                    }
+                }
+                .buttonStyle(FilledButton())
+                .disabled(working)
+                Button {
+                    exportPeriod(r, open: false)
+                } label: {
+                    Label("حفظ أو مشاركة PDF", systemImage: "square.and.arrow.up")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(SoftButton())
+                .disabled(working)
+            }
+            ForEach(0..<period.pageCount, id: \.self) { page in
+                WalkPeriodPage(r: r, page: page)
+                    .scaleEffect(scale, anchor: .top)
+                    .frame(width: w, height: h, alignment: .top)
+                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .shadow(color: Color.black.opacity(0.12), radius: 6, y: 2)
+                    .onTapGesture { exportPeriod(r, open: true) }
+            }
+        }
+    }
+
+    private func exportPeriod(_ r: WalkPeriodReport, open: Bool) {
+        working = true
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 60_000_000)
+            let url = WalkPeriodPDF.write(r)
+            working = false
+            guard let file = url else {
+                failed = true
+                return
+            }
+            if open {
+                WalkPDFPreview.show(file)
+            } else {
+                BackupShare.present([file])
+            }
+        }
     }
 
     private var today: Date { Fmt.calendar.startOfDay(for: Date()) }
@@ -182,7 +285,8 @@ struct WalkReportView: View {
         let walks = saved.filter { Fmt.dayKey($0.start) == key }.sorted { $0.start < $1.start }
         return WalkReport(day: loader.day, name: store.d.profile?.name ?? "", person: person,
                           goal: StepGoal.clamp(goal), addToNeed: addToNeed, slots: loader.slots,
-                          firstStep: loader.firstStep, lastStep: loader.lastStep, walks: walks, history: history)
+                          firstStep: loader.firstStep, lastStep: loader.lastStep, walks: walks, history: history,
+                          detected: loader.detected)
     }
 
     private func actions(_ r: WalkReport) -> some View {

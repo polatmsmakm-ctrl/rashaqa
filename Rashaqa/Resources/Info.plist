@@ -85,6 +85,15 @@
 			</dict>
 		</dict>
 	</array>
+	<key>NSSupportsLiveActivities</key>
+	<true/>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>لرسم مسار المشية على الخريطة وحساب وقت كل كيلو، أثناء المشية فقط</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>audio</string>
+		<string>location</string>
+	</array>
 	<key>NSMotionUsageDescription</key>
 	<string>نستخدم «الحركة واللياقة» لحساب خطواتكِ اليومية وعرضها في رشاقة.</string>
 	<key>NSCameraUsageDescription</key>

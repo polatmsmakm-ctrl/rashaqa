@@ -38,6 +38,13 @@ struct StepsView: View {
                             withAnimation { proxy.scrollTo(StepsView.walkAnchor, anchor: .top) }
                         }
                     }
+                    // CI screenshots of the cards further down
+                    for name in ["walkreal", "walkextras", "walkkuwait"] where Screens.take(name) {
+                        Task { @MainActor in
+                            try? await Task.sleep(nanoseconds: 900_000_000)
+                            proxy.scrollTo(name, anchor: .top)
+                        }
+                    }
                 }
             }
             .background(Theme.bg.ignoresSafeArea())
@@ -80,9 +87,18 @@ private struct StepsScreenContent: View {
                               waiting: counter.status == .waiting, editGoal: editGoal)
                 StepsTodayTiles(counter: counter, person: person)
                 StepsPaceCard(counter: counter, person: person)
-                WalkReportEntryCard(counter: counter, person: person)
                 StepsWalkCard(walk: WalkTracker.shared, person: person)
                     .id(StepsView.walkAnchor)
+                StepsRealWalksCard(counter: counter, person: person)
+                    .id("walkreal")
+                WalkReportEntryCard(counter: counter, person: person)
+                WalkChallengesCard(counter: counter, walk: WalkTracker.shared, person: person)
+                    .id("walkextras")
+                WalkRecordsCard(walk: WalkTracker.shared, person: person)
+                WalkWeightChartCard(counter: counter)
+                    .id("walkkuwait")
+                WalkKuwaitCard()
+                WalkRemindersCard()
                 StepsHoursCard(hours: StepsHoursCard.live(counter.hours, today: counter.today))
                 StepsHistorySection(counter: counter, target: target, person: person)
             }
