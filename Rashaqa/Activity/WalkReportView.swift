@@ -255,7 +255,7 @@ private struct WalkReportQuick: View {
     var body: some View {
         let first: String = r.firstStep.map { WalkFmt.time($0) } ?? "—"
         let last: String = r.lastStep.map { WalkFmt.time($0) } ?? "—"
-        let speed: String = WalkPaper.speed(r.kmh) + " كم/س"
+        let speed: String = WalkPaper.speedText(r.kmh)
         let burn: String = WalkPaper.kcal(r.kcal) + " سعرة"
         let km: String = WalkPaper.km(r.metres) + " كم"
         let added: String = r.addToNeed && r.added > 0 ? "+" + WalkPaper.kcal(r.added) + " سعرة" : "—"

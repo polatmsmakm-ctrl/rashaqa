@@ -40,6 +40,19 @@ enum WalkPaper {
         return String(format: "%.1f", v)
     }
 
+    /// "4.6 كم/س", or "—" when the speed is not known.
+    static func speedText(_ v: Double?) -> String {
+        guard let v = v else { return "—" }
+        return String(format: "%.1f", v) + " كم/س"
+    }
+
+    /// "3 طوابق", "14 طابقًا".
+    static func floors(_ n: Int) -> String {
+        if n == 1 { return "طابق واحد" }
+        if n == 2 { return "طابقان" }
+        return String(n) + (n <= 10 ? " طوابق" : " طابقًا")
+    }
+
     static func kcal(_ k: Double) -> String { Fmt.n(max(0, k)) }
 
     static func km(_ m: Double) -> String { WalkFmt.km(m) }
@@ -242,7 +255,7 @@ private struct WalkTiles: View {
         let last: String = r.lastStep.map { WalkFmt.time($0) } ?? "—"
         let span: String = r.activeDay.map { "يوم نشاط " + WalkFmt.duration($0.seconds) } ?? ""
         let climbed: Int = r.floors ?? 0
-        let floors: String = climbed > 0 ? "صعود " + String(climbed) + " طوابق" : ""
+        let floors: String = climbed > 0 ? "صعود " + WalkPaper.floors(climbed) : ""
         return VStack(spacing: 8) {
             HStack(spacing: 8) {
                 WalkTile(icon: "shoeprints.fill", title: "الخطوات", value: StepFmt.steps(r.steps), unit: "خطوة",
@@ -435,7 +448,7 @@ private struct WalkBoutsPage: View {
     static func row(_ i: Int, _ b: WalkBout) -> WalkTableRow {
         let pace: WalkPace? = b.kmh.map { WalkPace.of(kmh: $0) }
         let when: String = WalkFmt.time(b.start) + " – " + WalkFmt.time(b.end)
-        let speed: String = WalkPaper.speed(b.kmh) + " كم/س"
+        let speed: String = WalkPaper.speedText(b.kmh)
         return WalkTableRow(cells: [String(i + 1), when, WalkFmt.duration(b.seconds), StepFmt.steps(b.steps),
                                WalkPaper.km(b.metres) + " كم", speed, WalkPaper.kcal(b.kcal) + " سعرة"],
                        accent: WalkPaper.paceColor(pace), accentColumn: 5)
@@ -598,7 +611,7 @@ private struct WalkHoursPage: View {
         var rows: [WalkTableRow] = walked.map { WalkHoursPage.row($0) }
         let totalSecs: Double = walked.reduce(0) { $0 + $1.seconds }
         rows.append(WalkTableRow(cells: ["المجموع", StepFmt.steps(r.steps), WalkPaper.km(r.metres) + " كم",
-                                    WalkFmt.duration(totalSecs), WalkPaper.speed(r.kmh) + " كم/س", "",
+                                    WalkFmt.duration(totalSecs), WalkPaper.speedText(r.kmh), "",
                                     WalkPaper.kcal(r.kcal) + " سعرة"], bold: true))
         return VStack(alignment: .leading, spacing: 16) {
             WalkPageHeading(title: "ساعة بساعة", subtitle: "كل ساعة مشيت فيها: الخطوات والمسافة ووقت المشي الفعلي والسرعة ونوعها والحرق.", report: r)
@@ -622,7 +635,7 @@ private struct WalkHoursPage: View {
     static func row(_ h: WalkHour) -> WalkTableRow {
         let pace: WalkPace? = h.kmh.map { WalkPace.of(kmh: $0) }
         let span: String = WalkFmt.hour(h.hour) + " – " + WalkFmt.hour((h.hour + 1) % 24)
-        let speed: String = WalkPaper.speed(h.kmh) + " كم/س"
+        let speed: String = WalkPaper.speedText(h.kmh)
         return WalkTableRow(cells: [span, StepFmt.steps(h.steps), WalkPaper.km(h.metres) + " كم", WalkFmt.duration(h.seconds),
                                speed, pace?.short ?? "—", WalkPaper.kcal(h.kcal) + " سعرة"],
                        accent: WalkPaper.paceColor(pace), accentColumn: 5)
@@ -671,7 +684,7 @@ private struct WalkWeekPage: View {
         guard d.steps > 0 else {
             return WalkTableRow(cells: [name, "0", "—", "—", "—", "—", "—"])
         }
-        return WalkTableRow(cells: [name, StepFmt.steps(d.steps), WalkPaper.km(d.metres) + " كم", WalkPaper.speed(d.kmh) + " كم/س",
+        return WalkTableRow(cells: [name, StepFmt.steps(d.steps), WalkPaper.km(d.metres) + " كم", WalkPaper.speedText(d.kmh),
                                pace?.short ?? "—", WalkPaper.kcal(d.kcal) + " سعرة", d.added > 0 ? "+" + WalkPaper.kcal(d.added) : "—"],
                        accent: WalkPaper.paceColor(pace), accentColumn: 4, bold: isDay)
     }
@@ -708,7 +721,7 @@ private struct WalkRecordedWalks: View {
         let kcal: Double = WalkEnergy.netPerKgKm(kmh: kmh) * r.kg * metres / 1000
         let rest: String = (w.paused ?? 0) >= 30 ? WalkFmt.duration(w.paused ?? 0) : "—"
         return WalkTableRow(cells: [WalkFmt.time(w.start), WalkFmt.duration(w.seconds), rest, StepFmt.steps(w.steps),
-                               WalkPaper.km(metres) + " كم", WalkPaper.speed(kmh) + " كم/س", WalkPaper.kcal(kcal) + " سعرة"],
+                               WalkPaper.km(metres) + " كم", WalkPaper.speedText(kmh), WalkPaper.kcal(kcal) + " سعرة"],
                        accent: WalkPaper.paceColor(kmh.map { WalkPace.of(kmh: $0) }), accentColumn: 5)
     }
 }
@@ -726,7 +739,7 @@ private struct WalkMethod: View {
             "الأرقام تقدير جيد وليست قياسًا طبيًا؛ وزنك المستخدم " + Fmt.n(r.kg, digits: 1) + " كغ وطولك " + Fmt.n(r.cm) + " سم.",
         ]
         return VStack(alignment: .leading, spacing: 6) {
-            WalkSectionTitle(title: "طريقة الحساب", icon: "function")
+            WalkSectionTitle(title: "طريقة الحساب", icon: "info.circle.fill")
             ForEach(Array(lines.enumerated()), id: \.offset) { item in
                 HStack(alignment: .top, spacing: 6) {
                     Text(String(item.offset + 1) + ".")
