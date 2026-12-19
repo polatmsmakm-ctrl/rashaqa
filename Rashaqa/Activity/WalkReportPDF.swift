@@ -770,11 +770,11 @@ enum WalkReportPDF {
 }
 
 /// Shows a PDF full screen (Quick Look: zoom, print, save to Files, share).
+@MainActor
 final class WalkPDFPreview: NSObject, QLPreviewControllerDataSource {
     static let shared = WalkPDFPreview()
     private var url: URL?
 
-    @MainActor
     static func show(_ url: URL) {
         shared.url = url
         let vc = QLPreviewController()
