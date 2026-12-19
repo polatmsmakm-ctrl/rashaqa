@@ -127,12 +127,12 @@ struct WalkRecordsCard: View {
                     }
                     HStack(spacing: 8) {
                         WalkRecordTile(icon: "flame.circle.fill", title: "سلسلتك الحالية",
-                                       value: WalkFmt.dayCount(r.streak), date: nil)
+                                       value: r.streak > 0 ? WalkFmt.dayCount(r.streak) : "—", date: nil)
                         WalkRecordTile(icon: "crown.fill", title: "أطول سلسلة",
-                                       value: WalkFmt.dayCount(r.bestStreak), date: nil)
+                                       value: r.bestStreak > 0 ? WalkFmt.dayCount(r.bestStreak) : "—", date: nil)
                     }
                 }
-                Text("السلسلة = أيام ورا بعض وصلت فيها هدف خطواتك.")
+                Text(gw("السلسلة = أيام ورا بعض وصلتي فيها هدف خطواتك.", "السلسلة = أيام ورا بعض وصلت فيها هدف خطواتك."))
                     .font(.caption2)
                     .foregroundStyle(.secondary)
             }

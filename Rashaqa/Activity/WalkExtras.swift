@@ -294,6 +294,19 @@ enum KuwaitSun {
     }
 }
 
+extension KuwaitSun {
+    /// "6:37 ص" in Kuwait time, whatever the phone's time zone.
+    static func time(_ d: Date) -> String {
+        var c = Calendar(identifier: .gregorian)
+        c.timeZone = TimeZone(identifier: "Asia/Kuwait") ?? TimeZone(secondsFromGMT: 3 * 3600)!
+        let parts = c.dateComponents([.hour, .minute], from: d)
+        let h: Int = parts.hour ?? 0
+        let m: Int = parts.minute ?? 0
+        let h12: Int = h % 12 == 0 ? 12 : h % 12
+        return String(h12) + ":" + String(format: "%02ld", m) + (h < 12 ? " ص" : " م")
+    }
+}
+
 struct KuwaitPlace: Identifiable {
     let name: String
     let detail: String
@@ -379,13 +392,13 @@ private struct WalkSunRow: View {
 
     var body: some View {
         let best: String = summer
-            ? "أفضل وقت: " + WalkFmt.time(rise) + " – " + WalkFmt.time(rise.addingTimeInterval(75 * 60))
-                + "، أو بعد " + WalkFmt.time(set.addingTimeInterval(60 * 60))
-            : "أفضل وقت: " + WalkFmt.time(set.addingTimeInterval(-90 * 60)) + " – " + WalkFmt.time(set)
+            ? "أفضل وقت: " + KuwaitSun.time(rise) + " – " + KuwaitSun.time(rise.addingTimeInterval(75 * 60))
+                + "، أو بعد " + KuwaitSun.time(set.addingTimeInterval(60 * 60))
+            : "أفضل وقت: " + KuwaitSun.time(set.addingTimeInterval(-90 * 60)) + " – " + KuwaitSun.time(set)
         return VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 14) {
-                Label("الشروق " + WalkFmt.time(rise), systemImage: "sunrise.fill")
-                Label("الغروب " + WalkFmt.time(set), systemImage: "sunset.fill")
+                Label("الشروق " + KuwaitSun.time(rise), systemImage: "sunrise.fill")
+                Label("الغروب " + KuwaitSun.time(set), systemImage: "sunset.fill")
             }
             .font(.subheadline.weight(.semibold))
             Text(best)

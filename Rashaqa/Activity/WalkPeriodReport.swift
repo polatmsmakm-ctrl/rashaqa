@@ -228,7 +228,13 @@ private struct WalkPeriodSummary: View {
         VStack(alignment: .leading, spacing: 14) {
             WalkPeriodHero(r: r)
             WalkPeriodTiles(r: r)
-            WalkPeriodCompare(r: r)
+            if r.previous.steps > 0 {
+                WalkPeriodCompare(r: r)
+            } else {
+                Text("المقارنة مع " + r.period.previousName + " تظهر لما تتجمّع خطواته في التطبيق.")
+                    .font(WalkPaper.font(10))
+                    .foregroundStyle(WalkPaper.muted)
+            }
             WalkPeriodBars(r: r)
             WalkNotes(notes: r.notes)
         }
@@ -295,7 +301,7 @@ private struct WalkPeriodTiles: View {
                          note: pace?.title ?? "لم تُقَس", color: WalkPaper.paceColor(pace))
                 WalkTile(icon: "figure.walk", title: "المشيات المسجّلة", value: String(r.walks.count), unit: "مشية",
                          note: walkMinutes > 0 ? WalkFmt.duration(walkMinutes) : "—", color: WalkPaper.blue)
-                WalkTile(icon: "flame.circle.fill", title: "السلسلة الحالية", value: String(r.records.streak), unit: "يوم",
+                WalkTile(icon: "flame.circle.fill", title: "السلسلة الحالية", value: r.records.streak > 0 ? String(r.records.streak) : "—", unit: r.records.streak > 0 ? "يوم" : "",
                          note: "الأفضل " + String(max(r.records.bestStreak, r.records.streak)), color: WalkPaper.orange)
             }
         }
