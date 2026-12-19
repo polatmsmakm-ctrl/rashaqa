@@ -21,8 +21,11 @@ struct WalkRecord: Codable, Identifiable, Equatable {
     var steps: Int
     /// Metres the phone measured; nil when it gave no distance.
     var metres: Double? = nil
+    /// Seconds the walk was paused for a rest; nil for none.
+    var paused: TimeInterval? = nil
 
-    var seconds: TimeInterval { max(0, end.timeIntervalSince(start)) }
+    /// Walking time, rests left out.
+    var seconds: TimeInterval { max(0, end.timeIntervalSince(start) - (paused ?? 0)) }
 }
 
 /// Steps history and finished walks. Its decoder accepts anything missing or unreadable, so a

@@ -28,8 +28,11 @@ struct StepsView: View {
                 }
                 .onAppear {
                     // CI screenshot `-screen walk`: a made-up walk, scrolled into view
-                    if Screens.take("walk") {
-                        if store.demo { WalkTracker.shared.startDemo() }
+                    let paused = Screens.take("walkpause")
+                    if paused || Screens.take("walk") {
+                        if store.demo {
+                            if paused { WalkTracker.shared.startDemoPaused() } else { WalkTracker.shared.startDemo() }
+                        }
                         Task { @MainActor in
                             try? await Task.sleep(nanoseconds: 600_000_000)
                             withAnimation { proxy.scrollTo(StepsView.walkAnchor, anchor: .top) }
@@ -77,6 +80,7 @@ private struct StepsScreenContent: View {
                               waiting: counter.status == .waiting, editGoal: editGoal)
                 StepsTodayTiles(counter: counter, person: person)
                 StepsPaceCard(counter: counter, person: person)
+                WalkReportEntryCard(counter: counter, person: person)
                 StepsWalkCard(walk: WalkTracker.shared, person: person)
                     .id(StepsView.walkAnchor)
                 StepsHoursCard(hours: StepsHoursCard.live(counter.hours, today: counter.today))

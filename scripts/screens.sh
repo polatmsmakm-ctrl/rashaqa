@@ -8,7 +8,7 @@ DEVICE="$2"
 OUT="$3"
 shift 3
 SCREENS=("$@")
-[ ${#SCREENS[@]} -eq 0 ] && SCREENS=(today celebrate awards checkin steps walk walklog ramadan ramadansettings proteinnudge food search market kdd savedmeals mealphoto kuwaiti restaurants recipes plan gain shopping workouts workout home homeworkout stretch stretchsession pilates pilatessession records calendar plates alternatives profile goal guide guidegain monthly measuregoals slider cycle bodyfat sleep coach widgets lockwidgets codegen expired lock offline body account reminders photos photogallery backup report assistant onboarding result)
+[ ${#SCREENS[@]} -eq 0 ] && SCREENS=(today celebrate awards checkin steps walk walkpause walklog walkreport ramadan ramadansettings proteinnudge food search market kdd savedmeals mealphoto kuwaiti restaurants recipes plan gain shopping workouts workout home homeworkout stretch stretchsession pilates pilatessession records calendar plates alternatives profile goal guide guidegain monthly measuregoals slider cycle bodyfat sleep coach widgets lockwidgets codegen expired lock offline body account reminders photos photogallery backup report assistant onboarding result)
 BUNDLE_ID="com.rashaqa.app"
 mkdir -p "$OUT"
 
@@ -48,6 +48,9 @@ xcrun simctl ui "$UDID" appearance light 2>/dev/null || true
 # The first launch is slower (cold caches); warm it up once.
 xcrun simctl launch "$UDID" "$BUNDLE_ID" -demo YES -AppleLanguages "(ar)" >/dev/null 2>&1; sleep 5
 for s in "${SCREENS[@]}"; do shoot "$s" "$s"; done
+# the walking report's demo PDF, written by the app during the walkreport screen
+DATA="$(xcrun simctl get_app_container "$UDID" "$BUNDLE_ID" data 2>/dev/null || true)"
+[ -n "$DATA" ] && [ -f "$DATA/Documents/walk-report.pdf" ] && cp "$DATA/Documents/walk-report.pdf" "$OUT/walk-report.pdf"
 
 if [ "${DARK:-1}" = "1" ]; then
     xcrun simctl ui "$UDID" appearance dark 2>/dev/null || true

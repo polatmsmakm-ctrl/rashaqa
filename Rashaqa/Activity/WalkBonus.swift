@@ -33,6 +33,7 @@ enum WalkBonus {
 /// slow, ordinary and brisk walking (from the phone's pace hour by hour), and the switch that
 /// adds walking to the daily need.
 struct StepsPaceCard: View {
+    @EnvironmentObject var store: Store
     @ObservedObject var counter: StepCounter
     let person: WalkBody
     @AppStorage(WalkBonus.key) private var addToNeed = true
@@ -95,7 +96,10 @@ struct StepsPaceCard: View {
                 .foregroundStyle(.secondary)
         }
         .card()
-        .sheet(isPresented: $showingLog) { WalkBurnLogView(counter: counter, person: person) }
+        .sheet(isPresented: $showingLog) {
+            WalkBurnLogView(counter: counter, person: person)
+                .environmentObject(store)
+        }
         .onAppear {
             if Screens.take("walklog") { showingLog = true }
         }

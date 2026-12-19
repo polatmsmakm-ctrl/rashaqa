@@ -10,13 +10,26 @@ struct StepsWalkCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            WalkCardHeader(running: walk.isRunning)
+            WalkCardHeader(running: walk.isRunning, paused: walk.isPaused)
             if let start = walk.start {
-                WalkLivePanel(start: start, steps: walk.steps, metres: walk.metres, person: person)
-                Button(action: stopWalk) {
-                    Label(walk.stopping ? "نحسب مشيتك…" : "إنهاء المشية", systemImage: "stop.fill")
+                WalkLivePanel(walk: walk, start: start, person: person)
+                HStack(spacing: 10) {
+                    if walk.isPaused {
+                        Button(action: resumeWalk) {
+                            Label("متابعة", systemImage: "play.fill")
+                        }
+                        .buttonStyle(FilledButton(color: Theme.good))
+                    } else {
+                        Button(action: pauseWalk) {
+                            Label("إيقاف مؤقت", systemImage: "pause.fill")
+                        }
+                        .buttonStyle(FilledButton(color: Theme.carbs))
+                    }
+                    Button(action: stopWalk) {
+                        Label(walk.stopping ? "نحسب مشيتك…" : "إنهاء", systemImage: "stop.fill")
+                    }
+                    .buttonStyle(FilledButton(color: Theme.primary))
                 }
-                .buttonStyle(FilledButton(color: Theme.primary))
                 .disabled(walk.stopping)
             } else {
                 if let done = walk.finished {
@@ -52,6 +65,16 @@ struct StepsWalkCard: View {
         UIImpactFeedbackGenerator(style: .medium).impactOccurred()
     }
 
+    private func pauseWalk() {
+        walk.pauseWalk()
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+    }
+
+    private func resumeWalk() {
+        walk.resumeWalk()
+        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+    }
+
     private func stopWalk() {
         let store = self.store
         walk.stopWalk { record in
@@ -63,6 +86,7 @@ struct StepsWalkCard: View {
 
 private struct WalkCardHeader: View {
     let running: Bool
+    let paused: Bool
 
     var body: some View {
         HStack {
@@ -70,23 +94,84 @@ private struct WalkCardHeader: View {
                 .font(.headline)
                 .foregroundStyle(Theme.good)
             Spacer()
-            if running { WalkRunningBadge() }
+            if paused {
+                WalkPausedBadge()
+            } else if running {
+                WalkRunningBadge()
+            }
         }
     }
 }
 
-/// The running walk; the clock moves every second.
+/// «استراحة»: shown instead of the running badge while the walk is paused.
+struct WalkPausedBadge: View {
+    var body: some View {
+        Label("استراحة", systemImage: "pause.circle.fill")
+            .font(.caption.weight(.semibold))
+            .foregroundStyle(Theme.carbs)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 4)
+            .background(Theme.carbs.opacity(0.14), in: Capsule())
+    }
+}
+
+/// The running walk; the clock moves every second and stops during a rest.
 private struct WalkLivePanel: View {
+    @ObservedObject var walk: WalkTracker
     let start: Date
-    let steps: Int
-    let metres: Double?
     let person: WalkBody
 
     var body: some View {
         TimelineView(.periodic(from: start, by: 1)) { context in
-            WalkLiveNumbers(seconds: context.date.timeIntervalSince(start), steps: steps,
-                            distance: person.distance(steps: steps, measured: metres), person: person)
+            VStack(spacing: 12) {
+                WalkLiveNumbers(seconds: walk.activeSeconds(at: context.date), steps: walk.steps,
+                                distance: person.distance(steps: walk.steps, measured: walk.metres), person: person)
+                if walk.isPaused {
+                    WalkRestRow(rest: walk.restSeconds(at: context.date), pauses: walk.pauses,
+                                before: walk.pausedSeconds)
+                } else if walk.pauses > 0 {
+                    Text(WalkRestRow.summary(pauses: walk.pauses, seconds: walk.pausedSeconds))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .frame(maxWidth: .infinity)
+                }
+            }
         }
+    }
+}
+
+/// The rest in progress: how long so far, and that steps now do not count.
+private struct WalkRestRow: View {
+    let rest: TimeInterval
+    let pauses: Int
+    let before: TimeInterval
+
+    static func summary(pauses: Int, seconds: TimeInterval) -> String {
+        let count: String = pauses == 1 ? "استراحة واحدة" : (pauses == 2 ? "استراحتان" : String(pauses) + " استراحات")
+        return count + " · " + WalkFmt.duration(seconds) + " خارج وقت المشي"
+    }
+
+    var body: some View {
+        let clock: String = WalkFmt.clock(rest)
+        let note: String = gw("المشية متوقفة. خطواتكِ الآن لا تُحسب حتى تضغطي «متابعة».",
+                              "المشية متوقفة. خطواتك الآن لا تُحسب حتى تضغط «متابعة».")
+        return HStack(spacing: 12) {
+            Image(systemName: "cup.and.saucer.fill")
+                .font(.title3)
+                .foregroundStyle(Theme.carbs)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("استراحة " + clock)
+                    .font(.headline)
+                    .monospacedDigit()
+                Text(note)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(12)
+        .background(Theme.carbs.opacity(0.12), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 }
 
@@ -231,7 +316,8 @@ struct WalkRow: View {
 
     private var detail: String {
         let distance = person.distance(steps: walk.steps, measured: walk.metres)
-        let length: String = WalkFmt.duration(walk.seconds)
+        let rest: String = (walk.paused ?? 0) >= 60 ? " (+" + WalkFmt.duration(walk.paused ?? 0) + " استراحة)" : ""
+        let length: String = WalkFmt.duration(walk.seconds) + rest
         let km: String = WalkFmt.km(distance.metres)
         let kmh: Double? = WalkEnergy.kmh(metres: distance.metres, seconds: walk.seconds)
         let kcal: String = WalkFmt.kcal(person.kcal(metres: distance.metres, kmh: kmh))
