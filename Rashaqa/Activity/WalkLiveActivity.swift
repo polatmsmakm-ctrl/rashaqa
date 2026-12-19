@@ -16,25 +16,25 @@ enum WalkLiveActivityBridge {
     static func start(_ t: WalkTracker, numbers n: WalkCoach.Numbers) {
         guard #available(iOS 16.2, *), !t.isDemo else { return }
         guard ActivityAuthorizationInfo().areActivitiesEnabled else { return }
-        for a in Activity<WalkActivityAttributes>.activities {
+        for a in ActivityKit.Activity<WalkActivityAttributes>.activities {
             Task { await a.end(nil, dismissalPolicy: .immediate) }
         }
         let attributes = WalkActivityAttributes(mode: t.plan.mode.title, icon: t.plan.mode.icon)
         let content = ActivityContent(state: state(t, n), staleDate: nil)
-        _ = try? Activity.request(attributes: attributes, content: content, pushType: nil)
+        _ = try? ActivityKit.Activity<WalkActivityAttributes>.request(attributes: attributes, content: content, pushType: nil)
     }
 
     static func update(_ t: WalkTracker, numbers n: WalkCoach.Numbers) {
         guard #available(iOS 16.2, *), !t.isDemo else { return }
         let s = state(t, n)
-        for a in Activity<WalkActivityAttributes>.activities {
+        for a in ActivityKit.Activity<WalkActivityAttributes>.activities {
             Task { await a.update(ActivityContent(state: s, staleDate: nil)) }
         }
     }
 
     static func end() {
         guard #available(iOS 16.2, *) else { return }
-        for a in Activity<WalkActivityAttributes>.activities {
+        for a in ActivityKit.Activity<WalkActivityAttributes>.activities {
             Task { await a.end(nil, dismissalPolicy: .immediate) }
         }
     }
